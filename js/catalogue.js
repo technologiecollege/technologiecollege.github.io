@@ -1,0 +1,49 @@
+// Le catalogue. Pour ajouter une activité : copier un bloc, le remplir, et donner une "adresse" quand elle est prête.
+const ACTIVITES = [
+  {titre:'Le réseau local', texte:'Branche les appareils, règle leurs adresses IP et dépanne le réseau de la salle.', rubrique:'simuler', niveaux:['4e'], notion:'Réseaux', duree:30, adresse:'#reseau-local', image:'reseau'},
+  {titre:'La chaîne d’énergie', texte:'Assemble les éléments d’un système et observe où passe l’énergie.', rubrique:'simuler', niveaux:['5e','4e'], notion:'Énergie', duree:25, image:'energie'},
+  {titre:'Le portail automatique', texte:'Écris le programme qui ouvre et ferme le portail en toute sécurité.', rubrique:'simuler', niveaux:['4e','3e'], notion:'Programmation', duree:45, image:'portail'},
+  {titre:'Engrenages', texte:'Change la taille des roues et prévois la vitesse de sortie.', rubrique:'simuler', niveaux:['4e'], notion:'Mécanismes', duree:20, image:'engrenage'},
+  {titre:'Les mots du réseau', texte:'Associe chaque composant à son rôle.', rubrique:'s-entrainer', niveaux:['5e'], notion:'Réseaux', duree:10, image:'mots'},
+  {titre:'Trier et filtrer des données', texte:'Retrouve l’information utile dans une table de mesures.', rubrique:'s-entrainer', niveaux:['4e'], notion:'Données', duree:15, image:'table'},
+  {titre:'Alerte au collège', texte:'Une enquête de cybersécurité à résoudre en équipe.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:50, image:'cadenas'}
+];
+const RUBRIQUES = {'s-entrainer':'S’entraîner', simuler:'Simuler', 'escape-games':'Escape games'};
+
+{
+  const $ = i => document.getElementById(i);
+  const roue = (x, y, r, n, c) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c}"/>${Array.from({length:n},(_, i)=>`<rect x="-6" y="${-r-9}" width="12" height="16" rx="2" fill="${c}" transform="rotate(${i*360/n})"/>`).join('')}<circle r="${r*.3}" fill="#14183d"/></g>`;
+  const a = (n, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${DESSINS[n]}</g>`;
+  const IMAGES = {
+    reseau: `<path d="M70 70C80 130 130 110 150 120M230 70C220 130 170 110 150 120" stroke="#ffd137" stroke-width="6" fill="none"/>${a('poste',70,52,1.15)}${a('poste',230,52,1.15)}${a('commutateur',150,118,1.15)}`,
+    energie: `<circle cx="66" cy="75" r="26" fill="#ffd137"/>${[0,45,90,135,180,225,270,315].map(r=>`<path d="M66 38v-12" stroke="#ffd137" stroke-width="6" stroke-linecap="round" transform="rotate(${r} 66 75)"/>`).join('')}<path d="M124 100l20-52h50l-20 52z" fill="#14183d"/><path d="M151 48l-20 52M168 48l-20 52M133 74h50" stroke="#aeb6ea" stroke-width="2"/><path d="M184 76h34" stroke="#ffd137" stroke-width="6"/><circle cx="240" cy="66" r="22" fill="#fff"/><path d="M231 88h18v14h-18z" fill="#aeb6ea"/>`,
+    portail: `<path d="M0 124h300v26H0z" fill="#14183d"/><path d="M44 40h20v84H44zM236 40h20v84h-20z" fill="#fff"/><path d="M40 32h28v10H40zM232 32h28v10h-28z" fill="#dfe3ff"/><circle cx="54" cy="24" r="8" fill="#ff6b4a"/><path d="M100 56h132v62H100z" fill="none" stroke="#ffd137" stroke-width="6"/><path d="M122 56v62M144 56v62M166 56v62M188 56v62M210 56v62" stroke="#ffd137" stroke-width="5"/>`,
+    engrenage: roue(112,78,42,12,'#ffd137') + roue(192,78,24,8,'#fff'),
+    mots: `<rect x="34" y="30" width="96" height="34" rx="8" fill="#fff"/><rect x="34" y="86" width="96" height="34" rx="8" fill="#fff"/><rect x="172" y="30" width="96" height="34" rx="8" fill="#14183d"/><rect x="172" y="86" width="96" height="34" rx="8" fill="#14183d"/><path d="M130 47C152 47 150 103 172 103M130 103C152 103 150 47 172 47" stroke="#ff6b4a" stroke-width="5" fill="none"/><path d="M50 47h60M50 103h42" stroke="#14183d" stroke-width="6"/><path d="M188 47h48M188 103h62" stroke="#fff" stroke-width="6"/>`,
+    table: `<rect x="50" y="22" width="200" height="108" rx="8" fill="#fff"/><path d="M50 30a8 8 0 0 1 8-8h184a8 8 0 0 1 8 8v18H50z" fill="#14183d"/><path d="M50 74h200v28H50z" fill="#ff6b4a"/><path d="M117 22v108M184 22v108" stroke="#8a90c0" stroke-width="2"/><path d="M64 61h34M130 61h26M198 61h36M64 88h26M130 88h38M198 88h24M64 116h36M130 116h22M198 116h34" stroke="#14183d" stroke-width="5"/>`,
+    cadenas: `<path d="M118 74V50a32 32 0 0 1 64 0v24" fill="none" stroke="#fff" stroke-width="13"/><rect x="100" y="68" width="100" height="66" rx="10" fill="#14183d"/><path d="M100 110h100v14a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10z" fill="#070a24"/><circle cx="150" cy="94" r="10" fill="#ffd137"/><path d="M146 96h8l4 22h-16z" fill="#ffd137"/>`
+  };
+  const FONDS = {simuler:'#2b3fe0', 's-entrainer':'#ffd137', 'escape-games':'#ff6b4a'};
+  const options = (id, tout, l) => $(id).innerHTML = `<option value="">${tout}</option>` + l.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  options('f-rubrique', 'Toutes', Object.entries(RUBRIQUES));
+  options('f-niveau', 'Tous', ['5e','4e','3e'].map(n => [n, n]));
+  options('f-notion', 'Toutes', [...new Set(ACTIVITES.map(x => x.notion))].sort((x, y) => x.localeCompare(y, 'fr')).map(n => [n, n]));
+  options('f-duree', 'Toutes', [['0-15','15 min ou moins'],['16-30','16 à 30 min'],['31-999','Plus de 30 min']]);
+
+  window.afficherCatalogue = () => {
+    const [r, n, o, d] = ['rubrique','niveau','notion','duree'].map(k => $('f-' + k).value);
+    const [min, max] = d ? d.split('-').map(Number) : [0, 999];
+    const l = ACTIVITES.filter(x => (!r || x.rubrique === r) && (!n || x.niveaux.includes(n)) && (!o || x.notion === o) && x.duree >= min && x.duree <= max);
+    const p = l.filter(x => x.adresse).length;
+    $('compte').textContent = l.length ? `${l.length} activité${l.length > 1 ? 's' : ''}, dont ${p} prête${p > 1 ? 's' : ''}` : 'Aucune activité ne correspond à ces filtres.';
+    $('vignettes').innerHTML = l.map(x => `<li class="${x.adresse ? 'prete' : ''}">
+      <svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" fill="${FONDS[x.rubrique]}"/>${IMAGES[x.image]}</svg>
+      <div class="v-corps"><h3>${x.adresse ? `<a href="${x.adresse}">${x.titre}</a>` : x.titre}</h3><p>${x.texte}</p>
+      <p class="v-infos">${RUBRIQUES[x.rubrique]}, ${x.niveaux.join(' et ')}, ${x.notion.toLowerCase()}, ${x.duree} min</p>
+      <p class="v-etat">${x.adresse ? 'Ouvrir l’activité' : 'Idée, pas encore construite'}</p></div></li>`).join('');
+  };
+  $('filtres').addEventListener('change', afficherCatalogue);
+  $('filtres').addEventListener('submit', e => e.preventDefault());
+  $('filtres').addEventListener('reset', () => setTimeout(afficherCatalogue));
+  afficherCatalogue();
+}
