@@ -1,6 +1,7 @@
 // Le catalogue. Pour ajouter une activité : copier un bloc, le remplir, et donner une "adresse" quand elle est prête.
 const ACTIVITES = [
   {titre:'Le réseau local', texte:'Branche les appareils, règle leurs adresses IP et dépanne le réseau de la salle.', rubrique:'simuler', niveaux:['4e'], notion:'Réseaux', duree:30, adresse:'#reseau-local', image:'reseau'},
+  {titre:'CyberEnquête', texte:'Fouille la scène de crime numérique, accède à l’ordinateur et trouve le suspect.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:20, adresse:'cyberenquete/', image:'enquete'},
   {titre:'La chaîne d’énergie', texte:'Assemble les éléments d’un système et observe où passe l’énergie.', rubrique:'simuler', niveaux:['5e','4e'], notion:'Énergie', duree:25, image:'energie'},
   {titre:'Le portail automatique', texte:'Écris le programme qui ouvre et ferme le portail en toute sécurité.', rubrique:'simuler', niveaux:['4e','3e'], notion:'Programmation', duree:45, image:'portail'},
   {titre:'Engrenages', texte:'Change la taille des roues et prévois la vitesse de sortie.', rubrique:'simuler', niveaux:['4e'], notion:'Mécanismes', duree:20, image:'engrenage'},
@@ -16,6 +17,7 @@ const RUBRIQUES = {'s-entrainer':'S’entraîner', simuler:'Simuler', 'escape-ga
   const a = (n, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${DESSINS[n]}</g>`;
   const IMAGES = {
     reseau: `<path d="M70 70C80 130 130 110 150 120M230 70C220 130 170 110 150 120" stroke="#ffd137" stroke-width="6" fill="none"/>${a('poste',70,52,1.15)}${a('poste',230,52,1.15)}${a('commutateur',150,118,1.15)}`,
+    enquete: `<rect x="62" y="22" width="140" height="92" rx="8" fill="#14183d"/><rect x="72" y="32" width="120" height="72" fill="#fff"/><path d="M122 114h20v14h-20zM100 126h64v8h-64z" fill="#14183d"/><path d="M84 48h50M84 64h34M84 80h42" stroke="#8a90c0" stroke-width="6"/><path d="M212 104l26 26" stroke="#14183d" stroke-width="14" stroke-linecap="round"/><circle cx="188" cy="80" r="32" fill="#ffd137" stroke="#14183d" stroke-width="8"/><circle cx="188" cy="72" r="9" fill="#14183d"/><path d="M170 98a18 16 0 0 1 36 0z" fill="#14183d"/>`,
     energie: `<circle cx="66" cy="75" r="26" fill="#ffd137"/>${[0,45,90,135,180,225,270,315].map(r=>`<path d="M66 38v-12" stroke="#ffd137" stroke-width="6" stroke-linecap="round" transform="rotate(${r} 66 75)"/>`).join('')}<path d="M124 100l20-52h50l-20 52z" fill="#14183d"/><path d="M151 48l-20 52M168 48l-20 52M133 74h50" stroke="#aeb6ea" stroke-width="2"/><path d="M184 76h34" stroke="#ffd137" stroke-width="6"/><circle cx="240" cy="66" r="22" fill="#fff"/><path d="M231 88h18v14h-18z" fill="#aeb6ea"/>`,
     portail: `<path d="M0 124h300v26H0z" fill="#14183d"/><path d="M44 40h20v84H44zM236 40h20v84h-20z" fill="#fff"/><path d="M40 32h28v10H40zM232 32h28v10h-28z" fill="#dfe3ff"/><circle cx="54" cy="24" r="8" fill="#ff6b4a"/><path d="M100 56h132v62H100z" fill="none" stroke="#ffd137" stroke-width="6"/><path d="M122 56v62M144 56v62M166 56v62M188 56v62M210 56v62" stroke="#ffd137" stroke-width="5"/>`,
     engrenage: roue(112,78,42,12,'#ffd137') + roue(192,78,24,8,'#fff'),
