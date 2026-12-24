@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberEnquête - Scène de Crime</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: #080a0f; color: #e0e6ed; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        
+        /* En-tête */
+        header { background-color: #11141d; border-bottom: 2px solid #232a3b; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+        .badge { background-color: #e63946; color: white; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; letter-spacing: 1px; }
+        
+        .retour-site { color: #94a3b8; font-size: 0.8rem; margin-right: 14px; }
+        .retour-site:hover { color: #ffffff; }
+        .victory-screen .retour-site { margin: 20px 0 0; font-size: 0.9rem; }
+
+        .btn-police { background-color: #16a34a; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; }
+        .btn-police:hover { background-color: #15803d; }
+
+        /* Zone Principale */
+        .scene { flex: 1; position: relative; background: radial-gradient(circle, #1a2332 0%, #05070a 100%); display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        
+        /* Ruban Scène de Crime */
+        .tape { position: absolute; top: 12%; left: -10%; right: -10%; background: #f1c40f; color: #000; text-align: center; font-weight: 900; font-size: 0.85rem; padding: 6px; transform: rotate(-3deg); box-shadow: 0 4px 10px rgba(0,0,0,0.6); letter-spacing: 2px; z-index: 2; pointer-events: none; }
+
+        /* Zone de travail / Sol */
+        .desk { position: relative; width: 90%; max-width: 1000px; height: 550px; display: flex; justify-content: center; align-items: center; }
+
+        /* --- OBJET 1 : Carte d'identité --- */
+        .cni {
+            position: absolute; bottom: 30px; left: 20px;
+            width: 260px; height: 165px;
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-radius: 8px; border: 1px solid #93c5fd;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+            transform: rotate(-12deg); cursor: pointer;
+            transition: transform 0.3s, z-index 0.3s;
+            padding: 10px; color: #1e3a8a; font-size: 0.7rem;
+            z-index: 4;
+        }
+        .cni:hover { transform: rotate(0deg) scale(1.15); z-index: 20; box-shadow: 0 15px 30px rgba(0,0,0,0.8); }
+        .cni-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-bottom: 6px; }
+        .cni-title { font-weight: bold; font-size: 0.65rem; text-transform: uppercase; }
+        .cni-body { display: flex; gap: 10px; }
+        .cni-photo { width: 65px; height: 80px; background: #94a3b8; border: 1px solid #1e3a8a; display: flex; justify-content: center; align-items: center; font-size: 2rem; }
+        .cni-info p { margin-bottom: 3px; }
+        .cni-info span { font-weight: bold; color: #0f172a; }
+        .cni-mrz { margin-top: 6px; font-family: monospace; font-size: 0.55rem; background: rgba(255,255,255,0.7); padding: 2px; letter-spacing: 1px; color: #334155; }
+
+        /* --- OBJET 2 : Journal --- */
+        .newspaper {
+            position: absolute; top: 20px; right: 20px;
+            width: 250px; height: 350px;
+            background: #f4f1ea; color: #111;
+            padding: 12px; font-family: 'Times New Roman', Times, serif;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+            transform: rotate(8deg); cursor: pointer;
+            transition: transform 0.3s, z-index 0.3s;
+            border: 1px solid #d1ccc0; z-index: 3;
+            display: flex; flex-direction: column;
+        }
+        .newspaper:hover { transform: rotate(0deg) scale(1.15); z-index: 20; box-shadow: 0 15px 30px rgba(0,0,0,0.9); }
+        .news-header { border-bottom: 2px solid #000; text-align: center; font-weight: bold; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+        .news-date { font-size: 0.55rem; text-align: justify; border-bottom: 1px solid #000; margin-bottom: 6px; padding-bottom: 2px; }
+        .news-headline { font-size: 0.85rem; font-weight: bold; line-height: 1.1; text-align: center; margin-bottom: 6px; color: #b91c1c; text-transform: uppercase; }
+        .news-img-container { width: 100%; height: 110px; background: #1e293b; border: 1px solid #000; margin-bottom: 6px; overflow: hidden; position: relative; }
+        .news-article { font-size: 0.58rem; text-align: justify; line-height: 1.15; column-count: 2; column-gap: 6px; }
+
+        /* --- ORDINATEUR --- */
+        .computer { width: 440px; height: 340px; background: #12161f; border-radius: 10px; border: 3px solid #3a475a; box-shadow: 0 20px 50px rgba(0,0,0,0.8); overflow: hidden; z-index: 10; position: relative; }
+        
+        /* Ecran de connexion (Niveau 1) */
+        .screen-login { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 25px; background: linear-gradient(180deg, #0f172a 0%, #070a12 100%); text-align: center; }
+        .avatar { width: 60px; height: 60px; background: #2a3446; border-radius: 50%; margin: 0 auto 12px; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; border: 2px solid #41526b; }
+        
+        .input-group { margin-bottom: 12px; text-align: left; }
+        .input-group label { display: block; font-size: 0.7rem; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
+        .input-group input { width: 100%; padding: 8px 10px; background: #1e293b; border: 1px solid #334155; border-radius: 4px; color: #fff; font-size: 0.85rem; outline: none; }
+        .input-group input:focus { border-color: #38bdf8; }
+        
+        .btn-submit { width: 100%; padding: 8px; background: #0284c7; color: white; border: none; border-radius: 4px; font-weight: bold; font-size: 0.85rem; cursor: pointer; }
+        .btn-submit:hover { background: #0369a1; }
+        .feedback { margin-top: 8px; font-size: 0.75rem; min-height: 16px; }
+        .error { color: #f87171; }
+        .success { color: #4ade80; }
+
+        /* Bureau Virtuel (Niveau 2) */
+        .screen-desktop { display: none; height: 100%; background: #0f172a url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%230f172a"/><path d="M0 0l100 100M100 0L0 100" stroke="%231e293b" stroke-width="0.5"/></svg>'); flex-direction: column; justify-content: space-between; position: relative; }
+        .desktop-icons { padding: 15px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .icon { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; padding: 8px; border-radius: 6px; position: relative; }
+        .icon:hover { background: rgba(255,255,255,0.1); }
+        .icon-img { font-size: 1.8rem; margin-bottom: 4px; }
+        .icon-text { font-size: 0.65rem; color: #f8fafc; text-shadow: 0 1px 2px #000; }
+        .badge-mail { position: absolute; top: 4px; right: 20px; background: #ef4444; color: white; font-size: 0.65rem; padding: 2px 6px; border-radius: 10px; font-weight: bold; display: none; }
+        
+        .taskbar { height: 28px; background: #020617; border-top: 1px solid #1e293b; display: flex; align-items: center; padding: 0 10px; justify-content: space-between; font-size: 0.7rem; color: #94a3b8; }
+
+        /* Fenêtres Modales d'applications */
+        .app-window { display: none; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 35px; background: #1e293b; border: 1px solid #475569; border-radius: 6px; flex-direction: column; z-index: 30; box-shadow: 0 10px 25px rgba(0,0,0,0.8); overflow: hidden; }
+        .app-header { background: #0f172a; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #cbd5e1; border-bottom: 1px solid #334155; }
+        .btn-close { background: #ef4444; color: white; border: none; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; font-size: 0.65rem; font-weight: bold; }
+        .app-content { flex: 1; padding: 12px; overflow-y: auto; color: #f1f5f9; font-size: 0.8rem; }
+
+        /* Application Mail */
+        .mail-list { border-right: 1px solid #334155; width: 35%; }
+        .mail-item { padding: 8px; border-bottom: 1px solid #334155; cursor: pointer; font-size: 0.7rem; }
+        .mail-item.unread { font-weight: bold; background: rgba(56, 189, 248, 0.1); }
+        .mail-body { padding: 10px; font-size: 0.75rem; width: 65%; }
+
+        /* Application Web Browser */
+        .browser-bar { background: #0f172a; padding: 4px; display: flex; gap: 6px; align-items: center; }
+        .url-input { flex: 1; background: #1e293b; border: 1px solid #334155; color: #38bdf8; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-family: monospace; }
+        .web-page { background: #ffffff; color: #0f172a; height: 100%; padding: 15px; border-radius: 4px; }
+
+        /* Traitement de texte et effet texte masqué */
+        .word-processor { background: #ffffff; color: #000; height: 100%; border-radius: 4px; padding: 12px; font-family: 'Times New Roman', Times, serif; }
+        
+        /* TEXTE MASQUÉ : Noir sur noir, se révèle uniquement à la sélection */
+        .hidden-text {
+            background-color: #000;
+            color: #000;
+            user-select: text;
+            padding: 0 4px;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+        .hidden-text::selection {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+
+        /* Pop-up N° Vert / Signalement */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; }
+        .modal-box { background: #1e293b; border: 1px solid #475569; width: 360px; padding: 20px; border-radius: 8px; text-align: center; }
+
+        /* Écran Victoire */
+        .victory-screen { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #0f172a; color: #4ade80; z-index: 200; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+
+        /* Briefing bas de page */
+        .briefing { background: #111827; border-top: 1px solid #1f2937; padding: 10px 20px; font-size: 0.8rem; color: #9ca3af; display: flex; align-items: center; gap: 10px; z-index: 10; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div><a class="retour-site" href="../#escape-games">Retour au site</a><strong>POLICE SCIENTIFIQUE</strong> // DIVISION CYBERCRIME</div>
+        <button class="btn-police" onclick="openPoliceModal()">🟢 📞 N° Vert - Signaler le suspect</button>
+        <div class="badge" id="levelBadge">NIVEAU 1 : ACCÈS SYSTÈME</div>
+    </header>
+
+    <div class="scene">
+        <div class="tape">SCÈNE DE CRIME NUMÉRIQUE — INDICES SUR LE SOL — NE PAS TOUCHER SANS GANTS</div>
+
+        <div class="desk">
+            <!-- Indice 1 : Carte d'identité -->
+            <div class="cni" title="Cliquer pour examiner la CNI">
+                <div class="cni-header">
+                    <span class="cni-title">RÉPUBLIQUE FRANÇAISE</span>
+                    <span style="font-size: 0.8rem;">🇫🇷</span>
+                </div>
+                <div class="cni-body">
+                    <div class="cni-photo">👤</div>
+                    <div class="cni-info">
+                        <p>Nom : <span>DUPONT</span></p>
+                        <p>Prénom : <span>Alex</span></p>
+                        <p>Né(e) le : <span>14/03/1988</span></p>
+                        <p>Nationalité : <span>Française</span></p>
+                    </div>
+                </div>
+                <div class="cni-mrz">IDFRADUPONT<<<<<<<<<<<<<<<<<<8803142M2609095<</div>
+            </div>
+
+            <!-- Indice 2 : Journal local -->
+            <div class="newspaper" title="Cliquer pour lire le journal">
+                <div class="news-header">Le Petit Dépt</div>
+                <div class="news-date">ÉDITION SPÉCIALE — N° 4029</div>
+                <div class="news-headline">DRAME EN SALLE TECHNO :<br>LE SUSPECT EN FUITE</div>
+                
+                <!-- PHOTO VECTORIELLE DE LA SCÈNE DE CRIME TECHNO -->
+                <div class="news-img-container">
+                    <svg viewBox="0 0 220 110" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Sol et Mur de la salle techno -->
+                        <rect width="220" height="70" fill="#2d3748" />
+                        <rect y="70" width="220" height="40" fill="#1a202c" />
+                        <line x1="0" y1="70" x2="220" y2="70" stroke="#4a5568" stroke-width="2" />
+
+                        <!-- CONTOUR DE LA VICTIME A LA CRAIE -->
+                        <g stroke="#ffffff" stroke-width="1.2" stroke-dasharray="2,1" fill="none" transform="translate(68, 72) rotate(-10) scale(0.65)">
+                            <circle cx="50" cy="12" r="7" />
+                            <path d="M 50,19 L 50,23 M 42,23 L 58,23" />
+                            <path d="M 42,23 L 44,45 L 56,45 L 58,23 Z" />
+                            <path d="M 42,23 L 30,30 L 22,25" />
+                            <path d="M 58,23 L 72,32 L 80,38" />
+                            <path d="M 45,45 L 38,65 L 32,78" />
+                            <path d="M 55,45 L 62,64 L 68,77" />
+                        </g>
+
+                        <!-- Postes Informatiques -->
+                        <rect x="8" y="42" width="28" height="18" rx="1" fill="#0f172a" stroke="#64748b" stroke-width="1" />
+                        <rect x="16" y="60" width="12" height="10" fill="#475569" />
+                        <rect x="42" y="42" width="28" height="18" rx="1" fill="#0f172a" stroke="#64748b" stroke-width="1" />
+                        <rect x="50" y="60" width="12" height="10" fill="#475569" />
+
+                        <!-- Table de Travail de Techno -->
+                        <rect x="142" y="52" width="72" height="30" fill="#475569" stroke="#64748b" stroke-width="1" />
+
+                        <!-- Imprimante 3D -->
+                        <rect x="148" y="30" width="24" height="22" fill="#0284c7" stroke="#38bdf8" stroke-width="1" />
+                        <rect x="152" y="34" width="16" height="13" fill="#0f172a" />
+                        <circle cx="160" cy="40" r="2.5" fill="#ef4444" />
+                        <rect x="174" y="35" width="4" height="12" fill="#f59e0b" />
+
+                        <!-- Robot mBot -->
+                        <rect x="186" y="44" width="18" height="8" rx="2" fill="#2563eb" />
+                        <circle cx="189" cy="52" r="3" fill="#000" />
+                        <circle cx="201" cy="52" r="3" fill="#000" />
+                        <circle cx="190" cy="42" r="1.8" fill="#cbd5e1" />
+                        <circle cx="195" cy="42" r="1.8" fill="#cbd5e1" />
+
+                        <!-- Balises -->
+                        <polygon points="85,90 91,100 79,100" fill="#f59e0b" />
+                        <text x="83" y="98" font-size="7" font-weight="bold" fill="#000">1</text>
+                        <polygon points="135,82 141,92 129,92" fill="#f59e0b" />
+                        <text x="133" y="90" font-size="7" font-weight="bold" fill="#000">2</text>
+                    </svg>
+                </div>
+
+                <div class="news-article">
+                    Un terrible événement a secoué le laboratoire de technologie hier soir. La victime a été retrouvée au sol près de l'imprimante 3D et des robots. L'enquêteur tente d'accéder au poste informatique pour trouver les derniers échanges...
+                </div>
+            </div>
+
+            <!-- Ordinateur -->
+            <div class="computer">
+                <!-- VUE 1 : Connexion (Niveau 1) -->
+                <div id="loginScreen" class="screen-login">
+                    <div class="avatar">👤</div>
+                    <form onsubmit="validateLogin(event)">
+                        <div class="input-group">
+                            <label for="username">Identifiant Utilisateur</label>
+                            <input type="text" id="username" placeholder="prenom.nom" autocomplete="off" required>
+                        </div>
+                        <button type="submit" class="btn-submit">Déverrouiller le poste</button>
+                    </form>
+                    <div id="loginFeedback" class="feedback"></div>
+                </div>
+
+                <!-- VUE 2 : Bureau (Niveau 2) -->
+                <div id="desktopScreen" class="screen-desktop">
+                    <div class="desktop-icons">
+                        <div class="icon" onclick="openPinModal()">
+                            <span class="icon-img">✉️</span>
+                            <span class="icon-text">Messagerie</span>
+                            <span id="mailBadge" class="badge-mail">1</span>
+                        </div>
+                        <div class="icon" onclick="openFolderModal()">
+                            <span class="icon-img">🔒📁</span>
+                            <span class="icon-text">Documents Secrets</span>
+                        </div>
+                        <div class="icon" onclick="openApp('browserWindow')">
+                            <span class="icon-img">🌐</span>
+                            <span class="icon-text">Navigateur</span>
+                        </div>
+                    </div>
+
+                    <!-- FENÊTRE MODALE : Code PIN Messagerie -->
+                    <div id="pinWindow" class="app-window" style="height: auto; top: 40px; bottom: auto;">
+                        <div class="app-header">
+                            <span>SecurMail - Authentification requise</span>
+                            <button class="btn-close" onclick="closeApp('pinWindow')">X</button>
+                        </div>
+                        <div class="app-content" style="text-align: center;">
+                            <p style="font-size: 0.75rem; margin-bottom: 10px;">Entrez le code PIN à 8 chiffres (Date de naissance) :</p>
+                            <input type="password" id="pinInput" maxlength="8" placeholder="JJMMAAAA" style="width: 120px; padding: 5px; text-align: center; margin-bottom: 10px; background: #0f172a; border: 1px solid #334155; color: #fff;">
+                            <button class="btn-submit" onclick="checkPin()">Valider</button>
+                            <div id="pinFeedback" class="feedback"></div>
+                        </div>
+                    </div>
+
+                    <!-- FENÊTRE MODALE : Mot de passe Dossier Sécurisé -->
+                    <div id="folderAuthWindow" class="app-window" style="height: auto; top: 40px; bottom: auto;">
+                        <div class="app-header">
+                            <span>Dossier Protégé - StockDrive Authentification</span>
+                            <button class="btn-close" onclick="closeApp('folderAuthWindow')">X</button>
+                        </div>
+                        <div class="app-content" style="text-align: center;">
+                            <p style="font-size: 0.75rem; margin-bottom: 10px;">Saisissez le mot de passe de votre compte StockDrive :</p>
+                            <input type="password" id="folderPassInput" placeholder="Mot de passe fort" style="width: 180px; padding: 5px; text-align: center; margin-bottom: 10px; background: #0f172a; border: 1px solid #334155; color: #fff;">
+                            <button class="btn-submit" onclick="checkFolderPass()">Déverrouiller le dossier</button>
+                            <div id="folderFeedback" class="feedback"></div>
+                        </div>
+                    </div>
+
+                    <!-- FENÊTRE MODALE : Contenu Dossier Sécurisé -->
+                    <div id="folderContentWindow" class="app-window">
+                        <div class="app-header">
+                            <span>Dossier : /Documents Secrets/</span>
+                            <button class="btn-close" onclick="closeApp('folderContentWindow')">X</button>
+                        </div>
+                        <div class="app-content">
+                            <div class="icon" style="width: 100px;" onclick="openApp('docWindow')">
+                                <span class="icon-img">📄</span>
+                                <span class="icon-text">journal_intime.docx</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FENÊTRE MODALE : Traitement de Texte (Journal Intime avec Texte Censuré) -->
+                    <div id="docWindow" class="app-window">
+                        <div class="app-header">
+                            <span>Éditeur de texte - journal_intime.docx</span>
+                            <button class="btn-close" onclick="closeApp('docWindow')">X</button>
+                        </div>
+                        <div class="app-content" style="background: #e2e8f0; padding: 10px;">
+                            <div class="word-processor">
+                                <h4 style="border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 10px;">Note personnelle - confidentiel</h4>
+                                <p style="font-size: 0.8rem; line-height: 1.4;">
+                                    Je n'en peux plus. La situation au collège devient intolérable. Je me fais harceler au quotidien par ma collègue <span class="hidden-text" title="Surlignez avec la souris pour révéler">Valérie Martin</span> qui essaie de me piéger et d'effacer mes fichiers. Si quelque chose me touche, c'est elle la responsable.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FENÊTRE MODALE : Application Mail -->
+                    <div id="mailWindow" class="app-window">
+                        <div class="app-header">
+                            <span>SecurMail - Alex Dupont</span>
+                            <button class="btn-close" onclick="closeApp('mailWindow')">X</button>
+                        </div>
+                        <div class="app-content" style="display: flex; padding: 0;">
+                            <div class="mail-list">
+                                <div class="mail-item" onclick="showMail(1)">
+                                    <strong>Direction</strong><br>
+                                    <span style="color: #94a3b8;">Réunion sécurité</span>
+                                </div>
+                                <div id="stockDriveMailHeader" class="mail-item unread" style="display: none;" onclick="showMail(2)">
+                                    <strong style="color: #38bdf8;">StockDrive Support</strong><br>
+                                    <span>Réinitialisation mot de passe</span>
+                                </div>
+                            </div>
+                            <div class="mail-body" id="mailBody">
+                                <p style="color: #94a3b8;">Sélectionnez un message pour le lire.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FENÊTRE MODALE : Navigateur Web -->
+                    <div id="browserWindow" class="app-window">
+                        <div class="app-header">
+                            <span>Navigateur Web</span>
+                            <button class="btn-close" onclick="closeApp('browserWindow')">X</button>
+                        </div>
+                        <div class="browser-bar">
+                            <span style="font-size: 0.7rem;">🔒</span>
+                            <input type="text" class="url-input" value="https://www.stockdrive.fr" readonly>
+                        </div>
+                        <div class="app-content" style="padding: 10px; background: #cbd5e1;">
+                            <div class="web-page">
+                                <h3 style="color: #0284c7; text-align: center; margin-bottom: 10px;">StockDrive Cloud</h3>
+                                
+                                <!-- Vue Connexion StockDrive -->
+                                <div id="sdLoginView">
+                                    <div class="input-group">
+                                        <label style="color: #334155;">Identifiant</label>
+                                        <input type="text" id="sdUser" placeholder="" style="border: 1px solid #cbd5e1; color: #000; background: #f8fafc;">
+                                    </div>
+                                    <div class="input-group">
+                                        <label style="color: #334155;">Mot de passe</label>
+                                        <input type="password" id="sdPass" placeholder="••••••••" style="border: 1px solid #cbd5e1; color: #000; background: #f8fafc;">
+                                    </div>
+                                    <button class="btn-submit" onclick="loginStockDrive()">Se connecter</button>
+                                    <p style="text-align: right; margin-top: 8px;">
+                                        <a href="#" style="color: #0284c7; font-size: 0.65rem;" onclick="showSdReset()">Mot de passe oublié ?</a>
+                                    </p>
+                                    <div id="sdFeedback" class="feedback"></div>
+                                </div>
+
+                                <!-- Vue Mot de passe oublié StockDrive -->
+                                <div id="sdResetView" style="display: none;">
+                                    <p style="font-size: 0.7rem; color: #334155; margin-bottom: 10px;">Saisissez votre identifiant pour recevoir votre mot de passe par courriel :</p>
+                                    <div class="input-group">
+                                        <label style="color: #334155;">Identifiant</label>
+                                        <input type="text" id="sdResetUser" placeholder="" style="border: 1px solid #cbd5e1; color: #000; background: #f8fafc;">
+                                    </div>
+                                    <button class="btn-submit" onclick="triggerPasswordReset()">Envoyer le lien</button>
+                                    <p style="text-align: center; margin-top: 8px;">
+                                        <a href="#" style="color: #64748b; font-size: 0.65rem;" onclick="showSdLogin()">Retour</a>
+                                    </p>
+                                    <div id="sdResetFeedback" class="feedback"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="taskbar">
+                        <span>▶ Démarrer</span>
+                        <span>Poste: ALEX-DUPONT-PC</span>
+                        <span>14:22</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP APPEL POLICE -->
+    <div id="policeModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 style="color: #38bdf8; margin-bottom: 10px;">Ligne Directe Police Scientifique</h3>
+            <p style="font-size: 0.8rem; color: #cbd5e1; margin-bottom: 15px;">Indiquez le prénom et le nom du suspect identifié dans l'enquête :</p>
+            <input type="text" id="suspectInput" placeholder="Prénom Nom" style="width: 100%; padding: 8px; margin-bottom: 12px; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 4px; text-align: center;">
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-submit" style="background: #16a34a;" onclick="submitSuspect()">Transmettre</button>
+                <button class="btn-submit" style="background: #64748b;" onclick="closePoliceModal()">Annuler</button>
+            </div>
+            <div id="policeFeedback" class="feedback"></div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN DE VICTOIRE -->
+    <div id="victoryScreen" class="victory-screen">
+        <h1 style="font-size: 2.5rem; margin-bottom: 10px;">🎉 ENQUÊTE RÉUSSIE !</h1>
+        <p style="font-size: 1.2rem; color: #f8fafc; margin-bottom: 20px;">
+            Grâce à votre analyse d'indices et à votre perspicacité, le suspect <strong>Valérie Martin</strong> a été arrêté(e).
+        </p>
+        <div style="background: #1e293b; padding: 15px; border-radius: 8px; color: #cbd5e1; max-width: 500px; text-align: left; font-size: 0.9rem;">
+            ✔ Authentification réussie à la session<br>
+            ✔ Déverrouillage sécurisé de la messagerie<br>
+            ✔ Mot de passe StockDrive récupéré<br>
+            ✔ Découverte du nom du suspect dans le journal intime
+        </div>
+        <a class="retour-site" href="../#escape-games">Retour au site</a>
+    </div>
+
+    <div class="briefing">
+        <span>🔍</span>
+        <div id="instructionText">
+            <strong>Objectif Niveau 1 :</strong> Examinez les éléments présents sur la scène de crime. Retrouvez le prénom et le nom de la victime puis saisissez l'identifiant au format strict : <code>prénom.nom</code>.
+        </div>
+    </div>
+
+    <script>
+        let isMailUnlocked = false;
+        let isFolderUnlocked = false;
+
+        // Validation Niveau 1 (Accès PC)
+        function validateLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById('username').value.trim().toLowerCase();
+            const feedback = document.getElementById('loginFeedback');
+
+            if (input === 'alex.dupont') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('desktopScreen').style.display = 'flex';
+                
+                document.getElementById('levelBadge').textContent = 'NIVEAU 2 : BUREAU INFILTRÉ';
+                document.getElementById('levelBadge').style.backgroundColor = '#16a34a';
+                document.getElementById('instructionText').innerHTML = 
+                    '<strong>Objectif Niveau 2 :</strong> Retrouvez l\'identité du suspect dans les documents secrets, puis utilisez le bouton <strong>🟢 N° Vert</strong> en haut pour le signaler.';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = '❌ Identifiant incorrect. Format attendu: prénom.nom';
+            }
+        }
+
+        // Gestion des Modales
+        function openApp(appId) {
+            document.getElementById(appId).style.display = 'flex';
+        }
+        function closeApp(appId) {
+            document.getElementById(appId).style.display = 'none';
+        }
+
+        // Accès PIN Messagerie
+        function openPinModal() {
+            if (isMailUnlocked) {
+                openApp('mailWindow');
+            } else {
+                openApp('pinWindow');
+            }
+        }
+
+        function checkPin() {
+            const pin = document.getElementById('pinInput').value.trim();
+            const feedback = document.getElementById('pinFeedback');
+
+            if (pin === '14031988') {
+                isMailUnlocked = true;
+                closeApp('pinWindow');
+                openApp('mailWindow');
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = '❌ Code PIN incorrect (JJMMAAAA)';
+            }
+        }
+
+        // Accès Dossier Sécurisé
+        function openFolderModal() {
+            if (isFolderUnlocked) {
+                openApp('folderContentWindow');
+            } else {
+                openApp('folderAuthWindow');
+            }
+        }
+
+        function checkFolderPass() {
+            const pass = document.getElementById('folderPassInput').value.trim();
+            const feedback = document.getElementById('folderFeedback');
+
+            if (pass === 'S3cur!t3#2026') {
+                isFolderUnlocked = true;
+                closeApp('folderAuthWindow');
+                openApp('folderContentWindow');
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = '❌ Mot de passe StockDrive incorrect.';
+            }
+        }
+
+        // Navigation Messagerie
+        function showMail(id) {
+            const mailBody = document.getElementById('mailBody');
+            if (id === 1) {
+                mailBody.innerHTML = `
+                    <strong>De :</strong> direction@college.fr<br>
+                    <strong>Sujet :</strong> Réunion sécurité<br><hr style="margin:8px 0; border-color:#334155;">
+                    Bonjour Alex,<br><br>N'oublie pas de vérifier la mise à jour de nos serveurs de stockage distants.
+                `;
+            } else if (id === 2) {
+                document.getElementById('stockDriveMailHeader').classList.remove('unread');
+                document.getElementById('mailBadge').style.display = 'none';
+                mailBody.innerHTML = `
+                    <strong>De :</strong> assistance@stockdrive.fr<br>
+                    <strong>Sujet :</strong> Votre nouveau mot de passe<br><hr style="margin:8px 0; border-color:#334155;">
+                    Bonjour Alex Dupont,<br><br>
+                    Suite à votre demande, voici votre mot de passe pour accéder à vos services StockDrive :<br>
+                    <code style="background:#0f172a; padding:4px 8px; color:#38bdf8; font-weight:bold;">S3cur!t3#2026</code><br><br>
+                    <em>Rappel : Conservez ce mot de passe en lieu sûr.</em>
+                `;
+            }
+        }
+
+        // Navigation StockDrive
+        function showSdReset() {
+            document.getElementById('sdLoginView').style.display = 'none';
+            document.getElementById('sdResetView').style.display = 'block';
+        }
+        function showSdLogin() {
+            document.getElementById('sdResetView').style.display = 'none';
+            document.getElementById('sdLoginView').style.display = 'block';
+        }
+
+        function triggerPasswordReset() {
+            const user = document.getElementById('sdResetUser').value.trim().toLowerCase();
+            const feedback = document.getElementById('sdResetFeedback');
+
+            if (user === 'alex.dupont') {
+                feedback.className = 'feedback success';
+                feedback.textContent = '✔ Un courriel de récupération a été envoyé dans votre messagerie !';
+                document.getElementById('stockDriveMailHeader').style.display = 'block';
+                document.getElementById('mailBadge').style.display = 'block';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = '❌ Identifiant inconnu.';
+            }
+        }
+
+        function loginStockDrive() {
+            const user = document.getElementById('sdUser').value.trim().toLowerCase();
+            const pass = document.getElementById('sdPass').value;
+            const feedback = document.getElementById('sdFeedback');
+
+            if (user === 'alex.dupont' && pass === 'S3cur!t3#2026') {
+                feedback.className = 'feedback success';
+                feedback.textContent = '✔ Connexion réussie à StockDrive ! Accès aux sauvegardes...';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = '❌ Identifiant ou mot de passe incorrect.';
+            }
+        }
+
+        // Modal Police & Victoire
+        function openPoliceModal() {
+            document.getElementById('policeModal').style.display = 'flex';
+        }
+        function closePoliceModal() {
+            document.getElementById('policeModal').style.display = 'none';
+        }
+
+        function submitSuspect() {
+            const suspect = document.getElementById('suspectInput').value.trim().toLowerCase();
+            const feedback = document.getElementById('policeFeedback');
+
+            if (suspect === 'valérie martin' || suspect === 'valerie martin') {
+                closePoliceModal();
+                document.getElementById('victoryScreen').style.display = 'flex';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = '❌ La police a vérifié ce nom : ce n\'est pas le bon suspect.';
+            }
+        }
+    </script>
+</body>
+</html>
