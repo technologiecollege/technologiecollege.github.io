@@ -12,6 +12,7 @@ Adresse du site : https://technologiecollege.github.io
 - L'escape game « CyberEnquête » est une page autonome, dans `cyberenquete/`. Ses réponses sont chiffrées (bloc `COFFRES`) : ne pas les écrire en clair dans le dépôt.
 - L'escape game « CyberEscape » est une page autonome, dans `cyberattaque/`. Ses réponses sont chiffrées de la même façon. Ses icônes (Font Awesome Free 6.0.0) sont incluses dans `cyberattaque/icones/`, avec leur licence.
 - L'escape game « Tempête sur l'archipel » est une page autonome, dans `tempete-archipel/`. Ses réponses et ses indices sont encodés (ligne `SOLUTIONS`) : ne pas les écrire en clair dans le dépôt. La partie disparaît à la fermeture de l'onglet, sauf si l'élève clique sur « Enregistrer ma progression » : elle reste alors sur le poste (`localStorage`).
+- La simulation « Les instruments de mesure » est dans `instruments-mesure/` et reprend `style.css`. `mesures.js` contient les pièces (tirées au hasard) et la correction, `dessins.js` les instruments, `atelier.js` la manipulation et le bilan.
 
 ## Ajouter une activité
 

@@ -1,0 +1,42 @@
+/* Propre à la simulation. Le reste vient de ../style.css. */
+#jeu{grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"consigne atelier" "reponse atelier" "aide atelier";grid-template-rows:auto auto 1fr;gap:18px 28px}
+#consigne{grid-area:consigne}#atelier{grid-area:atelier}#reponse{grid-area:reponse;display:grid;gap:10px;justify-items:start}#aide{grid-area:aide}
+#vue-mesure{min-height:70vh}
+.demande{font-size:18px}
+.pas{display:flex;gap:8px}
+.pas button{min-width:46px;min-height:44px;padding:4px 10px;border:2px solid var(--trait);border-radius:10px;background:none;font-weight:600}
+.pas button.ok{color:var(--ok);border-color:var(--ok)}
+.pas button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#outils{grid-template-columns:repeat(4,minmax(0,1fr))}
+#plan{position:relative}
+#scene{height:auto;aspect-ratio:220/140;max-height:66vh}
+@media(min-width:861px){.avec-zoom #scene{max-height:max(300px,46vh)}.avec-zoom #zoom svg{max-height:max(180px,27vh)}}
+#scene text,#zoom-vue text{font-family:Lexend,Verdana,sans-serif;text-anchor:middle;fill:#14183d}
+#scene text[fill],#zoom-vue text[fill]{fill:#fff}
+[data-prise]{cursor:grab;touch-action:none}
+[data-prise=coulisse]{cursor:ew-resize}
+#scene.tire,#scene.tire *{cursor:grabbing}
+#instrument:focus{outline:0}
+#instrument:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.poignee:hover circle:nth-child(2){fill:var(--jaune)}
+.aligne{stroke:#d92d0a;stroke-width:.24}
+#loupe-vue{pointer-events:none}
+#invite{position:absolute;inset:auto 16px 16px;margin:0;color:#fff;font-weight:600;text-align:center}
+#zoom{margin:8px 0 0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:center}
+#zoom svg{display:block;width:100%;max-height:300px;background:var(--bleu);border-radius:12px;pointer-events:none}
+#zoom figcaption{display:grid;gap:6px}
+#contact{font-weight:600}
+#commandes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#commandes button{min-height:44px;padding:6px 14px;border:2px solid var(--trait);border-radius:10px;background:none;font-weight:500}
+#commandes button[aria-pressed=true]{background:var(--jaune);border-color:var(--jaune);color:var(--nuit)}
+#form-mesure{display:grid;gap:6px;width:100%}#form-mesure label{font-weight:500}
+.saisie{display:flex;align-items:center;gap:8px}.saisie input{flex:1 1 60px;font-size:20px}
+.choix{border:0;margin:0;padding:0;display:grid;gap:8px;width:100%}.choix legend{font-weight:500;padding:0 0 6px}
+#jeu #retour{min-height:0;padding:0;display:block;font-weight:500;color:var(--non)}
+#aide summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--lien);text-decoration:underline}
+#aide ol{padding-left:22px;display:grid;gap:8px}
+#vue-mesure:fullscreen{background:var(--bg);overflow:auto}
+@media(max-width:860px){
+#jeu{grid-template-columns:minmax(0,1fr);grid-template-areas:"consigne" "atelier" "reponse" "aide";grid-template-rows:none}
+#consigne,#atelier{grid-column:auto;grid-row:auto}#consigne{grid-area:consigne}#atelier{grid-area:atelier}}
+@media(max-width:560px){#outils{grid-template-columns:repeat(2,minmax(0,1fr))}#zoom{grid-template-columns:minmax(0,1fr)}#plan{margin-inline:-8px}}
