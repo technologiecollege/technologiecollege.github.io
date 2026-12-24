@@ -109,3 +109,6 @@ footer{font-size:14px;color:var(--doux);padding-block:24px}
 @media(max-width:1080px){#jeu{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#atelier{grid-column:1/-1;grid-row:2}#consigne{grid-column:1/-1}#reglages{grid-column:1/-1}}
 @media(max-width:700px){.une{grid-template-columns:minmax(0,1fr)}#scene{height:430px}#bilan li{grid-template-columns:minmax(0,1fr)}}
 #form-ip .bouton{margin-top:10px}#reglages>.lien{justify-self:start}
+
+/* Niveaux de classe masqués pour l'instant : supprimer cette règle pour les réafficher. */
+.niveau{display:none!important}
