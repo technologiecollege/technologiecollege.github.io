@@ -84,7 +84,7 @@
 .marche .tourne{animation:tour 4s linear infinite}.marche .tourne-vite{animation:tour 1.6s linear infinite reverse}
 .marche .flux{stroke-dasharray:14 8;animation:flux .7s linear infinite}
 .marche .maille{stroke-dasharray:8 5;animation:flux .7s linear infinite}
-.marche .tourne-avant{animation:tour 1.4s linear infinite}
+.marche .tourne-roue{animation:tour 1.4s linear infinite}
 .marche .route{animation:route .7s linear infinite}
 .marche .ordre{animation:ordre .5s linear infinite}
 .marche .vis{animation:vis .25s linear infinite}

@@ -31,8 +31,8 @@ const EXEMPLE = {
   blocs: [
     {f:'alimenter', c:'Batterie', s:'electrique', texte:'La batterie, cachée sous le plateau, contient l’énergie de la trottinette. Elle la fournit sous forme électrique.'},
     {f:'distribuer', c:'Variateur', s:'electrique', texte:'Le variateur reçoit l’ordre de la gâchette d’accélérateur. Il laisse alors passer plus ou moins d’énergie électrique vers le moteur, ou la coupe.'},
-    {f:'convertir', c:'Moteur électrique', s:'cinetique', texte:'Le moteur est caché au centre de la roue avant. Il reçoit de l’énergie électrique et se met à tourner : il donne de l’énergie cinétique. Il chauffe un peu, c’est une perte.'},
-    {f:'transmettre', c:'Roue', s:'cinetique', texte:'La roue est entraînée par le moteur. En s’appuyant sur le sol, elle transmet le mouvement à toute la trottinette.'}
+    {f:'convertir', c:'Moteur électrique', s:'cinetique', texte:'Le moteur est caché au centre de la roue arrière. Il reçoit de l’énergie électrique et se met à tourner : il donne de l’énergie cinétique. Il chauffe un peu, c’est une perte.'},
+    {f:'transmettre', c:'Roue arrière', s:'cinetique', texte:'La roue arrière est entraînée par le moteur. En s’appuyant sur le sol, elle transmet le mouvement à toute la trottinette.'}
   ],
   action:'La trottinette avance'
 };

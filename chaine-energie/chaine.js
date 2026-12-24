@@ -15,14 +15,14 @@ const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(S)); } c
 
 // ---------- Cours ----------
 let gachette = false, pleine = true, bloc = 0;
-const REPERES = [[238, 236], [330, 236], [572, 252], [596, 326]];
+const REPERES = [[338, 236], [211, 236], [120, 226], [34, 330]];
 function cours() {
   const marche = gachette && pleine, atteint = !pleine ? -1 : gachette ? 9 : 0;
   $('trottinette').innerHTML = Dessins.trottinette({pleine}) + EXEMPLE.blocs.map((b, i) => `<g class="repere ${i === bloc ? 'choisi' : ''}" data-bloc="${i}" transform="translate(${REPERES[i]})"><circle r="17"/><text y="7">${i + 1}</text></g>`).join('');
   $('trottinette').classList.toggle('marche', marche);
   $('b-gachette').textContent = gachette ? 'Relâcher l’accélérateur' : 'Accélérer';
   $('b-batterie').textContent = pleine ? 'Vider la batterie' : 'Recharger la batterie';
-  $('etat').textContent = marche ? 'L’énergie circule de la batterie jusqu’à la roue : la trottinette avance.' : !pleine ? 'Batterie vide : aucune énergie n’entre dans la chaîne, la trottinette ne peut pas avancer.' : 'La batterie est pleine, mais le variateur coupe le passage : l’énergie n’arrive pas au moteur.';
+  $('etat').textContent = marche ? 'L’énergie circule de la batterie jusqu’à la roue arrière : la trottinette avance.' : !pleine ? 'Batterie vide : aucune énergie n’entre dans la chaîne, la trottinette ne peut pas avancer.' : 'La batterie est pleine, mais le variateur coupe le passage : l’énergie n’arrive pas au moteur.';
   $('chaine-cours').innerHTML = `<ol class="chaine">${EXEMPLE.blocs.map((b, i) => `<li class="enveloppe ${i > atteint ? 'eteint' : ''}"><button class="bloc" data-bloc="${i}" aria-pressed="${i === bloc}"><span class="fonction">${i + 1}. ${FONCTIONS[b.f].nom}</span><span class="constituant">${b.c}</span></button></li><li class="passe ${i > atteint ? 'eteint' : ''}"><span class="energie">${icone(b.s)}${ENERGIES[b.s].nom}</span></li>`).join('')}<li class="action ${marche ? '' : 'eteint'}">${EXEMPLE.action}</li></ol>`;
   $('detail').innerHTML = `<strong>${EXEMPLE.blocs[bloc].c}.</strong> ${EXEMPLE.blocs[bloc].texte}`;
 }
