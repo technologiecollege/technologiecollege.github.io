@@ -317,7 +317,7 @@
                             <div class="word-processor">
                                 <h4 style="border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 10px;">Note personnelle - confidentiel</h4>
                                 <p style="font-size: 0.8rem; line-height: 1.4;">
-                                    Je n'en peux plus. La situation au collège devient intolérable. Je me fais harceler au quotidien par ma collègue <span class="hidden-text" title="Surlignez avec la souris pour révéler">Valérie Martin</span> qui essaie de me piéger et d'effacer mes fichiers. Si quelque chose me touche, c'est elle la responsable.
+                                    Je n'en peux plus. La situation au collège devient intolérable. Je me fais harceler au quotidien par ma collègue <span id="journalSecret" class="hidden-text" title="Surlignez avec la souris pour révéler"></span> qui essaie de me piéger et d'effacer mes fichiers. Si quelque chose me touche, c'est elle la responsable.
                                 </p>
                             </div>
                         </div>
@@ -422,7 +422,7 @@
     <div id="victoryScreen" class="victory-screen">
         <h1 style="font-size: 2.5rem; margin-bottom: 10px;">🎉 ENQUÊTE RÉUSSIE !</h1>
         <p style="font-size: 1.2rem; color: #f8fafc; margin-bottom: 20px;">
-            Grâce à votre analyse d'indices et à votre perspicacité, le suspect <strong>Valérie Martin</strong> a été arrêté(e).
+            Grâce à votre analyse d'indices et à votre perspicacité, le suspect <strong id="nomSuspect"></strong> a été arrêté(e).
         </p>
         <div style="background: #1e293b; padding: 15px; border-radius: 8px; color: #cbd5e1; max-width: 500px; text-align: left; font-size: 0.9rem;">
             ✔ Authentification réussie à la session<br>
@@ -441,16 +441,39 @@
     </div>
 
     <script>
+        // Les réponses ne sont pas écrites dans cette page : chaque texte secret est chiffré avec la réponse qui l'ouvre.
+        // Chaque coffre contient : sel, vecteur, texte chiffré (en base64).
+        const COFFRES = {
+            identifiant: ["Z0iY12gs3duZDNLfzKtcCw==","LxVJThdiM4v0R9ZP","8M1oI4jmZgoRVSz5HKcSyN40"],
+            messagerie: ["wFEhQjSP7dqcu1+8zRAJtA==","9qD9/QoNr2/A8chd","qDOBgJGr56mm0BWZUke4lwOVlygqsChc/+tRPEc="],
+            dossier: ["I91NbFcGOQiel+ahV56OZg==","YwDNr4mGgqudq1Wq","As2BiqwSB1Jj7Tgk/qDAy+ltvODAAdLpV3FfMuLRHA=="],
+            suspect: ["/2gj7GVDKWHLPGSI+WMBLw==","khKbD9nIhAFtZtmk","E81n1IF3L6UBnNBZ7ItGeN6u9o4PxEap89Dov1r4BQ=="]
+        };
+        const octets = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+        // Renvoie le texte du coffre si la réponse est bonne, sinon null
+        async function ouvrirCoffre(nom, reponse) {
+            const [sel, iv, texte] = COFFRES[nom].map(octets);
+            const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(reponse), 'PBKDF2', false, ['deriveKey']);
+            const cle = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sel, iterations: 100000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+            try {
+                return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cle, texte));
+            } catch {
+                return null;
+            }
+        }
+
+        let motDePasseStockDrive = null;
         let isMailUnlocked = false;
         let isFolderUnlocked = false;
 
         // Validation Niveau 1 (Accès PC)
-        function validateLogin(e) {
+        async function validateLogin(e) {
             e.preventDefault();
             const input = document.getElementById('username').value.trim().toLowerCase();
             const feedback = document.getElementById('loginFeedback');
 
-            if (input === 'alex.dupont') {
+            if (await ouvrirCoffre('identifiant', input)) {
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('desktopScreen').style.display = 'flex';
                 
@@ -481,11 +504,13 @@
             }
         }
 
-        function checkPin() {
+        async function checkPin() {
             const pin = document.getElementById('pinInput').value.trim();
             const feedback = document.getElementById('pinFeedback');
 
-            if (pin === '14031988') {
+            const motDePasse = await ouvrirCoffre('messagerie', pin);
+            if (motDePasse) {
+                motDePasseStockDrive = motDePasse;
                 isMailUnlocked = true;
                 closeApp('pinWindow');
                 openApp('mailWindow');
@@ -504,11 +529,13 @@
             }
         }
 
-        function checkFolderPass() {
+        async function checkFolderPass() {
             const pass = document.getElementById('folderPassInput').value.trim();
             const feedback = document.getElementById('folderFeedback');
 
-            if (pass === 'S3cur!t3#2026') {
+            const suspect = await ouvrirCoffre('dossier', pass);
+            if (suspect) {
+                document.getElementById('journalSecret').textContent = suspect;
                 isFolderUnlocked = true;
                 closeApp('folderAuthWindow');
                 openApp('folderContentWindow');
@@ -535,7 +562,7 @@
                     <strong>Sujet :</strong> Votre nouveau mot de passe<br><hr style="margin:8px 0; border-color:#334155;">
                     Bonjour Alex Dupont,<br><br>
                     Suite à votre demande, voici votre mot de passe pour accéder à vos services StockDrive :<br>
-                    <code style="background:#0f172a; padding:4px 8px; color:#38bdf8; font-weight:bold;">S3cur!t3#2026</code><br><br>
+                    <code style="background:#0f172a; padding:4px 8px; color:#38bdf8; font-weight:bold;">${motDePasseStockDrive}</code><br><br>
                     <em>Rappel : Conservez ce mot de passe en lieu sûr.</em>
                 `;
             }
@@ -551,11 +578,11 @@
             document.getElementById('sdLoginView').style.display = 'block';
         }
 
-        function triggerPasswordReset() {
+        async function triggerPasswordReset() {
             const user = document.getElementById('sdResetUser').value.trim().toLowerCase();
             const feedback = document.getElementById('sdResetFeedback');
 
-            if (user === 'alex.dupont') {
+            if (await ouvrirCoffre('identifiant', user)) {
                 feedback.className = 'feedback success';
                 feedback.textContent = '✔ Un courriel de récupération a été envoyé dans votre messagerie !';
                 document.getElementById('stockDriveMailHeader').style.display = 'block';
@@ -566,12 +593,12 @@
             }
         }
 
-        function loginStockDrive() {
+        async function loginStockDrive() {
             const user = document.getElementById('sdUser').value.trim().toLowerCase();
             const pass = document.getElementById('sdPass').value;
             const feedback = document.getElementById('sdFeedback');
 
-            if (user === 'alex.dupont' && pass === 'S3cur!t3#2026') {
+            if (await ouvrirCoffre('identifiant', user) && await ouvrirCoffre('dossier', pass)) {
                 feedback.className = 'feedback success';
                 feedback.textContent = '✔ Connexion réussie à StockDrive ! Accès aux sauvegardes...';
             } else {
@@ -588,11 +615,13 @@
             document.getElementById('policeModal').style.display = 'none';
         }
 
-        function submitSuspect() {
-            const suspect = document.getElementById('suspectInput').value.trim().toLowerCase();
+        async function submitSuspect() {
+            const suspect = document.getElementById('suspectInput').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             const feedback = document.getElementById('policeFeedback');
 
-            if (suspect === 'valérie martin' || suspect === 'valerie martin') {
+            const nom = await ouvrirCoffre('suspect', suspect);
+            if (nom) {
+                document.getElementById('nomSuspect').textContent = nom;
                 closePoliceModal();
                 document.getElementById('victoryScreen').style.display = 'flex';
             } else {
