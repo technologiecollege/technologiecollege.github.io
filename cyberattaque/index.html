@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberEscape - L'Infiltration du Réseau du Collège</title>
+    <link href="icones/css/fontawesome.min.css" rel="stylesheet">
+    <link href="icones/css/solid.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: #090d16;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--accent-green);
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: #1e293b;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar {
+            display: flex;
+            background: #090d16;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .step-tab {
+            flex: 1;
+            padding: 0.8rem;
+            text-align: center;
+            border-right: 1px solid var(--border-color);
+            opacity: 0.5;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .step-tab.active {
+            opacity: 1;
+            background: var(--card-bg);
+            border-bottom: 3px solid var(--accent-blue);
+        }
+
+        .step-tab.completed {
+            opacity: 1;
+            color: var(--accent-green);
+            border-bottom: 3px solid var(--accent-green);
+        }
+
+        main {
+            flex: 1;
+            padding: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .help-btn {
+            background: var(--accent-yellow);
+            color: #000;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .help-btn:hover { transform: scale(1.1); }
+
+        /* Webmail */
+        .webmail-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: #0f172a;
+            min-height: 380px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .mail-list {
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            max-height: 420px;
+        }
+
+        .mail-item {
+            padding: 0.8rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mail-item:hover { background: #1e293b; }
+        .mail-item.active { background: #334155; }
+
+        .mail-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .mail-sender { font-weight: bold; color: var(--text-main); }
+        .mail-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #334155;
+        }
+
+        .mail-subject {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mail-preview-pane {
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #1e293b;
+        }
+
+        .mail-detail-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .mail-detail-body {
+            font-family: monospace;
+            font-size: 0.95rem;
+            background: #0f172a;
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            white-space: pre-wrap;
+            flex: 1;
+        }
+
+        .mail-action-box {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mail-action-box label {
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-extracted-tag {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--accent-yellow);
+            font-weight: bold;
+        }
+
+        /* Smartphone Virtuel */
+        .phone-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .phone-mockup {
+            width: 300px;
+            height: 520px;
+            background: #000;
+            border: 12px solid #334155;
+            border-radius: 38px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .phone-screen {
+            background: #0f172a;
+            flex: 1;
+            border-radius: 22px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .phone-header {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .phone-apps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .app-icon-item {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .app-icon-item:hover { transform: scale(1.05); }
+
+        .app-icon-item i {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+            color: var(--accent-blue);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            background: var(--accent-red);
+            color: white;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 5px rgba(239,68,68,0.8);
+        }
+
+        .phone-view-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .phone-view-screen.active { display: flex; }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--accent-blue);
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .menu-list-item {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-list-item:hover { background: #334155; }
+
+        .sms-notification {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid var(--accent-green);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        /* Étape 3 : Jauge Expert du hack & Indices progressifs */
+        .hacker-meter {
+            background: #090d16;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            margin: 1rem 0;
+        }
+
+        .hacker-meter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 14px;
+            background: #1e293b;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+            transition: width 0.4s ease, background 0.4s ease;
+        }
+
+        .progressive-hints {
+            background: #090d16;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            margin: 1rem 0;
+        }
+
+        .progressive-hints ul {
+            margin-left: 1.2rem;
+            margin-top: 0.4rem;
+        }
+
+        .progressive-hints li {
+            margin-bottom: 0.35rem;
+            font-size: 0.92rem;
+            color: var(--accent-yellow);
+        }
+
+        .memo-box {
+            background: #090d16;
+            border: 1px dashed var(--accent-blue);
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        button.action-btn {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        button.action-btn:hover { opacity: 0.9; }
+
+        /* Bilan pédagogique / Victoire */
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin: 0.5rem 0 1rem;
+            border: 1px solid transparent;
+        }
+
+        .badge-expert {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border-color: var(--accent-green);
+        }
+
+        .badge-certified {
+            background: rgba(59, 130, 246, 0.18);
+            color: #60a5fa;
+            border-color: var(--accent-blue);
+        }
+
+        .badge-analyst {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+            border-color: var(--accent-yellow);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin: 1.2rem 0;
+            text-align: left;
+        }
+
+        .kpi-card {
+            background: #090d16;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .kpi-value {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-top: 0.2rem;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0 1.4rem;
+            text-align: left;
+            font-size: 0.92rem;
+        }
+
+        .summary-table th, .summary-table td {
+            border: 1px solid var(--border-color);
+            padding: 0.65rem 0.8rem;
+        }
+
+        .summary-table th {
+            background: #090d16;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--accent-yellow);
+            border-radius: 8px;
+            padding: 1.5rem;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent-yellow);
+            margin-bottom: 1rem;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px; right: 15px;
+            background: none; border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .retour-site { color: var(--text-muted); font-size: 0.9rem; font-weight: normal; }
+        .retour-site:hover { color: var(--text-main); }
+
+        .hidden { display: none !important; }
+
+        .success-box {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--accent-green);
+            color: #34d399;
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .error-box {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--accent-red);
+            color: #f87171;
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        /* Téléphones et petites fenêtres */
+        .help-btn { flex-shrink: 0; }
+
+        @media (max-width: 760px) {
+            header { flex-wrap: wrap; gap: 8px; padding: 0.8rem 1rem; }
+            .logo { flex-wrap: wrap; font-size: 1rem; }
+            .step-tab { padding: 0.6rem 0.4rem; font-size: 0.75rem; }
+            main { padding: 0.75rem; }
+            .card { padding: 1rem; }
+            .card-header h2 { font-size: 1.15rem; }
+            .webmail-container { grid-template-columns: minmax(0, 1fr); gap: 0; }
+            .mail-list { border-right: none; max-height: none; }
+            .mail-sender { overflow-wrap: anywhere; }
+            .mail-badge { white-space: nowrap; }
+            .mail-preview-pane { padding: 1rem; }
+            .mail-detail-body { overflow-wrap: anywhere; }
+            .input-group { flex-direction: column; }
+            .phone-container > div { min-width: 0 !important; flex-basis: 100% !important; }
+            .phone-mockup { margin: 0 auto; }
+            #victory-screen h1 { font-size: 1.4rem; }
+            .summary-table, .summary-table tbody, .summary-table tr, .summary-table td { display: block; }
+            .summary-table thead { display: none; }
+            .summary-table tr { margin-bottom: 1rem; }
+            .summary-table td:nth-child(3)::before { content: "Erreurs : "; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+            <span>CYBER-ESC // Collège Securit'NET</span>
+            <a class="retour-site" href="../#escape-games">Retour au site</a>
+        </div>
+        <div class="timer-container">
+            <i class="fas fa-clock"></i>
+            <span id="timer">45:00</span>
+        </div>
+    </header>
+
+    <div class="progress-bar">
+        <div class="step-tab active" id="tab-1">
+            <i class="fas fa-envelope-open-text"></i> Étape 1 : Phishing & Smishing
+        </div>
+        <div class="step-tab" id="tab-2">
+            <i class="fas fa-mobile-alt"></i> Étape 2 : Double Authentification SMS
+        </div>
+        <div class="step-tab" id="tab-3">
+            <i class="fas fa-lock"></i> Étape 3 : Phrase Mémo & Mot de passe
+        </div>
+    </div>
+
+    <main>
+        <!-- ÉTAPE 1 -->
+        <section id="step-1" class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-search"></i> Étape 1 : Inspection des communications reçues</h2>
+                <button class="help-btn" onclick="openHelp(1)">?</button>
+            </div>
+            <p>Consultez la boîte de réception. Analysez la légitimité de chaque message et <strong>cochez uniquement les pièges frauduleux</strong> pour révéler leur code d'analyse.</p>
+
+            <div class="webmail-container">
+                <div class="mail-list" id="mail-list-container"></div>
+
+                <div class="mail-preview-pane">
+                    <div id="mail-detail-content">
+                        <div class="mail-detail-header">
+                            <h3 id="detail-subject">Sélectionnez un message</h3>
+                            <p style="font-size:0.85rem; color:var(--text-muted);" id="detail-sender">-</p>
+                        </div>
+                        <div class="mail-detail-body" id="detail-body">
+                            Cliquez sur un message dans la liste à gauche pour lire son contenu.
+                        </div>
+                    </div>
+                    <div>
+                        <div class="mail-action-box">
+                            <label>
+                                <input type="checkbox" id="current-mail-checkbox" onchange="toggleMailFraud()">
+                                <strong>Signaler ce message comme frauduleux (Phishing/Smishing)</strong>
+                            </label>
+                        </div>
+                        <div id="extracted-code-display" class="code-extracted-tag"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-1"></div>
+
+            <div class="input-group">
+                <input type="text" id="input-step-1" placeholder="Entrez la combinaison des chiffres piégés...">
+                <button class="action-btn" onclick="validateStep1()">Valider le filtrage</button>
+            </div>
+        </section>
+
+        <!-- ÉTAPE 2 -->
+        <section id="step-2" class="card hidden">
+            <div class="card-header">
+                <h2><i class="fas fa-mobile-alt"></i> Étape 2 : Authentification Double Facteur (2FA SMS)</h2>
+                <button class="help-btn" onclick="openHelp(2)">?</button>
+            </div>
+            <p>Accès administrateur : Naviguez dans les sous-menus du smartphone pour retrouver le numéro de mobile professionnel, puis demandez l'envoi du code à usage unique.</p>
+
+            <div class="phone-container">
+                <div style="flex:1; min-width:280px;">
+                    <div style="background:#0f172a; padding:1rem; border-radius:8px; border:1px solid var(--border-color);">
+                        <h3><i class="fas fa-server"></i> Console Administrateur</h3>
+                        <p style="font-size:0.85rem; margin-top:5px; color:var(--text-muted);">Saisissez le numéro SIM de la ligne professionnelle trouvé sur le téléphone :</p>
+                        
+                        <div class="input-group">
+                            <input type="text" id="phone-number-input" placeholder="06 XX XX XX XX">
+                            <button class="action-btn" onclick="send2FASMS()">Transmettre</button>
+                        </div>
+                        <div id="sms-send-feedback"></div>
+
+                        <hr style="margin: 1.2rem 0; border-color:var(--border-color);">
+
+                        <p style="font-size:0.85rem; color:var(--text-muted);">Code d'accès temporaire 2FA reçu par SMS :</p>
+                        <div class="input-group">
+                            <input type="text" id="input-step-2" placeholder="Code à usage unique">
+                            <button class="action-btn" onclick="validateStep2()">Valider le Code 2FA</button>
+                        </div>
+                        <div id="feedback-2"></div>
+                    </div>
+                </div>
+
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="phone-header">
+                            <span>12:45</span> &bull; <span>PhoneOS v14.2</span>
+                        </div>
+
+                        <div id="phone-home" class="phone-view-screen active">
+                            <div class="phone-apps-grid">
+                                <div class="app-icon-item" onclick="showPhoneView('phone-settings')">
+                                    <i class="fas fa-cog"></i>
+                                    <div style="font-size:0.7rem;">Réglages</div>
+                                </div>
+                                <div class="app-icon-item" onclick="showPhoneView('phone-messages')">
+                                    <i class="fas fa-comment-alt"></i>
+                                    <div style="font-size:0.7rem;">Messages</div>
+                                    <div id="msg-notif-badge" class="notification-badge hidden">1</div>
+                                </div>
+                                <div class="app-icon-item" onclick="showPhoneView('phone-photos')">
+                                    <i class="fas fa-image"></i>
+                                    <div style="font-size:0.7rem;">Galerie</div>
+                                </div>
+                                <div class="app-icon-item" onclick="showPhoneView('phone-notes')">
+                                    <i class="fas fa-sticky-note"></i>
+                                    <div style="font-size:0.7rem;">Notes</div>
+                                </div>
+                                <div class="app-icon-item" onclick="showPhoneView('phone-files')">
+                                    <i class="fas fa-folder"></i>
+                                    <div style="font-size:0.7rem;">Fichiers</div>
+                                </div>
+                                <div class="app-icon-item" onclick="showPhoneView('phone-browser')">
+                                    <i class="fas fa-globe"></i>
+                                    <div style="font-size:0.7rem;">Navigateur</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phone-settings" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('phone-home')"><i class="fas fa-arrow-left"></i> Accueil</button>
+                            <h4 style="margin-bottom:8px; font-size:0.9rem;">Réglages</h4>
+                            <div class="menu-list-item" onclick="showPhoneView('set-network')">Réseau & Wi-Fi <i class="fas fa-chevron-right"></i></div>
+                            <div class="menu-list-item" onclick="showPhoneView('set-storage')">Stockage & Mémoire <i class="fas fa-chevron-right"></i></div>
+                            <div class="menu-list-item" onclick="showPhoneView('set-about')">À propos de l'appareil <i class="fas fa-chevron-right"></i></div>
+                        </div>
+
+                        <div id="set-network" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('phone-settings')"><i class="fas fa-arrow-left"></i> Retour</button>
+                            <h5 style="margin-bottom:8px;">Réseau</h5>
+                            <p style="font-size:0.75rem; color:var(--text-muted);">Wi-Fi : SecuritNet_ADMIN (Connecté)</p>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:5px;">Adresse IP : 192.168.1.45</p>
+                        </div>
+
+                        <div id="set-storage" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('phone-settings')"><i class="fas fa-arrow-left"></i> Retour</button>
+                            <h5 style="margin-bottom:8px;">Stockage</h5>
+                            <p style="font-size:0.75rem; color:var(--text-muted);">Espace utilisé : 42,8 Go / 128 Go</p>
+                        </div>
+
+                        <div id="set-about" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('phone-settings')"><i class="fas fa-arrow-left"></i> Retour</button>
+                            <h5 style="margin-bottom:8px;">À propos</h5>
+                            <div class="menu-list-item" onclick="showPhoneView('set-sim-info')">Informations de la ligne SIM <i class="fas fa-chevron-right"></i></div>
+                        </div>
+
+                        <div id="set-sim-info" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('set-about')"><i class="fas fa-arrow-left"></i> Retour</button>
+                            <h5 style="margin-bottom:8px;">Ligne Professionnelle</h5>
+                            <div style="font-size:0.8rem; background:#1e293b; padding:8px; border-radius:6px;">
+                                <p><strong>Opérateur :</strong> EduNET Pro</p>
+                                <p style="color:var(--accent-green); margin-top:4px;"><strong>Ligne N° :</strong> 06 39 98 12 34</p>
+                            </div>
+                        </div>
+
+                        <div id="phone-messages" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('phone-home')"><i class="fas fa-arrow-left"></i> Accueil</button>
+                            <h4 style="margin-bottom:8px; font-size:0.9rem;">SMS Reçus</h4>
+                            <div id="sms-inbox-content">
+                                <p style="font-size:0.75rem; color:var(--text-muted);">Aucun code 2FA reçu. Transmettez d'abord le bon numéro depuis le serveur.</p>
+                            </div>
+                        </div>
+
+                        <div id="phone-photos" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('phone-home')"><i class="fas fa-arrow-left"></i> Accueil</button>
+                            <p style="font-size:0.75rem; color:var(--text-muted);">Aucune photo récente.</p>
+                        </div>
+                        <div id="phone-notes" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('phone-home')"><i class="fas fa-arrow-left"></i> Accueil</button>
+                            <p style="font-size:0.75rem; color:var(--text-muted);">Note : Penser à faire la mise à jour des serveurs.</p>
+                        </div>
+                        <div id="phone-files" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('phone-home')"><i class="fas fa-arrow-left"></i> Accueil</button>
+                            <p style="font-size:0.75rem; color:var(--text-muted);">Dossier vide.</p>
+                        </div>
+                        <div id="phone-browser" class="phone-view-screen">
+                            <button class="back-btn" onclick="showPhoneView('phone-home')"><i class="fas fa-arrow-left"></i> Accueil</button>
+                            <p style="font-size:0.75rem; color:var(--text-muted);">Pas de connexion Internet externe.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ÉTAPE 3 -->
+        <section id="step-3" class="card hidden">
+            <div class="card-header">
+                <h2><i class="fas fa-key"></i> Étape 3 : Création du mot de passe (Phrase Mémo)</h2>
+                <button class="help-btn" onclick="openHelp(3)">?</button>
+            </div>
+            <p>Pour verrouiller définitivement le serveur et le protéger des attaques par force brute, vous devez générer un mot de passe robuste basé sur la technique de la <strong>phrase mémo</strong>.</p>
+
+            <div class="hacker-meter">
+                <div class="hacker-meter-header">
+                    <span><i class="fas fa-user-secret"></i> Barre de progression : <strong>Expert du hack</strong></span>
+                    <span id="expert-percent" style="color: var(--accent-green); font-weight: bold;">100%</span>
+                </div>
+                <div class="meter-track">
+                    <div id="expert-meter-fill" class="meter-fill"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted); margin-top:0.35rem;">
+                    <span>Tentatives ratées : <strong id="failed-attempts-count">0</strong></span>
+                    <span id="next-hint-info">Prochain indice automatique à 3 tentatives ratées</span>
+                </div>
+            </div>
+
+            <div class="memo-box">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px;">Phrase mémo de sécurité :</p>
+                <p style="font-size: 1.15rem; color: var(--accent-blue); font-weight: bold;">"Ce matin j'ai mangé deux croissants à la fraise !"</p>
+            </div>
+
+            <div id="progressive-hints-box" class="progressive-hints hidden">
+                <strong><i class="fas fa-unlock"></i> Indices débloqués :</strong>
+                <ul id="progressive-hints-list"></ul>
+            </div>
+
+            <p style="font-size: 0.95rem;">Retrouvez et saisissez le mot de passe robuste correspondant en respectant la casse, les chiffres et les caractères spéciaux :</p>
+
+            <div id="feedback-3"></div>
+
+            <div class="input-group">
+                <input type="text" id="input-step-3" placeholder="Entrez le mot de passe robuste...">
+                <button class="action-btn" onclick="validateStep3()">Sécuriser le Réseau</button>
+            </div>
+        </section>
+
+        <!-- VICTOIRE & BILAN PÉDAGOGIQUE -->
+        <section id="victory-screen" class="card hidden" style="text-align: center;">
+            <i class="fas fa-check-circle" style="font-size: 3.5rem; color: var(--accent-green); margin-bottom: 0.6rem;"></i>
+            <h1 style="color: var(--accent-green);">RÉSEAU SÉCURISÉ ! — Bilan de mission</h1>
+            <div id="level-badge" class="level-badge badge-expert">
+                <i class="fas fa-award"></i> <span id="level-badge-text">Expert du hack</span>
+            </div>
+            <p id="level-badge-desc" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Score « Expert du hack »</div>
+                    <div class="kpi-value" id="final-expert-score">100%</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Temps restant</div>
+                    <div class="kpi-value" id="final-time-left">45:00</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total erreurs / tentatives ratées</div>
+                    <div class="kpi-value" id="final-total-errors">0</div>
+                </div>
+            </div>
+
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>Étape</th>
+                        <th>Compétence</th>
+                        <th>Erreurs</th>
+                        <th>Réflexe à garder</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1. Messages</strong></td>
+                        <td>Phishing &amp; Smishing</td>
+                        <td id="errors-step-1">0</td>
+                        <td>Vérifier l'expéditeur en regardant ce qui se trouve derrière le "@" comme ici : <code>@ac-creteil.fr</code>, se poser la question si c'est normal de recevoir une information par mail ou SMS (l'infirmière du collège n'envoie pas de SMS).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. Accès</strong></td>
+                        <td>Double authentification (2FA)</td>
+                        <td id="errors-step-2">0</td>
+                        <td>Ne jamais transmettre un code temporaire que vous recevez par mail ou par SMS à quelqu'un qui vous le demande.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. Mot de passe</strong></td>
+                        <td>Phrase mémo</td>
+                        <td id="errors-step-3">0</td>
+                        <td>Construire un mot de passe robuste mais que vous pourrez mémoriser facilement en utilisant une phrase mémo. Essayez aussi d'avoir un mot de passe différent pour chaque application.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <button class="action-btn" onclick="restartMission()">
+                <i class="fas fa-redo"></i> Recommencer la mission
+            </button>
+            <p style="margin-top:1rem;"><a class="retour-site" href="../#escape-games">Retour au site</a></p>
+        </section>
+    </main>
+
+    <!-- MODALE AIDE -->
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeHelp()">&times;</button>
+            <div class="modal-header">
+                <i class="fas fa-lightbulb" style="font-size: 1.5rem;"></i>
+                <h3>Indice d'aide</h3>
+            </div>
+            <p id="help-text">Texte de l'indice...</p>
+        </div>
+    </div>
+
+    <!-- FIN DU TEMPS -->
+    <div id="time-up-modal" class="modal" role="alertdialog" aria-labelledby="time-up-title">
+        <div class="modal-content" style="text-align: center;">
+            <h2 id="time-up-title" style="color: var(--accent-red); margin-bottom: 0.5rem;"><i class="fas fa-clock"></i> Temps écoulé !</h2>
+            <p style="margin-bottom: 1.2rem;">Le réseau du collège n'a pas pu être sécurisé à temps.</p>
+            <button class="action-btn" id="time-up-restart" onclick="restartMission()"><i class="fas fa-redo"></i> Recommencer la mission</button>
+            <p style="margin-top: 1rem;"><a class="retour-site" href="../#escape-games">Retour au site</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Réponses chiffrées : ne pas les écrire en clair ici, le dépôt est public.
+        const COFFRES = {
+            messages: ["8V0vGJMB2ovK8TdS4R7N2g==","pt3DpF0IXaZEA7xu","+oOeguGHWAnEw+0P8ps98fsU"],
+            sms: ["l5awPfdPRGCx2uNuIImkuQ==","rDBB079AbC7lxLSF","bsmErtRwQr/yM5UhyCE2XyVnU08gbQ=="],
+            codeSms: ["MazMmRYdvq+D5zr4UtVY8w==","yOiKLKDEx3sh1SUX","ntWchbEGNBuwXmvLm87d1RN+"],
+            motDePasse: ["7vaPjn/XwMG5JoZ4eBfEQQ==","0JKJ1mohKdH0G8Z8","wwdACRbPm/Rn9nLt2jYQqf1r"]
+        };
+        // Indices de l'étape 3, encodés pour ne pas être lus d'un coup d'œil.
+        const INDICES = [
+            "TmUgc2Fpc2lzc2V6IHBhcyBsZXMgZ3VpbGxlbWV0cyAiICIu",
+            "Q2UgKEMpIG1hdGluIChtKQ==",
+            "aidhaSAoamEpIG1hbmfDqSAobSk=",
+            "ZGV1eCAoMikgY3JvaXNzYW50cyAoYykgw6AgKEAp",
+            "bGEgKGwpIGZyYWlzZSAoZikgISAoISk="
+        ];
+
+        const octets = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+        const indice = i => new TextDecoder().decode(octets(INDICES[i]));
+
+        // Rend le texte du coffre si la réponse est bonne, sinon null.
+        async function ouvrirCoffre(nom, reponse) {
+            const [sel, iv, texte] = COFFRES[nom].map(octets);
+            const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(reponse), 'PBKDF2', false, ['deriveKey']);
+            const cle = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sel, iterations: 100000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+            try {
+                return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cle, texte));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        const messages = [
+            {
+                id: 0,
+                type: 'E-mail',
+                sender: 'principal@ac-creteil.fr',
+                subject: 'Réunion Pédagogique',
+                body: "Bonjour à tous,\n\nLa réunion pédagogique est décalée à mardi 14h en salle des profs.\n\nCordialement,\nLe Principal",
+                code: '9'
+            },
+            {
+                id: 1,
+                type: 'E-mail',
+                sender: 'support@pronote-securite-update.fr',
+                subject: 'URGENT : Suspension de votre compte',
+                body: "ATTENTION !\n\nVotre compte va être suspendu. Connectez-vous d'urgence sur le portail http://pronote-securite-update.fr/login pour vérifier vos identifiants.",
+                code: '4'
+            },
+            {
+                id: 2,
+                type: 'SMS',
+                sender: '06 39 98 11 22',
+                subject: 'Colis retenu en douane',
+                body: "Info Collège : Votre colis de fournitures scolaires est retenu. Réglez la taxe de 1,99€ sur http://suivi-colis-express.info/portail pour débloquer la livraison.",
+                code: '8'
+            },
+            {
+                id: 3,
+                type: 'SMS',
+                sender: '06 39 98 66 55',
+                subject: 'ALERTE Infirmerie Collège',
+                body: "Infirmerie Collège : Régularisation du dossier médical obligatoire avant ce soir sinon suspension d'accès. Cliquez ici : http://infirmerie-college-verification.fr/pass",
+                code: '1'
+            }
+        ];
+
+        let selectedMailId = 0;
+        let flaggedMails = new Set();
+        let failedStep1Attempts = 0;
+        let failedStep2Attempts = 0;
+        let failedStep3Attempts = 0;
+
+        const step3HintTiers = [
+            { threshold: 3,  expertPct: 80, text: indice(0) },
+            { threshold: 6,  expertPct: 60, text: indice(1) },
+            { threshold: 9,  expertPct: 40, text: indice(2) },
+            { threshold: 12, expertPct: 20, text: indice(3) },
+            { threshold: 15, expertPct: 5,  text: indice(4) }
+        ];
+
+        function initWebmail() {
+            const listContainer = document.getElementById('mail-list-container');
+            listContainer.innerHTML = '';
+            
+            messages.forEach((msg, idx) => {
+                const item = document.createElement('div');
+                item.className = `mail-item ${idx === selectedMailId ? 'active' : ''}`;
+                item.onclick = () => selectMail(idx);
+                item.innerHTML = `
+                    <div class="mail-item-header">
+                        <span class="mail-sender">${msg.sender}</span>
+                        <span class="mail-badge">${msg.type}</span>
+                    </div>
+                    <div class="mail-subject">${msg.subject}</div>
+                `;
+                listContainer.appendChild(item);
+            });
+
+            selectMail(0);
+        }
+
+        function selectMail(id) {
+            selectedMailId = id;
+            document.querySelectorAll('.mail-item').forEach((el, idx) => {
+                el.classList.toggle('active', idx === id);
+            });
+
+            const msg = messages[id];
+            document.getElementById('detail-subject').textContent = msg.subject;
+            document.getElementById('detail-sender').textContent = `De : ${msg.sender} (${msg.type})`;
+            document.getElementById('detail-body').textContent = msg.body;
+            
+            const isChecked = flaggedMails.has(id);
+            document.getElementById('current-mail-checkbox').checked = isChecked;
+            
+            const codeDisplay = document.getElementById('extracted-code-display');
+            codeDisplay.textContent = isChecked ? `Indice d'analyse extrait : [${msg.code}]` : '';
+        }
+
+        function toggleMailFraud() {
+            const isChecked = document.getElementById('current-mail-checkbox').checked;
+            const msg = messages[selectedMailId];
+            const codeDisplay = document.getElementById('extracted-code-display');
+
+            if (isChecked) {
+                flaggedMails.add(selectedMailId);
+                codeDisplay.textContent = `Indice d'analyse extrait : [${msg.code}]`;
+            } else {
+                flaggedMails.delete(selectedMailId);
+                codeDisplay.textContent = '';
+            }
+        }
+
+        function showPhoneView(viewId) {
+            document.querySelectorAll('.phone-view-screen').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+
+            if (viewId === 'phone-messages') {
+                document.getElementById('msg-notif-badge').classList.add('hidden');
+            }
+        }
+
+        async function send2FASMS() {
+            const phoneInput = document.getElementById('phone-number-input').value.replace(/\s+/g, '');
+            const feedback = document.getElementById('sms-send-feedback');
+
+            const codeSms = await ouvrirCoffre('sms', phoneInput);
+
+            if (codeSms) {
+                feedback.innerHTML = `<div style="color:var(--accent-green); font-size:0.85rem; margin-top:5px;"><i class="fas fa-paper-plane"></i> SMS transmis ! Retournez à l'accueil du téléphone et ouvrez Messages.</div>`;
+                
+                const smsContainer = document.getElementById('sms-inbox-content');
+                smsContainer.innerHTML = `
+                    <div class="sms-notification">
+                        <strong>SecuritNet-2FA :</strong><br>
+                        Votre code d'accès administrateur est : <span style="font-size:1.1rem; color:white; font-weight:bold;">${codeSms}</span>
+                    </div>
+                `;
+
+                document.getElementById('msg-notif-badge').classList.remove('hidden');
+            } else {
+                failedStep2Attempts += 1;
+                feedback.innerHTML = `<div style="color:var(--accent-red); font-size:0.85rem; margin-top:5px;"><i class="fas fa-times"></i> Numéro invalide. Naviguez dans Réglages > À propos pour trouver la vraie ligne SIM.</div>`;
+            }
+        }
+
+        let timeLeft = 45 * 60;
+        const timerElement = document.getElementById('timer');
+
+        function formatTime(secondsTotal) {
+            const safe = Math.max(0, secondsTotal);
+            const minutes = Math.floor(safe / 60);
+            const seconds = safe % 60;
+            return `${minutes < 10 ? '0' : ''}${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+
+        let countdown;
+
+        function demarrerChrono() {
+            clearInterval(countdown);
+            timeLeft = 45 * 60;
+            timerElement.textContent = formatTime(timeLeft);
+            countdown = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = formatTime(timeLeft);
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    afficherTempsEcoule(true);
+                }
+            }, 1000);
+        }
+
+        // Fin du temps : l'écran recouvre le jeu, il faut recommencer.
+        function afficherTempsEcoule(visible) {
+            closeHelp();
+            document.getElementById('time-up-modal').style.display = visible ? 'flex' : 'none';
+            document.querySelector('main').inert = visible;
+            if (visible) document.getElementById('time-up-restart').focus();
+        }
+
+        function getUnlockedStep3Hints() {
+            return step3HintTiers.filter(tier => failedStep3Attempts >= tier.threshold);
+        }
+
+        function getExpertPercentage() {
+            const unlocked = getUnlockedStep3Hints();
+            return unlocked.length ? unlocked[unlocked.length - 1].expertPct : 100;
+        }
+
+        function computeLevelBadge(pct, totalErrors) {
+            if (pct >= 80 && totalErrors <= 2) {
+                return {
+                    label: 'Expert du hack',
+                    className: 'level-badge badge-expert',
+                    desc: 'Maîtrise remarquable : détection rapide des pièges et mot de passe déduit avec un minimum d’erreurs.'
+                };
+            }
+            if (pct >= 40 && totalErrors <= 6) {
+                return {
+                    label: 'Agent certifié',
+                    className: 'level-badge badge-certified',
+                    desc: 'Mission accomplie avec sérieux : les bons réflexes de cybersécurité sont acquis.'
+                };
+            }
+            return {
+                label: 'Analyste',
+                className: 'level-badge badge-analyst',
+                desc: 'Mission validée : les indices progressifs vous ont aidé à conclure, à rejouer pour gagner en précision.'
+            };
+        }
+
+        function updateStep3MeterAndHints() {
+            const pct = getExpertPercentage();
+            const fill = document.getElementById('expert-meter-fill');
+            const label = document.getElementById('expert-percent');
+            const countEl = document.getElementById('failed-attempts-count');
+            const nextInfo = document.getElementById('next-hint-info');
+            const hintsBox = document.getElementById('progressive-hints-box');
+            const hintsList = document.getElementById('progressive-hints-list');
+
+            countEl.textContent = failedStep3Attempts;
+            label.textContent = `${pct}%`;
+            fill.style.width = `${pct}%`;
+
+            if (pct >= 80) {
+                label.style.color = 'var(--accent-green)';
+                fill.style.background = 'linear-gradient(90deg, var(--accent-green), var(--accent-blue))';
+            } else if (pct >= 40) {
+                label.style.color = 'var(--accent-yellow)';
+                fill.style.background = 'linear-gradient(90deg, var(--accent-yellow), var(--accent-blue))';
+            } else {
+                label.style.color = 'var(--accent-red)';
+                fill.style.background = 'linear-gradient(90deg, var(--accent-red), var(--accent-yellow))';
+            }
+
+            const unlocked = getUnlockedStep3Hints();
+            if (unlocked.length > 0) {
+                hintsBox.classList.remove('hidden');
+                hintsList.innerHTML = unlocked.map(h => `<li>${h.text}</li>`).join('');
+            } else {
+                hintsBox.classList.add('hidden');
+                hintsList.innerHTML = '';
+            }
+
+            const nextTier = step3HintTiers.find(tier => failedStep3Attempts < tier.threshold);
+            nextInfo.textContent = nextTier
+                ? `Prochain indice automatique à ${nextTier.threshold} tentatives ratées`
+                : 'Tous les indices progressifs ont été débloqués';
+        }
+
+        const helpTexts = {
+            1: "Analyse des pièges : Le mail du Principal est légitime (ac-creteil.fr). Ne cochez que les messages frauduleux et combinez leurs indices révélés.",
+            2: "Sur le Smartphone : Allez dans Réglages > À propos de l'appareil > Informations de la ligne SIM pour relever le numéro, puis ouvrez Messages après transmission.",
+            3: "Aucun raccourci ici ! Transformez la phrase mémo en mot de passe en combinant initiales, chiffres et ponctuation. Les indices se débloquent automatiquement toutes les 3 tentatives ratées (à partir de 3), et chaque palier fait baisser la jauge Expert du hack."
+        };
+
+        function openHelp(step) {
+            document.getElementById('help-text').textContent = helpTexts[step];
+            document.getElementById('help-modal').style.display = 'flex';
+        }
+
+        function closeHelp() {
+            document.getElementById('help-modal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('help-modal');
+            if (event.target == modal) modal.style.display = "none";
+        }
+
+        async function validateStep1() {
+            const input = document.getElementById('input-step-1').value.trim();
+            const feedback = document.getElementById('feedback-1');
+            
+            const signales = [...flaggedMails].sort().join(',');
+
+            if (await ouvrirCoffre('messages', `${signales}|${input}`)) {
+                feedback.innerHTML = `<div class="success-box"><i class="fas fa-check"></i> Parfait ! Vous n'êtes pas tombé dans le piège du vrai mail du Principal. Code ${input} validé.</div>`;
+                setTimeout(() => {
+                    document.getElementById('step-1').classList.add('hidden');
+                    document.getElementById('step-2').classList.remove('hidden');
+                    document.getElementById('tab-1').classList.remove('active');
+                    document.getElementById('tab-1').classList.add('completed');
+                    document.getElementById('tab-2').classList.add('active');
+                }, 1500);
+            } else {
+                failedStep1Attempts += 1;
+                feedback.innerHTML = `<div class="error-box"><i class="fas fa-times"></i> Ce n'est pas encore ça. Vérifiez les messages que vous avez signalés, puis l'ordre des chiffres : de haut en bas dans la liste.</div>`;
+            }
+        }
+
+        async function validateStep2() {
+            const input = document.getElementById('input-step-2').value.trim();
+            const feedback = document.getElementById('feedback-2');
+            if (await ouvrirCoffre('codeSms', input)) {
+                feedback.innerHTML = `<div class="success-box"><i class="fas fa-check"></i> Code à usage unique validé ! Accès administrateur débloqué.</div>`;
+                setTimeout(() => {
+                    document.getElementById('step-2').classList.add('hidden');
+                    document.getElementById('step-3').classList.remove('hidden');
+                    document.getElementById('tab-2').classList.remove('active');
+                    document.getElementById('tab-2').classList.add('completed');
+                    document.getElementById('tab-3').classList.add('active');
+                }, 1500);
+            } else {
+                failedStep2Attempts += 1;
+                feedback.innerHTML = `<div class="error-box"><i class="fas fa-times"></i> Code à usage unique incorrect. Entrez le code à 6 chiffres reçu par SMS.</div>`;
+            }
+        }
+
+        function renderVictorySummary() {
+            const pct = getExpertPercentage();
+            const totalErrors = failedStep1Attempts + failedStep2Attempts + failedStep3Attempts;
+            const badge = computeLevelBadge(pct, totalErrors);
+
+            const badgeEl = document.getElementById('level-badge');
+            badgeEl.className = badge.className;
+            document.getElementById('level-badge-text').textContent = badge.label;
+            document.getElementById('level-badge-desc').textContent = badge.desc;
+
+            document.getElementById('final-expert-score').textContent = `${pct}%`;
+            document.getElementById('final-time-left').textContent = formatTime(timeLeft);
+            document.getElementById('final-total-errors').textContent = totalErrors;
+
+            document.getElementById('errors-step-1').textContent = failedStep1Attempts;
+            document.getElementById('errors-step-2').textContent = failedStep2Attempts;
+            document.getElementById('errors-step-3').textContent = failedStep3Attempts;
+        }
+
+        async function validateStep3() {
+            const input = document.getElementById('input-step-3').value.trim();
+            const feedback = document.getElementById('feedback-3');
+            
+            if (await ouvrirCoffre('motDePasse', input)) {
+                clearInterval(countdown);
+                renderVictorySummary();
+                feedback.innerHTML = `<div class="success-box"><i class="fas fa-check"></i> Mot de passe robuste validé avec succès ! Réseau entièrement sécurisé.</div>`;
+                setTimeout(() => {
+                    document.getElementById('step-3').classList.add('hidden');
+                    document.getElementById('victory-screen').classList.remove('hidden');
+                    document.getElementById('tab-3').classList.remove('active');
+                    document.getElementById('tab-3').classList.add('completed');
+                }, 1200);
+            } else {
+                failedStep3Attempts += 1;
+                updateStep3MeterAndHints();
+                const unlockedNow = step3HintTiers.find(t => t.threshold === failedStep3Attempts);
+                const extraMsg = unlockedNow
+                    ? ` <strong>Nouvel indice débloqué</strong> (jauge Expert du hack : ${unlockedNow.expertPct}%).`
+                    : '';
+                feedback.innerHTML = `<div class="error-box"><i class="fas fa-times"></i> Mot de passe incorrect (${failedStep3Attempts} tentative(s) ratée(s)).${extraMsg}</div>`;
+            }
+        }
+
+        function restartMission() {
+            afficherTempsEcoule(false);
+            demarrerChrono();
+
+            flaggedMails = new Set();
+            failedStep1Attempts = 0;
+            failedStep2Attempts = 0;
+            failedStep3Attempts = 0;
+
+            document.getElementById('input-step-1').value = '';
+            document.getElementById('input-step-2').value = '';
+            document.getElementById('input-step-3').value = '';
+            document.getElementById('phone-number-input').value = '';
+            document.getElementById('feedback-1').innerHTML = '';
+            document.getElementById('feedback-2').innerHTML = '';
+            document.getElementById('feedback-3').innerHTML = '';
+            document.getElementById('sms-send-feedback').innerHTML = '';
+            document.getElementById('sms-inbox-content').innerHTML = `<p style="font-size:0.75rem; color:var(--text-muted);">Aucun code 2FA reçu. Transmettez d'abord le bon numéro depuis le serveur.</p>`;
+            document.getElementById('msg-notif-badge').classList.add('hidden');
+            showPhoneView('phone-home');
+
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-3').classList.add('hidden');
+            document.getElementById('step-1').classList.remove('hidden');
+
+            ['tab-1', 'tab-2', 'tab-3'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('active', 'completed');
+            });
+            document.getElementById('tab-1').classList.add('active');
+
+            initWebmail();
+            updateStep3MeterAndHints();
+        }
+
+        initWebmail();
+        updateStep3MeterAndHints();
+        demarrerChrono();
+    </script>
+</body>
+</html>
