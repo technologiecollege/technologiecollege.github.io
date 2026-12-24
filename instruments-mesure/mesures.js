@@ -10,12 +10,9 @@ const Mesures = (() => {
   const ecart = (a, b, tour = 360) => { const e = (((a - b) % tour) + tour) % tour; return e > tour / 2 ? e - tour : e; };
   const entier = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
   const signe = () => Math.random() < .5 ? -1 : 1;
-  // Un nombre avec un dixième jamais nul, pour que le vernier serve toujours.
-  const dixieme = (min, max) => (entier(min, max) * 10 + entier(1, 9)) / 10;
   // Un angle qui ne tombe pas sur une dizaine.
   const anglePrecis = (min, max) => { const a = entier(min, max); return a % 10 ? a : a + entier(1, 9); };
   const melanger = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const fr = n => String(n).replace('.', ',');
 
   // ---------- Dimensions du pied à coulisse ----------
   const PAC = {zero: 10, bout: 120, max: 80, bec: [14, 50], becInt: [-18, -3], tige: 6, largeurBec: 14};
@@ -50,10 +47,10 @@ const Mesures = (() => {
     const n = points.length, s = points[i], u1 = angleDe(s, points[(i + 1) % n]), u2 = angleDe(s, points[(i + n - 1) % n]);
     return {nom, sommet: s, cotes: [u1, u2], val: Math.round(Math.abs(ecart(u1, u2)))};
   }
-  const reponseCoin = v => v === 90 ? 'droit' : v < 90 ? 'ferme' : 'ouvert';
+  const reponseCoin = v => v === 90 ? 'droit' : v < 90 ? 'petit' : 'grand';
 
   function equerre() {
-    // Un trapèze rectangle : deux coins droits, un trop fermé, un trop ouvert.
+    // Un trapèze rectangle : deux coins droits, un trop petit, un trop grand.
     const e = entier(4, 6), k = 62 * Math.tan(rad(e)), t = entier(4, 10) * signe(), c = [110, 68];
     let p = [[66, 37], [152, 37], [152 + k, 99], [66, 99]];
     if (Math.random() < .5) p = p.map(([x, y]) => [220 - x, y]).reverse();
@@ -80,7 +77,7 @@ const Mesures = (() => {
   }
 
   function piedACoulisse() {
-    const d = dixieme(17, 38), i = dixieme(20, 41), f = dixieme(12, 28);
+    const d = entier(17, 38), i = entier(20, 41), f = entier(12, 28);
     const g = 125 - i / 2, dr = 125 + i / 2;
     return [
       {outil: 'pac', texte: 'Mesure le diamètre extérieur de cet axe avec les grands becs.', val: d, unite: 'mm',
@@ -95,7 +92,7 @@ const Mesures = (() => {
   }
 
   function controle() {
-    const l = entier(66, 88), b = anglePrecis(107, 123), e = [0, -5, 5][entier(0, 2)], w = dixieme(16, 27);
+    const l = entier(66, 88), b = anglePrecis(107, 123), e = [0, -5, 5][entier(0, 2)], w = entier(16, 27);
     const A = [54, 34], B = [54 + l, 34], C = [B[0] + 50 * Math.tan(rad(b - 90)), 84], D = [54 - 50 * Math.tan(rad(e)), 84], g = 80;
     const points = [A, B, C, [g + w, 84], [g + w, 62], [g, 62], [g, 84], D];
     const piece = {points, lettres: [lettre('A', A, [110, 90]), lettre('B', B, [80, 90]), {t: 'R', x: g + w / 2, y: 55}]};
@@ -105,7 +102,7 @@ const Mesures = (() => {
       {...base, outil: 'regle', texte: 'Mesure la longueur du bord, de A à B, au millimètre près.', val: l, unite: 'mm', a: A, b: B},
       {...base, outil: 'equerre', texte: 'Contrôle le coin A. Est-il droit ?', val: reponseCoin(a.val), angle: a.val, sommet: A, cotes: a.cotes},
       {...base, outil: 'rapporteur', texte: 'Mesure l’angle B, au degré près.', val: b, unite: '°', sommet: B, cotes: cb.cotes},
-      {...base, outil: 'pac', texte: 'Mesure la largeur de la rainure R, au dixième de millimètre près.', val: w, unite: 'mm'}
+      {...base, outil: 'pac', texte: 'Mesure la largeur de la rainure R avec l’instrument qui vient toucher ses deux bords.', val: w, unite: 'mm'}
     ];
   }
   const DEPARTS = {regle: {x: 25, y: 116, r: 0}, equerre: {x: 26, y: 118, r: 0}, rapporteur: {x: 62, y: 118, r: 0}, pac: {x: 30, y: 98, d: 6}};
@@ -168,7 +165,7 @@ const Mesures = (() => {
     regle: 'Pour une longueur au millimètre près, une règle suffit.',
     equerre: 'Pour savoir si un coin est droit, il faut l’instrument qui sert de modèle d’angle droit.',
     rapporteur: 'Pour lire un angle en degrés, il faut un instrument gradué en degrés.',
-    pac: 'Pour une mesure au dixième de millimètre, il faut un instrument plus précis que la règle.'
+    pac: 'Pour toucher les deux bords de la rainure, il faut un instrument avec des becs.'
   };
   const lire = t => { const s = String(t).trim().replace(/\s*(mm|°|degrés?)$/i, '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; };
 
@@ -187,7 +184,7 @@ const Mesures = (() => {
       return reponse === q.val ? oui('') : non('Un bras de l’équerre suit un bord. Regarde l’autre bord : suit-il l’autre bras sur toute sa longueur ?');
     }
     const n = typeof reponse === 'number' ? reponse : lire(reponse);
-    if (Number.isNaN(n)) return {...non('Écris un nombre, par exemple 42' + (q.outil === 'pac' ? ',6.' : '.')), pose: true};
+    if (Number.isNaN(n)) return {...non('Écris un nombre, par exemple 42.'), pose: true};
     const e = Math.abs(n - q.val), pres = (x, t = .6) => Math.abs(n - x) <= t;
     if (q.outil === 'regle') {
       if (e <= .5) return oui('');
@@ -205,21 +202,19 @@ const Mesures = (() => {
       if (!q.cotes.some(a => Math.abs(ecart(p.r, a, 180)) <= 1)) return non('Le centre est bien placé. Aligne maintenant la ligne 0 à 180 avec un bord.');
       return non('Le rapporteur est bien placé. Pars du 0 posé sur un bord et suis cette graduation jusqu’à l’autre bord.');
     }
-    if (e < .05) return oui('');
-    if (e < .15) return oui(`À 0,1 mm près. La valeur exacte est ${fr(q.val)} mm.`);
-    if (!touche(q.contact, p)) return non(pres(p.d, .15) ? 'Ta lecture est juste, mais l’instrument ne touche pas encore la pièce des deux côtés.' : 'L’instrument ne touche pas encore la pièce des deux côtés. Fais coulisser jusqu’au contact.');
-    if (Math.floor(n) === Math.floor(q.val)) return non(Number.isInteger(n) ? 'Les millimètres sont justes. Il manque les dixièmes : cherche le trait du vernier aligné avec un trait de la règle.' : 'Les millimètres sont justes. Pour les dixièmes, cherche le trait du vernier exactement aligné avec un trait de la règle.');
-    return non('Lis d’abord les millimètres : c’est le dernier trait de la règle avant le 0 du vernier.');
+    if (e <= .5) return oui('');
+    if (e <= 1) return oui(`À 1 mm près. La valeur exacte est ${q.val} mm.`);
+    if (!touche(q.contact, p)) return non(pres(p.d, .5) ? 'Ta lecture est juste, mais l’instrument ne touche pas encore la pièce des deux côtés.' : 'L’instrument ne touche pas encore la pièce des deux côtés. Fais coulisser jusqu’au contact.');
+    return non('L’instrument est bien placé. Lis le trait de la règle qui est en face du repère rouge du coulisseau.');
   }
 
   function expliquer(q) {
     if (q.outil === 'regle') return `${Math.floor(q.val / 10)} cm et ${q.val % 10} mm, soit ${q.val} mm.`;
     if (q.outil === 'equerre') return {droit: 'Le coin est droit : les deux bords suivent les deux bras de l’équerre.',
-      ferme: `Le coin est trop fermé (${q.angle}°) : un vide apparaît entre la pièce et l’équerre.`, ouvert: `Le coin est trop ouvert (${q.angle}°) : la pièce passe sous l’équerre.`}[q.val];
+      petit: `L’angle est trop petit (${q.angle}°) : un vide apparaît entre la pièce et l’équerre.`, grand: `L’angle est trop grand (${q.angle}°) : la pièce passe sous l’équerre.`}[q.val];
     if (q.outil === 'rapporteur') return `L’angle mesure ${q.val}°. Il est ${q.val < 90 ? 'aigu, plus petit' : 'obtus, plus grand'} qu’un angle droit.`;
-    const m = Math.floor(q.val), d = Math.round((q.val - m) * 10);
-    return `${m} mm avant le 0 du vernier, et le trait ${d} du vernier est aligné : ${m} + 0,${d} = ${fr(q.val)} mm.`;
+    return `Le repère du coulisseau est en face du trait ${q.val} : la mesure est ${q.val} mm.`;
   }
 
-  return {PAC, DEPARTS, NOMS, series: {regle, equerre, rapporteur, pac: piedACoulisse, controle}, bornes, appuyer, touche, equerrePosee, corriger, expliquer, ecart, distance, vers, fr};
+  return {PAC, DEPARTS, NOMS, series: {regle, equerre, rapporteur, pac: piedACoulisse, controle}, bornes, appuyer, touche, equerrePosee, corriger, expliquer, ecart, distance, vers};
 })();

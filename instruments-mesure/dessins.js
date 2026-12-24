@@ -44,8 +44,7 @@ const Dessins = (() => {
       ${suite(9, i => texte(zero + i * 10, 4.2, i * 10, 3.1, 'font-weight="600"'))}${texte(-7, 8, 'mm', 3.6)}</g>
       <g id="coulisseau" data-prise="coulisse"><path d="M0-18L-5-10-7-3V0H36V-3H0Z" fill="${acier2}"/><path d="M0 10H36V20H14V26L5 47 0 50Z" fill="${acier2}"/>
       <path d="M34-3h2v23h-2z" fill="${acier2}"/><path d="M0 14V50M0-18V-3M0 10H34" stroke="${nuit}" stroke-width=".15" fill="none"/>
-      ${suite(11, i => `<path class="v" data-v="${i}" d="M${zero + i * .9} 10v${i % 5 ? 2.4 : 3.2}" stroke="${nuit}" stroke-width=".11"/>`)}
-      ${[0, 5, 10].map(i => texte(zero + i * .9, 15.4, i, 2.1, 'font-weight="600"')).join('')}
+      <path id="repere" d="M${zero} 10v4.2" stroke="#d92d0a" stroke-width=".3"/><path d="M${zero} 13.6l1.5 2.6h-3z" fill="#d92d0a"/>
       <circle cx="26" cy="20" r="5" fill="${corail}" stroke="${nuit}" stroke-width=".6"/><path d="M23.4 20h5.2M24.6 18.6L23.2 20l1.4 1.4M27.4 18.6l1.4 1.4-1.4 1.4" fill="none" stroke="${nuit}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="0" y="-3" width="36" height="28" fill="transparent"/></g>`;
   }

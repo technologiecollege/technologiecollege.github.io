@@ -19,7 +19,6 @@
 #instrument:focus{outline:0}
 #instrument:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
 .poignee:hover circle:nth-child(2){fill:var(--jaune)}
-.aligne{stroke:#d92d0a;stroke-width:.24}
 #loupe-vue{pointer-events:none}
 #invite{position:absolute;inset:auto 16px 16px;margin:0;color:#fff;font-weight:600;text-align:center}
 #zoom{margin:8px 0 0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:center}
