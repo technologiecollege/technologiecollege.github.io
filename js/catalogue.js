@@ -2,7 +2,7 @@
 const ACTIVITES = [
   {titre:'Le réseau local', texte:'Branche les appareils, règle leurs adresses IP et dépanne le réseau de la salle.', rubrique:'simuler', niveaux:['4e'], notion:'Réseaux', duree:30, adresse:'#reseau-local', image:'reseau'},
   {titre:'CyberEnquête', texte:'Fouille la scène de crime numérique, accède à l’ordinateur et trouve le suspect.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:20, adresse:'cyberenquete/', image:'enquete'},
-  {titre:'CyberEscape', texte:'Repère les messages piégés, passe la double authentification et protège le réseau du collège.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:45, adresse:'cyberattaque/', image:'hamecon'},
+  {titre:'CyberEscape', texte:'Repère les messages piégés, passe la double authentification et protège le réseau du collège.', rubrique:'escape-games', niveaux:['5e','4e','3e'], notion:'Cybersécurité', duree:45, adresse:'cyberattaque/', image:'hamecon'},
   {titre:'La chaîne d’énergie', texte:'Assemble les éléments d’un système et observe où passe l’énergie.', rubrique:'simuler', niveaux:['5e','4e'], notion:'Énergie', duree:25, image:'energie'},
   {titre:'Le portail automatique', texte:'Écris le programme qui ouvre et ferme le portail en toute sécurité.', rubrique:'simuler', niveaux:['4e','3e'], notion:'Programmation', duree:45, image:'portail'},
   {titre:'Engrenages', texte:'Change la taille des roues et prévois la vitesse de sortie.', rubrique:'simuler', niveaux:['4e'], notion:'Mécanismes', duree:20, image:'engrenage'},
@@ -43,7 +43,7 @@ const RUBRIQUES = {'s-entrainer':'S’entraîner', simuler:'Simuler', 'escape-ga
     $('vignettes').innerHTML = l.map(x => `<li class="${x.adresse ? 'prete' : ''}">
       <svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" fill="${FONDS[x.rubrique]}"/>${IMAGES[x.image]}</svg>
       <div class="v-corps"><h3>${x.adresse ? `<a href="${x.adresse}">${x.titre}</a>` : x.titre}</h3><p>${x.texte}</p>
-      <p class="v-infos">${RUBRIQUES[x.rubrique]}, ${x.niveaux.join(' et ')}, ${x.notion.toLowerCase()}, ${x.duree} min</p>
+      <p class="v-infos">${RUBRIQUES[x.rubrique]}, ${x.niveaux.join(', ').replace(/, (?=[^,]*$)/, ' et ')}, ${x.notion.toLowerCase()}, ${x.duree} min</p>
       <p class="v-etat">${x.adresse ? 'Ouvrir l’activité' : 'Idée, pas encore construite'}</p></div></li>`).join('');
   };
   $('filtres').addEventListener('change', afficherCatalogue);

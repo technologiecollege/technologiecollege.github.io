@@ -595,6 +595,32 @@
             border-radius: 6px;
             margin-top: 1rem;
         }
+
+        /* Téléphones et petites fenêtres */
+        .help-btn { flex-shrink: 0; }
+
+        @media (max-width: 760px) {
+            header { flex-wrap: wrap; gap: 8px; padding: 0.8rem 1rem; }
+            .logo { flex-wrap: wrap; font-size: 1rem; }
+            .step-tab { padding: 0.6rem 0.4rem; font-size: 0.75rem; }
+            main { padding: 0.75rem; }
+            .card { padding: 1rem; }
+            .card-header h2 { font-size: 1.15rem; }
+            .webmail-container { grid-template-columns: minmax(0, 1fr); gap: 0; }
+            .mail-list { border-right: none; max-height: none; }
+            .mail-sender { overflow-wrap: anywhere; }
+            .mail-badge { white-space: nowrap; }
+            .mail-preview-pane { padding: 1rem; }
+            .mail-detail-body { overflow-wrap: anywhere; }
+            .input-group { flex-direction: column; }
+            .phone-container > div { min-width: 0 !important; flex-basis: 100% !important; }
+            .phone-mockup { margin: 0 auto; }
+            #victory-screen h1 { font-size: 1.4rem; }
+            .summary-table, .summary-table tbody, .summary-table tr, .summary-table td { display: block; }
+            .summary-table thead { display: none; }
+            .summary-table tr { margin-bottom: 1rem; }
+            .summary-table td:nth-child(3)::before { content: "Erreurs : "; }
+        }
     </style>
 </head>
 <body>
@@ -671,7 +697,7 @@
                 <h2><i class="fas fa-mobile-alt"></i> Étape 2 : Authentification Double Facteur (2FA SMS)</h2>
                 <button class="help-btn" onclick="openHelp(2)">?</button>
             </div>
-            <p>Accès administrateur : Naviguez dans les sous-menus du smartphone pour retrouver le numéro de mobile professionnel, puis demandez l'envoi du code TOTP.</p>
+            <p>Accès administrateur : Naviguez dans les sous-menus du smartphone pour retrouver le numéro de mobile professionnel, puis demandez l'envoi du code à usage unique.</p>
 
             <div class="phone-container">
                 <div style="flex:1; min-width:280px;">
@@ -689,7 +715,7 @@
 
                         <p style="font-size:0.85rem; color:var(--text-muted);">Code d'accès temporaire 2FA reçu par SMS :</p>
                         <div class="input-group">
-                            <input type="text" id="input-step-2" placeholder="Code TOTP à 6 chiffres">
+                            <input type="text" id="input-step-2" placeholder="Code à usage unique">
                             <button class="action-btn" onclick="validateStep2()">Valider le Code 2FA</button>
                         </div>
                         <div id="feedback-2"></div>
@@ -764,7 +790,7 @@
                             <h5 style="margin-bottom:8px;">Ligne Professionnelle</h5>
                             <div style="font-size:0.8rem; background:#1e293b; padding:8px; border-radius:6px;">
                                 <p><strong>Opérateur :</strong> EduNET Pro</p>
-                                <p style="color:var(--accent-green); margin-top:4px;"><strong>Ligne N° :</strong> 06 42 00 12 34</p>
+                                <p style="color:var(--accent-green); margin-top:4px;"><strong>Ligne N° :</strong> 06 39 98 12 34</p>
                             </div>
                         </div>
 
@@ -913,13 +939,23 @@
         </div>
     </div>
 
+    <!-- FIN DU TEMPS -->
+    <div id="time-up-modal" class="modal" role="alertdialog" aria-labelledby="time-up-title">
+        <div class="modal-content" style="text-align: center;">
+            <h2 id="time-up-title" style="color: var(--accent-red); margin-bottom: 0.5rem;"><i class="fas fa-clock"></i> Temps écoulé !</h2>
+            <p style="margin-bottom: 1.2rem;">Le réseau du collège n'a pas pu être sécurisé à temps.</p>
+            <button class="action-btn" id="time-up-restart" onclick="restartMission()"><i class="fas fa-redo"></i> Recommencer la mission</button>
+            <p style="margin-top: 1rem;"><a class="retour-site" href="../#escape-games">Retour au site</a></p>
+        </div>
+    </div>
+
     <script>
         // Réponses chiffrées : ne pas les écrire en clair ici, le dépôt est public.
         const COFFRES = {
-            messages: ["RYqT8GxESdAWR1JlbMML+w==","YS7fMGV2pjp+Eynv","44BDKVEl7w2hXjehpHcjvV6d"],
-            sms: ["U8bBh0tNVuJkjvNnyAE+Fw==","kScyIMimdfbWf+Qr","LdSmse1Fo6yIofe2JNhEYy0iParcag=="],
-            codeSms: ["xrNiyTl388RFm88AgFmiCA==","uhpW6tNQv21hA64R","5Ys/4a0xuJmYdnQ/IKaHjac4"],
-            motDePasse: ["yi4vemt7pnJCyMf5PFG1AA==","EYhWhXtkuHwo3cx8","fMYih9uGAlVIJfJEGsbk2Mei"]
+            messages: ["8V0vGJMB2ovK8TdS4R7N2g==","pt3DpF0IXaZEA7xu","+oOeguGHWAnEw+0P8ps98fsU"],
+            sms: ["l5awPfdPRGCx2uNuIImkuQ==","rDBB079AbC7lxLSF","bsmErtRwQr/yM5UhyCE2XyVnU08gbQ=="],
+            codeSms: ["MazMmRYdvq+D5zr4UtVY8w==","yOiKLKDEx3sh1SUX","ntWchbEGNBuwXmvLm87d1RN+"],
+            motDePasse: ["7vaPjn/XwMG5JoZ4eBfEQQ==","0JKJ1mohKdH0G8Z8","wwdACRbPm/Rn9nLt2jYQqf1r"]
         };
         // Indices de l'étape 3, encodés pour ne pas être lus d'un coup d'œil.
         const INDICES = [
@@ -965,7 +1001,7 @@
             {
                 id: 2,
                 type: 'SMS',
-                sender: '+33 6 99 00 11 22',
+                sender: '06 39 98 11 22',
                 subject: 'Colis retenu en douane',
                 body: "Info Collège : Votre colis de fournitures scolaires est retenu. Réglez la taxe de 1,99€ sur http://suivi-colis-express.info/portail pour débloquer la livraison.",
                 code: '8'
@@ -973,7 +1009,7 @@
             {
                 id: 3,
                 type: 'SMS',
-                sender: '+33 6 88 77 66 55',
+                sender: '06 39 98 66 55',
                 subject: 'ALERTE Infirmerie Collège',
                 body: "Infirmerie Collège : Régularisation du dossier médical obligatoire avant ce soir sinon suspension d'accès. Cliquez ici : http://infirmerie-college-verification.fr/pass",
                 code: '1'
@@ -1090,14 +1126,29 @@
             return `${minutes < 10 ? '0' : ''}${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
         }
 
-        let countdown = setInterval(() => {
+        let countdown;
+
+        function demarrerChrono() {
+            clearInterval(countdown);
+            timeLeft = 45 * 60;
             timerElement.textContent = formatTime(timeLeft);
-            if (timeLeft <= 0) {
-                clearInterval(countdown);
-                alert("Temps écoulé !");
-            }
-            timeLeft--;
-        }, 1000);
+            countdown = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = formatTime(timeLeft);
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    afficherTempsEcoule(true);
+                }
+            }, 1000);
+        }
+
+        // Fin du temps : l'écran recouvre le jeu, il faut recommencer.
+        function afficherTempsEcoule(visible) {
+            closeHelp();
+            document.getElementById('time-up-modal').style.display = visible ? 'flex' : 'none';
+            document.querySelector('main').inert = visible;
+            if (visible) document.getElementById('time-up-restart').focus();
+        }
 
         function getUnlockedStep3Hints() {
             return step3HintTiers.filter(tier => failedStep3Attempts >= tier.threshold);
@@ -1206,7 +1257,7 @@
                 }, 1500);
             } else {
                 failedStep1Attempts += 1;
-                feedback.innerHTML = `<div class="error-box"><i class="fas fa-times"></i> Erreur. Assurez-vous d'avoir coché SEULEMENT les 3 messages frauduleux (ne cochez pas le mail officiel du Principal).</div>`;
+                feedback.innerHTML = `<div class="error-box"><i class="fas fa-times"></i> Ce n'est pas encore ça. Vérifiez les messages que vous avez signalés, puis l'ordre des chiffres : de haut en bas dans la liste.</div>`;
             }
         }
 
@@ -1214,7 +1265,7 @@
             const input = document.getElementById('input-step-2').value.trim();
             const feedback = document.getElementById('feedback-2');
             if (await ouvrirCoffre('codeSms', input)) {
-                feedback.innerHTML = `<div class="success-box"><i class="fas fa-check"></i> Code TOTP SMS Validé ! Accès administrateur débloqué.</div>`;
+                feedback.innerHTML = `<div class="success-box"><i class="fas fa-check"></i> Code à usage unique validé ! Accès administrateur débloqué.</div>`;
                 setTimeout(() => {
                     document.getElementById('step-2').classList.add('hidden');
                     document.getElementById('step-3').classList.remove('hidden');
@@ -1224,7 +1275,7 @@
                 }, 1500);
             } else {
                 failedStep2Attempts += 1;
-                feedback.innerHTML = `<div class="error-box"><i class="fas fa-times"></i> Code TOTP incorrect. Entrez le code à 6 chiffres reçu par SMS.</div>`;
+                feedback.innerHTML = `<div class="error-box"><i class="fas fa-times"></i> Code à usage unique incorrect. Entrez le code à 6 chiffres reçu par SMS.</div>`;
             }
         }
 
@@ -1273,17 +1324,8 @@
         }
 
         function restartMission() {
-            clearInterval(countdown);
-            timeLeft = 45 * 60;
-            timerElement.textContent = formatTime(timeLeft);
-            countdown = setInterval(() => {
-                timerElement.textContent = formatTime(timeLeft);
-                if (timeLeft <= 0) {
-                    clearInterval(countdown);
-                    alert("Temps écoulé !");
-                }
-                timeLeft--;
-            }, 1000);
+            afficherTempsEcoule(false);
+            demarrerChrono();
 
             flaggedMails = new Set();
             failedStep1Attempts = 0;
@@ -1319,6 +1361,7 @@
 
         initWebmail();
         updateStep3MeterAndHints();
+        demarrerChrono();
     </script>
 </body>
 </html>
