@@ -16,8 +16,12 @@ Adresse du site : https://technologiecollege.github.io
 
 ## Ajouter une activité
 
-1. Ajouter un bloc dans `js/catalogue.js`.
+1. Ajouter un bloc dans `js/catalogue.js`, avec son `theme` (un des noms de `js/themes.js`).
 2. Relier son adresse, par exemple `#reseau-local`, dans `js/navigation.js`.
+
+## Thèmes
+
+`js/themes.js` contient la liste des thèmes, dans l'ordre d'affichage. Un thème apparaît sur l'accueil dès qu'une activité du catalogue y est rangée. Chaque thème a son adresse, par exemple `#theme-reseaux`.
 
 ## Afficher ou masquer les niveaux de classe
 

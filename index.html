@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Techno cycle 4</title>
-<meta name="claude:search" content="Site d'activités interactives de technologie pour le collège (cycle 4), en français. L'accueil présente un catalogue filtrable par rubrique, notion et durée. La première activité est une simulation de réseau local : l'élève branche des câbles, règle des adresses IP, envoie des messages de test et dépanne le réseau. Grand plan bleu avec ordinateurs, imprimante et caméra dessinés, dans l'esprit d'un simulateur réseau simplifié.">
+<meta name="claude:search" content="Site d'activités interactives de technologie pour le collège (cycle 4), en français. L'accueil présente un catalogue rangé par thème, avec une recherche et des filtres par type et par durée. La première activité est une simulation de réseau local : l'élève branche des câbles, règle des adresses IP, envoie des messages de test et dépanne le réseau. Grand plan bleu avec ordinateurs, imprimante et caméra dessinés, dans l'esprit d'un simulateur réseau simplifié.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -30,15 +30,16 @@
   </section>
   <section class="bande" aria-labelledby="t-cat">
     <h2 id="t-cat">Toutes les activités</h2>
+    <nav aria-label="Thèmes"><ul id="themes"></ul></nav>
     <form id="filtres">
-      <label for="f-rubrique">Rubrique<select id="f-rubrique"></select></label>
+      <label for="f-texte">Rechercher<input id="f-texte" type="search" autocomplete="off"></label>
+      <label for="f-rubrique">Type<select id="f-rubrique"></select></label>
       <label for="f-niveau" class="niveau">Niveau<select id="f-niveau"></select></label>
-      <label for="f-notion">Notion<select id="f-notion"></select></label>
       <label for="f-duree">Durée<select id="f-duree"></select></label>
       <button type="reset" id="f-reset" class="lien">Tout afficher</button>
     </form>
     <p id="compte" role="status"></p>
-    <ul id="vignettes"></ul>
+    <div id="liste"></div>
   </section>
 </div>
 
@@ -75,6 +76,7 @@
 </main>
 <footer class="bande"><p>Aucun compte et aucune donnée personnelle. La progression reste dans l’onglet ouvert et s’efface quand on le ferme.</p></footer>
 <script src="js/dessins.js"></script>
+<script src="js/themes.js"></script>
 <script src="js/catalogue.js"></script>
 <script src="js/reseau-moteur.js"></script>
 <script src="js/reseau-local.js"></script>
