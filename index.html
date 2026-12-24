@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Techno cycle 4</title>
-<meta name="claude:search" content="Site d'activités interactives de technologie pour le collège (cycle 4), en français. L'accueil présente un catalogue filtrable par rubrique, niveau, notion et durée. La première activité est une simulation de réseau local : l'élève branche des câbles, règle des adresses IP, envoie des messages de test et dépanne le réseau. Grand plan bleu avec ordinateurs, imprimante et caméra dessinés, dans l'esprit d'un simulateur réseau simplifié.">
+<meta name="claude:search" content="Site d'activités interactives de technologie pour le collège (cycle 4), en français. L'accueil présente un catalogue filtrable par rubrique, notion et durée. La première activité est une simulation de réseau local : l'élève branche des câbles, règle des adresses IP, envoie des messages de test et dépanne le réseau. Grand plan bleu avec ordinateurs, imprimante et caméra dessinés, dans l'esprit d'un simulateur réseau simplifié.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -23,7 +23,7 @@
   <section class="une bande">
     <div class="une-texte">
       <h1>Activités interactives de technologie</h1>
-      <p>Exercices, simulations et escape games pour les classes de 5e, 4e et 3e.</p>
+      <p>Exercices, simulations et escape games<span class="niveau"> pour les classes de 5e, 4e et 3e</span>.</p>
       <a class="bouton clair" href="#reseau-local">Ouvrir « Le réseau local »</a>
     </div>
     <svg id="une-dessin" viewBox="0 0 620 400" role="img" aria-label="Deux ordinateurs, une imprimante et une caméra reliés à un commutateur par des câbles jaunes"></svg>
@@ -32,7 +32,7 @@
     <h2 id="t-cat">Toutes les activités</h2>
     <form id="filtres">
       <label for="f-rubrique">Rubrique<select id="f-rubrique"></select></label>
-      <label for="f-niveau">Niveau<select id="f-niveau"></select></label>
+      <label for="f-niveau" class="niveau">Niveau<select id="f-niveau"></select></label>
       <label for="f-notion">Notion<select id="f-notion"></select></label>
       <label for="f-duree">Durée<select id="f-duree"></select></label>
       <button type="reset" id="f-reset" class="lien">Tout afficher</button>
@@ -46,7 +46,7 @@
   <section class="bande sim">
     <div class="sim-titre">
       <div><h1>Le réseau local</h1>
-      <p>Simulation, niveau 4e, environ 30 minutes</p></div>
+      <p>Simulation<span class="niveau">, niveau 4e</span>, environ 30 minutes</p></div>
       <button id="plein" class="bouton contour">Plein écran</button>
     </div>
     <nav id="missions" class="scroll" aria-label="Missions"></nav>
@@ -64,7 +64,7 @@
   </section>
   <section class="bande programme">
     <h2>Ce que l’activité travaille</h2>
-    <p>Programme de technologie du cycle 4, « La circulation de l’information dans un réseau informatique », repères de 4e :</p>
+    <p>Programme de technologie du cycle 4, « La circulation de l’information dans un réseau informatique »<span class="niveau">, repères de 4e</span> :</p>
     <ul>
       <li>Paramétrer une adresse IP fixe pour ajouter un objet connecté à un réseau local.</li>
       <li>Résoudre des problèmes pour assurer la communication entre les différents terminaux dans un réseau informatique.</li>
