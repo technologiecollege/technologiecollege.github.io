@@ -43,7 +43,7 @@ const RUBRIQUES = {'s-entrainer':'S’entraîner', simuler:'Simuler', 'escape-ga
     $('vignettes').innerHTML = l.map(x => `<li class="${x.adresse ? 'prete' : ''}">
       <svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" fill="${FONDS[x.rubrique]}"/>${IMAGES[x.image]}</svg>
       <div class="v-corps"><h3>${x.adresse ? `<a href="${x.adresse}">${x.titre}</a>` : x.titre}</h3><p>${x.texte}</p>
-      <p class="v-infos">${RUBRIQUES[x.rubrique]}, ${x.niveaux.join(', ').replace(/, (?=[^,]*$)/, ' et ')}, ${x.notion.toLowerCase()}, ${x.duree} min</p>
+      <p class="v-infos">${RUBRIQUES[x.rubrique]}<span class="niveau">, ${x.niveaux.join(', ').replace(/, (?=[^,]*$)/, ' et ')}</span>, ${x.notion.toLowerCase()}, ${x.duree} min</p>
       <p class="v-etat">${x.adresse ? 'Ouvrir l’activité' : 'Idée, pas encore construite'}</p></div></li>`).join('');
   };
   $('filtres').addEventListener('change', afficherCatalogue);

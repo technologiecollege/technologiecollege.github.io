@@ -1,6 +1,6 @@
 # Techno cycle 4
 
-Site d'activités interactives de technologie pour le collège (5e, 4e, 3e) : exercices, simulations et escape games.
+Site d'activités interactives de technologie pour le collège : exercices, simulations et escape games.
 
 Adresse du site : https://technologiecollege.github.io
 
@@ -18,5 +18,9 @@ Adresse du site : https://technologiecollege.github.io
 2. Relier son adresse, par exemple `#reseau-local`, dans `js/navigation.js`.
 
 Le dépôt est public : n'y mettre ni corrigé, ni donnée d'élève. Dans l'escape game « Alerte au collège », les réponses sont vérifiées par des empreintes (`EMPREINTES` dans `js/alerte-donnees.js`). Si une bonne réponse change, il faut recalculer son empreinte.
+
+## Afficher ou masquer les niveaux de classe
+
+Les niveaux (5e, 4e, 3e) sont masqués pour l'instant. Tout ce qui les affiche porte la classe `niveau`. Pour les faire revenir, supprimer la règle `.niveau` de `style.css`. Garder le champ `niveaux` dans `js/catalogue.js`.
 
 La police Lexend est incluse dans `polices/`, avec sa licence.
