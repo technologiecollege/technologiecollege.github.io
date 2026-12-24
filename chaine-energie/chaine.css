@@ -1,0 +1,143 @@
+/* Propre à la chaîne d'énergie. Le reste vient de ../style.css. */
+#vue-chaine{min-height:80vh}
+#vue-chaine:fullscreen{background:var(--bg);overflow:auto}
+#missions button{padding-inline:14px}
+#cours{display:grid;gap:26px}
+#cours>section{margin-top:26px}#cours>.duo{margin-top:0}
+.duo{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 36px;align-items:center}
+.plan{background:var(--bleu);border-radius:16px;overflow:hidden}
+.plan svg{display:block;width:100%;height:auto;max-height:52vh}
+.plan text{font:600 16px Lexend,Verdana,sans-serif;fill:#fff;text-anchor:middle}
+.texte{display:grid;gap:14px;align-content:center}
+.texte .lien{justify-self:start}.texte .rang{gap:4px 24px}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#etat{font-weight:600;min-height:3.1em}
+.intro{margin-top:10px;max-width:70ch}
+.explique{background:var(--champ);border-radius:14px;padding:14px 18px;margin-top:-10px}
+.repere{cursor:pointer}.repere circle{fill:var(--nuit);stroke:#fff;stroke-width:3}.repere.choisi circle{fill:var(--jaune)}
+.plan .repere text{font-size:19px;font-weight:700}.repere.choisi text{fill:var(--nuit)}
+
+/* La chaîne : des blocs, et l'énergie qui passe de l'un à l'autre. */
+.chaine{list-style:none;margin:0;padding:0;display:flex;align-items:stretch}
+.bloc{flex:1.5 1 0;border:2px solid var(--trait);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);text-align:center}
+.bloc>*{display:flex;align-items:center;justify-content:center;padding:8px 6px;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.bloc .fonction{background:var(--ink);color:var(--bg);font-weight:700;min-height:46px}
+.bloc .constituant{flex:1;min-height:62px;font-weight:500}
+.passe{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;padding:0 3px}
+.passe::after{content:"";width:100%;height:14px;background:var(--ink);clip-path:polygon(0 35%,calc(100% - 13px) 35%,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,calc(100% - 13px) 65%,0 65%)}
+.energie{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:600;line-height:1.15}
+.ico{width:30px;height:30px;padding:5px;border-radius:50%;fill:none;stroke:var(--nuit);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;background:var(--c);flex:none;box-shadow:0 0 0 1.5px var(--trait)}
+.action,.source{flex:1 1 0;display:grid;place-content:center;text-align:center;font-weight:700;line-height:1.2;background:var(--jaune);color:var(--nuit);border-radius:12px;padding:8px 6px}
+.source{background:var(--champ);color:var(--ink)}
+#chaine-cours .bloc{padding:0;cursor:pointer;color:inherit;width:100%;height:100%}#chaine-cours li.enveloppe{flex:1.5 1 0;display:flex}
+#chaine-cours .bloc[aria-pressed=true]{border-color:var(--corail);box-shadow:0 0 0 2px var(--corail)}
+#chaine-cours .eteint{opacity:.38}
+
+/* Les cases à compléter */
+.trou{border:2px dashed var(--trait);background:var(--champ);color:var(--ink);cursor:pointer;font-weight:600;border-radius:8px}
+.bloc .trou{margin:5px;padding:4px;min-height:44px}
+.bloc:has(.fonction.trou) .fonction.trou{background:var(--champ);color:var(--ink)}
+.passe .trou{width:100%;min-height:62px;padding:4px 1px;justify-content:center}
+.trou.actif{border:3px solid var(--corail);background:var(--bg)}
+.trou.plein{border-style:solid}
+.trou.faux{border:3px solid var(--non);color:var(--non)}
+.trou.juste{border:2px solid var(--ok);cursor:default}
+.trou.vise{background:var(--jaune);color:var(--nuit)}
+.trou .vide{font-size:22px;font-weight:700}
+.doux{color:var(--doux)}
+#exercice{display:grid;gap:22px}
+#exercice .duo{align-items:start}
+#exercice .plan svg{max-height:44vh}
+#banque{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;background:var(--champ);border-radius:16px;padding:16px 18px}
+#banque h3{font-size:16px;margin-bottom:8px}
+.etiquettes{display:flex;flex-wrap:wrap;gap:8px}
+.etiquettes button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:2px solid var(--trait);border-radius:10px;background:var(--bg);font-weight:600;line-height:1.2;user-select:none;-webkit-user-select:none}
+.etiquettes button:hover{border-color:var(--ink)}
+.etiquettes .pris{opacity:.55;border-style:dashed}
+.etiquettes button:disabled{opacity:.35;cursor:default;border-style:dashed}
+.etiquettes .ico{width:26px;height:26px;padding:4px}
+#fantome{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-50%) rotate(-2deg);background:var(--jaune);color:var(--nuit);font-weight:600;padding:9px 14px;border-radius:10px;box-shadow:0 6px 18px #0006}
+#message{display:grid;gap:8px}#message:empty{display:none}
+#message ul{padding-left:20px;display:grid;gap:6px}
+#message .non{color:var(--non);font-weight:700}
+.reussi{justify-self:stretch}
+
+#fonctions{margin:18px 0 0}
+#fonctions div{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:4px 24px;padding:12px 0;border-top:1px solid var(--fil)}
+#fonctions dt{font-weight:700;font-size:18px}#fonctions dd{margin:0}#fonctions dd+dd{color:var(--doux)}
+#formes{list-style:none;padding:0;margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 28px}
+#formes .ico{width:56px;height:56px;padding:12px;margin-bottom:8px}#formes strong{display:block;font-size:18px}#formes strong::first-letter{text-transform:uppercase}
+#conversions{list-style:none;padding:0;margin-top:18px;display:grid;gap:8px}
+#conversions li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:center;max-width:760px}
+#conversions b{background:var(--ink);color:var(--bg);border-radius:10px;padding:11px 8px;text-align:center;line-height:1.2}
+#conversions span{display:flex;align-items:center;gap:10px;font-weight:600}
+#conversions span:first-child{justify-content:flex-end;padding-right:16px}#conversions span:last-child{padding-left:16px}
+.cote{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px}.cote p{margin-top:12px}
+#methode{margin:16px 0 24px;padding-left:24px;display:grid;gap:8px;font-size:18px}
+.grand{font-size:20px;min-height:60px;padding-inline:32px}
+
+/* Animations : seulement quand l'énergie passe */
+.lueur{opacity:0}.marche .lueur{opacity:.9}.contact-ferme,.marche .contact,.secousse{display:none}.marche .contact-ferme,.marche .secousse{display:block}
+.pince{transform:rotate(-13deg);transition:transform 1s ease-in-out}.marche .pince{transform:none}
+.marche .chaud{stroke:#ffd137}
+.marche .gachette{transform:translateX(-8px)}
+.glisse{transition:transform 3s ease-in-out}.marche .glisse{transform:translateX(-150px)}
+.marche .tourne{animation:tour 4s linear infinite}.marche .tourne-vite{animation:tour 1.6s linear infinite reverse}
+.marche .flux{stroke-dasharray:14 8;animation:flux .7s linear infinite}
+.marche .maille{stroke-dasharray:8 5;animation:flux .7s linear infinite}
+.marche .tourne-roue{animation:tour 1.4s linear infinite}
+.marche .route{animation:route .7s linear infinite}
+.marche .ordre{animation:ordre .5s linear infinite}
+.marche .vis{animation:vis .25s linear infinite}
+@keyframes tour{to{transform:rotate(360deg)}}
+@keyframes flux{to{stroke-dashoffset:-22px}}
+@keyframes ordre{to{stroke-dashoffset:-14px}}
+@keyframes route{to{transform:translateX(-80px)}}
+@keyframes vis{to{transform:translateX(16px)}}
+
+/* Le fer à lisser : un cycle de 14 s. 8 % : le doigt appuie, le courant avance. 50 % : il relâche, les plaques refroidissent. */
+.courant,.grains,.braise,.rouge,.ferme{opacity:0}
+.braise{stroke:#ff5a3c}
+.courant{stroke-dasharray:100 200}.grains{stroke-dasharray:7 15}
+.onde{opacity:0;transform:scaleY(0)}
+.doigt{transform:translateY(38px)}
+.marche .courant,.marche .braise,.marche .rouge,.marche .ferme{opacity:1}.marche .ouvert,.marche .ondes-pince{opacity:0}.marche .onde{opacity:1;transform:none}
+.marche .doigt,.marche .bouton-fer{transform:translateY(-5px)}
+.marche .grains{opacity:1;animation:flux .7s linear infinite}
+.cycle .doigt{animation:doigt 14s ease-in-out var(--t) infinite}.cycle .bouton-fer{animation:enfonce 14s linear var(--t) infinite}
+.cycle .ouvert{animation:ouvert 14s linear var(--t) infinite}.cycle .ferme{animation:ferme 14s linear var(--t) infinite}
+.cycle .courant-1{animation:courant1 14s linear var(--t) infinite}.cycle .courant-2{animation:courant2 14s linear var(--t) infinite}.cycle .courant-3{animation:courant3 14s linear var(--t) infinite}
+.cycle .grains{animation:grains 14s linear var(--t) infinite,flux .7s linear infinite}
+.cycle .braise{animation:braise 14s linear var(--t) infinite}.cycle .rouge{animation:rouge 14s linear var(--t) infinite}.cycle .onde{animation:onde 14s linear var(--t) infinite}
+.pause *{animation-play-state:paused!important}
+@keyframes doigt{0%{transform:translateY(38px)}8%,50%{transform:translateY(-5px)}56%,100%{transform:translateY(38px)}}
+@keyframes enfonce{0%,7%{transform:none}8%,50%{transform:translateY(-5px)}51%,100%{transform:none}}
+@keyframes ouvert{0%,7.9%{opacity:1}8%,50%{opacity:0}50.1%,100%{opacity:1}}
+@keyframes ferme{0%,7.9%{opacity:0}8%,50%{opacity:1}50.1%,100%{opacity:0}}
+@keyframes courant1{0%,8%{opacity:1;stroke-dashoffset:100}13%,50%{opacity:1;stroke-dashoffset:0}50.1%,100%{opacity:0;stroke-dashoffset:0}}
+@keyframes courant2{0%,13%{opacity:1;stroke-dashoffset:100}18%,50%{opacity:1;stroke-dashoffset:0}50.1%,100%{opacity:0;stroke-dashoffset:0}}
+@keyframes courant3{0%,18%{opacity:1;stroke-dashoffset:100}22%,50%{opacity:1;stroke-dashoffset:0}50.1%,100%{opacity:0;stroke-dashoffset:0}}
+@keyframes grains{0%,22%{opacity:0}22.1%,50%{opacity:1}50.1%,100%{opacity:0}}
+@keyframes braise{0%,19%{opacity:0}28%,50%{opacity:1}80%,100%{opacity:0}}
+@keyframes rouge{0%,22%{opacity:0}38%,50%{opacity:1}94%,100%{opacity:0}}
+@keyframes onde{0%,26%{opacity:0;transform:scaleY(0)}30%{opacity:1}40%,50%{opacity:1;transform:scaleY(1)}84%{opacity:.8}92%,100%{opacity:0;transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){.cycle *{animation:none!important}[data-pause]{display:none}.marche *{animation:none!important;transition:none!important}}
+
+@media(max-width:960px){.duo,#fonctions div{grid-template-columns:minmax(0,1fr)}}
+/* En dessous de cette largeur, les mots ne tiennent plus côte à côte : la chaîne passe à la verticale. */
+@media(max-width:1180px){
+  .chaine{flex-direction:column}
+  .chaine>li{flex:none}
+  .bloc{flex-direction:row}.bloc>*{flex:1 1 50%!important}
+  .passe{flex-direction:row;padding:7px 0;gap:14px}
+  .passe::after{order:-1;width:16px;height:46px;clip-path:polygon(35% 0,65% 0,65% calc(100% - 13px),100% calc(100% - 13px),50% 100%,0 calc(100% - 13px),35% calc(100% - 13px))}
+  .energie{flex-direction:row;gap:8px;font-size:16px;min-width:150px}
+  .trou{scroll-margin:16px 0 300px}
+  .passe .trou{width:190px;min-height:46px}
+  #chaine-cours li.enveloppe{flex:none}
+  .action,.source{padding:14px}
+  /* Sur petit écran, les étiquettes restent en bas et suivent la case choisie. */
+  #banque{position:sticky;bottom:0;z-index:4;margin-inline:-8px;padding:12px;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #0003}
+  #banque[data-genre=c] .groupe:not([data-g=c]),#banque[data-genre=f] .groupe:not([data-g=f]),#banque[data-genre=e] .groupe:not([data-g=e]){display:none}
+}
+@media(max-width:560px){#conversions .ico{display:none}#conversions span{font-size:14px}#conversions span:first-child{padding-right:8px}#conversions span:last-child{padding-left:8px}.plan{margin-inline:-8px}}

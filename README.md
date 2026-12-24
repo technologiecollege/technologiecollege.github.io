@@ -14,6 +14,7 @@ Adresse du site : https://technologiecollege.github.io
 - L'escape game « Tempête sur l'archipel » est une page autonome, dans `tempete-archipel/`. Ses réponses et ses indices sont encodés (ligne `SOLUTIONS`) : ne pas les écrire en clair dans le dépôt. La partie disparaît à la fermeture de l'onglet, sauf si l'élève clique sur « Enregistrer ma progression » : elle reste alors sur le poste (`localStorage`).
 - La simulation « Les instruments de mesure » est dans `instruments-mesure/` et reprend `style.css`. `mesures.js` contient les pièces (tirées au hasard) et la correction, `dessins.js` les instruments, `atelier.js` la manipulation et le bilan.
 - La simulation « L'atelier des machines » est dans `machines/` et reprend `style.css`. `fiches.js` contient tous les textes (machines de la salle, sécurité, objets à fabriquer), `dessins.js` les machines, `fabriquer.js` les réglages et l'animation, `atelier.js` la navigation et le bilan. Un lien direct par machine : `machines/#imprimante-3d`, `machines/#fraiseuse`, `machines/#decoupeuse-laser`.
+- L'activité « La chaîne d'énergie » est dans `chaine-energie/` et reprend `style.css`. `contenu.js` contient les textes et les huit exercices (le format est expliqué en commentaire), `dessins.js` les dessins, `chaine.js` le cours animé, la correction et le bilan. Un lien direct par exercice : `chaine-energie/#exercice-1` à `chaine-energie/#exercice-8`.
 
 ## Ajouter une activité
 

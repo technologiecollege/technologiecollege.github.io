@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La chaîne d’énergie</title>
+<meta name="claude:search" content="Cours et exercices interactifs de technologie pour le collège, en français, sur la chaîne d’énergie. Une trottinette électrique animée montre comment l’énergie est fournie, distribuée, convertie et transmise. L’élève complète ensuite huit chaînes d’énergie, de la lampe de poche à l’éolienne, en plaçant des étiquettes. Dessins blancs et jaunes sur un plan bleu.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="chaine.css">
+</head>
+<body>
+<a class="saut" href="#contenu" id="saut">Aller au contenu</a>
+<header class="haut bande">
+  <a class="marque" href="../#accueil">Techno cycle 4</a>
+  <nav aria-label="Rubriques">
+    <a href="../#s-entrainer">S’entraîner</a>
+    <a href="../#simuler">Simuler</a>
+    <a href="../#escape-games">Escape games</a>
+  </nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="bande sim" id="vue-chaine">
+  <div class="sim-titre">
+    <div><h1>La chaîne d’énergie</h1><p>Cours et 8 exercices, environ 30 minutes</p></div>
+    <button id="plein" class="bouton contour">Plein écran</button>
+  </div>
+  <nav id="missions" class="scroll" aria-label="Parties"></nav>
+
+  <div id="cours">
+    <section class="duo">
+      <div class="plan"><svg id="trottinette" viewBox="0 0 640 420" role="img" aria-label="Trottinette électrique vue en coupe : la batterie et le variateur sous le plateau, le moteur au centre de la roue arrière"></svg></div>
+      <div class="texte">
+        <h2>C’est quoi, une chaîne d’énergie ?</h2>
+        <p>Pour agir, un objet technique a besoin d’énergie. La <strong>chaîne d’énergie</strong> est la suite des éléments qui apportent cette énergie, la laissent passer, la transforment et l’amènent là où l’objet agit.</p>
+        <p>Regarde l’intérieur de cette trottinette électrique, puis fais-la fonctionner.</p>
+        <div class="rang"><button class="bouton" id="b-gachette"></button><button class="bouton contour" id="b-batterie"></button></div>
+        <p id="etat" role="status"></p>
+      </div>
+    </section>
+    <div id="chaine-cours"></div>
+    <p id="detail" class="explique" role="status"></p>
+
+    <section>
+      <h2>À quoi sert chaque bloc ?</h2>
+      <p class="intro">Chaque élément réel de l’objet s’appelle un <strong>constituant</strong>. Son rôle s’appelle une <strong>fonction</strong>, et on l’écrit avec un verbe.</p>
+      <dl id="fonctions"></dl>
+    </section>
+
+    <section>
+      <h2>Sous quelle forme est l’énergie ?</h2>
+      <p class="intro">Entre deux blocs, on écrit la forme de l’énergie qui passe. Il y en a cinq à connaître.</p>
+      <ul id="formes"></ul>
+    </section>
+
+    <section>
+      <h2>Qui change la forme de l’énergie ?</h2>
+      <p class="intro">Le bloc « Convertir » reçoit une forme d’énergie et en donne une autre. Les autres blocs ne changent pas la forme : la même énergie entre et sort.</p>
+      <ul id="conversions"></ul>
+    </section>
+
+    <section class="cote">
+      <div>
+        <h2>Une partie de l’énergie se perd</h2>
+        <p>Un moteur chauffe, une lampe aussi. Cette chaleur ne sert pas à l’action voulue : on parle de <strong>pertes</strong>. L’énergie n’a pas disparu, elle est partie sous une forme qui ne nous sert pas.</p>
+        <p>Dans les exercices, note seulement l’énergie <strong>utile</strong>, celle qui sert à l’action.</p>
+      </div>
+      <div>
+        <h2>Énergie ou information ?</h2>
+        <p>Un capteur, une gâchette d’accélérateur ou une carte programmable ne font pas agir l’objet : ils mesurent, décident et donnent un ordre. Ils font partie de la <strong>chaîne d’information</strong>.</p>
+        <p>L’ordre arrive au bloc « Distribuer », qui laisse alors passer l’énergie.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>La méthode, en quatre questions</h2>
+      <ol id="methode">
+        <li><strong>D’où vient l’énergie ?</strong> Tu trouves le bloc « Alimenter ».</li>
+        <li><strong>Qui la laisse passer ou la coupe ?</strong> Tu trouves le bloc « Distribuer ».</li>
+        <li><strong>Où change-t-elle de forme ?</strong> Tu trouves le bloc « Convertir ».</li>
+        <li><strong>Qui amène le mouvement ou la chaleur jusqu’à l’action ?</strong> Tu trouves le bloc « Transmettre », s’il y en a un.</li>
+      </ol>
+      <button class="bouton grand" data-aller="exercice">Passer aux exercices</button>
+    </section>
+  </div>
+
+  <div id="exercice" hidden></div>
+  <div id="bilan" hidden></div>
+</section>
+<section class="bande programme">
+  <h2>Ce que l’activité travaille</h2>
+  <p>Programme de technologie du cycle 4, « Fonctions, solutions, constituants de la chaîne d’énergie » :</p>
+  <ul>
+    <li>Identifier les constituants d’une chaîne d’énergie et les associer à leurs fonctions.</li>
+    <li>Indiquer la nature des énergies en entrée et en sortie des constituants de la chaîne d’énergie.</li>
+    <li>Repérer les transformations d’énergie et les flux d’énergie.</li>
+  </ul>
+</section>
+</main>
+<footer class="bande"><p>Dessins simplifiés : les vrais objets ont d’autres détails.</p><p>Aucun compte et aucune donnée personnelle. La progression reste dans l’onglet ouvert et s’efface quand on le ferme.</p></footer>
+<script src="contenu.js"></script>
+<script src="dessins.js"></script>
+<script src="chaine.js"></script>
+</body>
+</html>
