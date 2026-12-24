@@ -27,14 +27,14 @@ const CONVERSIONS = [
 ];
 
 // L'exemple du cours. f : fonction, c : constituant, s : énergie qui sort du bloc.
-const PERCEUSE = {
+const EXEMPLE = {
   blocs: [
-    {f:'alimenter', c:'Batterie', s:'electrique', texte:'La batterie contient l’énergie de la perceuse. Elle la fournit sous forme électrique.'},
-    {f:'distribuer', c:'Gâchette', s:'electrique', texte:'La gâchette est un interrupteur. Appuyée, elle laisse passer l’énergie électrique. Relâchée, elle la coupe.'},
-    {f:'convertir', c:'Moteur électrique', s:'cinetique', texte:'Le moteur reçoit de l’énergie électrique et se met à tourner : il donne de l’énergie cinétique. Il chauffe un peu, c’est une perte.'},
-    {f:'transmettre', c:'Engrenages', s:'cinetique', texte:'Les engrenages transmettent la rotation du moteur au foret. Le foret tourne moins vite que le moteur, mais avec plus de force.'}
+    {f:'alimenter', c:'Batterie', s:'electrique', texte:'La batterie, cachée sous le plateau, contient l’énergie de la trottinette. Elle la fournit sous forme électrique.'},
+    {f:'distribuer', c:'Variateur', s:'electrique', texte:'Le variateur reçoit l’ordre de la gâchette d’accélérateur. Il laisse alors passer plus ou moins d’énergie électrique vers le moteur, ou la coupe.'},
+    {f:'convertir', c:'Moteur électrique', s:'cinetique', texte:'Le moteur est caché au centre de la roue avant. Il reçoit de l’énergie électrique et se met à tourner : il donne de l’énergie cinétique. Il chauffe un peu, c’est une perte.'},
+    {f:'transmettre', c:'Roue', s:'cinetique', texte:'La roue est entraînée par le moteur. En s’appuyant sur le sol, elle transmet le mouvement à toute la trottinette.'}
   ],
-  action:'Le foret tourne et perce'
+  action:'La trottinette avance'
 };
 
 // Le rôle de chaque étiquette « constituant », pour expliquer une erreur.
@@ -49,9 +49,10 @@ const ROLES = {
   'Moteur électrique':'Le moteur change la forme de l’énergie : il tourne.',
   'Pignon et crémaillère':'La roue dentée (le pignon) et la barre dentée (la crémaillère) amènent le mouvement jusqu’au portail.',
   'Télécommande':'La télécommande donne un ordre. C’est une information : elle ne va pas dans la chaîne d’énergie.',
-  'Vérin électrique':'Le vérin change la forme de l’énergie : sa tige sort et pousse.',
-  'Cadre articulé':'Le cadre articulé amène le mouvement du vérin jusqu’au dossier.',
-  'Boutons du lit':'Les boutons donnent un ordre. C’est une information : ils ne vont pas dans la chaîne d’énergie.',
+  'Batterie':'La batterie fournit l’énergie.',
+  'Gâchette':'La gâchette laisse passer l’énergie ou la coupe.',
+  'Engrenages':'Les engrenages amènent le mouvement du moteur jusqu’au foret.',
+  'Voyant de charge':'Le voyant montre si la batterie est chargée. C’est une information : il ne va pas dans la chaîne d’énergie.',
   'Pales':'Les pales captent l’énergie du vent : elles la fournissent à l’éolienne.',
   'Multiplicateur':'Le multiplicateur est un ensemble d’engrenages : il amène le mouvement jusqu’à la génératrice.',
   'Génératrice':'La génératrice change la forme de l’énergie : elle fait l’inverse d’un moteur.',
@@ -86,11 +87,11 @@ const EXERCICES = [
    blocs:[{f:'alimenter', c:'Batterie', s:['electrique'], aide:'Que fournit une batterie au moteur ?'}, {f:'distribuer', c:'Variateur', s:['electrique']}, {f:'convertir', c:'Moteur électrique', s:['cinetique'], aide:'Que fait un moteur quand il reçoit du courant ?'}, {f:'transmettre', c:'Chaîne et roue', s:['cinetique']}],
    action:'Le vélo avance', trous:['f0','f1','f2','f3','s0','s1','s2','s3'], pieges:[],
    retenir:'Le variateur ne se contente pas d’ouvrir ou de couper : il règle la quantité d’énergie qui passe. Le cycliste apporte aussi de l’énergie cinétique avec ses jambes.'},
-  {cle:'lit', nom:'Le lit d’hôpital', texte:'Le patient appuie sur un bouton. Le relais laisse passer le courant vers le vérin électrique. La tige du vérin sort et pousse le cadre articulé, qui relève le dossier.',
+  {cle:'perceuse', nom:'La perceuse sans fil', texte:'On appuie sur la gâchette, qui est un interrupteur. Le courant de la batterie arrive au moteur. Les engrenages transmettent la rotation du moteur au foret. Un voyant montre si la batterie est chargée.',
    consigne:'Place les constituants et toutes les énergies. Une étiquette est en trop.',
-   blocs:[{f:'alimenter', c:'Réseau électrique', s:['electrique'], aide:'Que fournit une prise ?'}, {f:'distribuer', c:'Relais', s:['electrique']}, {f:'convertir', c:'Vérin électrique', s:['cinetique'], aide:'La tige du vérin sort : elle bouge.'}, {f:'transmettre', c:'Cadre articulé', s:['cinetique','potentielle']}],
-   action:'Le dossier se relève', trous:['c0','c1','c2','c3','s0','s1','s2','s3'], pieges:['Boutons du lit'],
-   retenir:'En montant, le dossier gagne aussi de l’énergie potentielle : « cinétique » et « potentielle » sont toutes les deux acceptées en sortie.'},
+   blocs:[{f:'alimenter', c:'Batterie', s:['electrique'], aide:'Que fournit une batterie au moteur ?'}, {f:'distribuer', c:'Gâchette', s:['electrique']}, {f:'convertir', c:'Moteur électrique', s:['cinetique'], aide:'Que fait un moteur quand il reçoit du courant ?'}, {f:'transmettre', c:'Engrenages', s:['cinetique']}],
+   action:'Le foret tourne et perce', trous:['c0','c1','c2','c3','s0','s1','s2','s3'], pieges:['Voyant de charge'],
+   retenir:'Avec les engrenages, le foret tourne moins vite que le moteur, mais avec plus de force. L’énergie reste cinétique.'},
   {cle:'solaire', nom:'La lampe de jardin solaire', texte:'Le jour, le panneau solaire reçoit la lumière du Soleil et charge la batterie. La nuit, l’interrupteur électronique laisse passer le courant de la batterie vers la lampe à LED.',
    consigne:'Trouve les fonctions et toutes les énergies. Cette fois, il y a un bloc « Stocker ».',
    entree:'lumineuse', source:'Le Soleil', aideEntree:'Que reçoit le panneau solaire ?',

@@ -8,23 +8,23 @@ const icone = e => `<svg class="ico" style="--c:${ENERGIES[e].couleur}" viewBox=
 // ---------- État, gardé dans l'onglet ----------
 // vue : 0 = cours, 1 à N = exercices, N + 1 = bilan. p : étiquettes posées, ok : cases vérifiées justes.
 const CLE = 'techno-chaine-energie';
-const debut = () => ({v: 1, vue: 0, x: EXERCICES.map(x => ({p: {}, ok: [], essais: 0, fini: false, aide: false, ordre: melanger(x.trous.some(t => t[0] === 'c') ? [...x.blocs.map(b => b.c), ...x.pieges] : [])}))});
+const debut = () => ({v: 2, vue: 0, x: EXERCICES.map(x => ({p: {}, ok: [], essais: 0, fini: false, aide: false, ordre: melanger(x.trous.some(t => t[0] === 'c') ? [...x.blocs.map(b => b.c), ...x.pieges] : [])}))});
 let S = debut();
-try { const x = JSON.parse(sessionStorage.getItem(CLE)); if (x && x.v === 1 && x.x.length === N) S = x; } catch {}
+try { const x = JSON.parse(sessionStorage.getItem(CLE)); if (x && x.v === 2 && x.x.length === N) S = x; } catch {}
 const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(S)); } catch {} };
 
 // ---------- Cours ----------
-let gachette = false, batterie = true, bloc = 0;
-const REPERES = [[186, 372], [334, 250], [246, 86], [362, 194]];
+let gachette = false, pleine = true, bloc = 0;
+const REPERES = [[238, 236], [330, 236], [572, 252], [596, 326]];
 function cours() {
-  const marche = gachette && batterie, atteint = !batterie ? -1 : gachette ? 9 : 0;
-  $('perceuse').innerHTML = Dessins.perceuse({batterie}) + PERCEUSE.blocs.map((b, i) => `<g class="repere ${i === bloc ? 'choisi' : ''}" data-bloc="${i}" transform="translate(${REPERES[i]})"><circle r="17"/><text y="7">${i + 1}</text></g>`).join('');
-  $('perceuse').classList.toggle('marche', marche);
-  $('b-gachette').textContent = gachette ? 'Relâcher la gâchette' : 'Appuyer sur la gâchette';
-  $('b-batterie').textContent = batterie ? 'Retirer la batterie' : 'Remettre la batterie';
-  $('etat').textContent = marche ? 'L’énergie circule de la batterie jusqu’au foret, qui tourne.' : !batterie ? 'Sans batterie, aucune énergie n’entre dans la chaîne : rien ne peut fonctionner.' : 'La batterie est pleine, mais la gâchette coupe le passage : l’énergie n’arrive pas au moteur.';
-  $('chaine-cours').innerHTML = `<ol class="chaine">${PERCEUSE.blocs.map((b, i) => `<li class="enveloppe ${i > atteint ? 'eteint' : ''}"><button class="bloc" data-bloc="${i}" aria-pressed="${i === bloc}"><span class="fonction">${i + 1}. ${FONCTIONS[b.f].nom}</span><span class="constituant">${b.c}</span></button></li><li class="passe ${i > atteint ? 'eteint' : ''}"><span class="energie">${icone(b.s)}${ENERGIES[b.s].nom}</span></li>`).join('')}<li class="action ${marche ? '' : 'eteint'}">${PERCEUSE.action}</li></ol>`;
-  $('detail').innerHTML = `<strong>${PERCEUSE.blocs[bloc].c}.</strong> ${PERCEUSE.blocs[bloc].texte}`;
+  const marche = gachette && pleine, atteint = !pleine ? -1 : gachette ? 9 : 0;
+  $('trottinette').innerHTML = Dessins.trottinette({pleine}) + EXEMPLE.blocs.map((b, i) => `<g class="repere ${i === bloc ? 'choisi' : ''}" data-bloc="${i}" transform="translate(${REPERES[i]})"><circle r="17"/><text y="7">${i + 1}</text></g>`).join('');
+  $('trottinette').classList.toggle('marche', marche);
+  $('b-gachette').textContent = gachette ? 'Relâcher l’accélérateur' : 'Accélérer';
+  $('b-batterie').textContent = pleine ? 'Vider la batterie' : 'Recharger la batterie';
+  $('etat').textContent = marche ? 'L’énergie circule de la batterie jusqu’à la roue : la trottinette avance.' : !pleine ? 'Batterie vide : aucune énergie n’entre dans la chaîne, la trottinette ne peut pas avancer.' : 'La batterie est pleine, mais le variateur coupe le passage : l’énergie n’arrive pas au moteur.';
+  $('chaine-cours').innerHTML = `<ol class="chaine">${EXEMPLE.blocs.map((b, i) => `<li class="enveloppe ${i > atteint ? 'eteint' : ''}"><button class="bloc" data-bloc="${i}" aria-pressed="${i === bloc}"><span class="fonction">${i + 1}. ${FONCTIONS[b.f].nom}</span><span class="constituant">${b.c}</span></button></li><li class="passe ${i > atteint ? 'eteint' : ''}"><span class="energie">${icone(b.s)}${ENERGIES[b.s].nom}</span></li>`).join('')}<li class="action ${marche ? '' : 'eteint'}">${EXEMPLE.action}</li></ol>`;
+  $('detail').innerHTML = `<strong>${EXEMPLE.blocs[bloc].c}.</strong> ${EXEMPLE.blocs[bloc].texte}`;
 }
 $('fonctions').innerHTML = Object.values(FONCTIONS).map(f => `<div><dt>${f.nom}</dt><dd>${f.texte}</dd><dd>Exemples : ${f.exemples}.</dd></div>`).join('');
 $('formes').innerHTML = Object.entries(ENERGIES).map(([k, e]) => `<li>${icone(k)}<strong>${e.nom}</strong>${e.texte}</li>`).join('');
@@ -144,7 +144,7 @@ $('vue-chaine').addEventListener('click', ev => {
   const d = b.dataset, r = S.x[S.vue - 1];
   let cle = Object.keys(d).map(k => `[data-${k}="${d[k]}"]`).join('');
   if (b.id === 'b-gachette') { gachette = !gachette; return cours(); }
-  if (b.id === 'b-batterie') { batterie = !batterie; return cours(); }
+  if (b.id === 'b-batterie') { pleine = !pleine; return cours(); }
   if (d.bloc) { bloc = +d.bloc; cours(); }
   else if (d.aller === 'exercice') { const i = S.x.findIndex(x => !x.fini); return aller(i < 0 ? 1 : i + 1); }
   else if (d.aller === 'cours') return aller(0);

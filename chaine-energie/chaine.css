@@ -81,14 +81,17 @@
 .marche .chaud{stroke:#ffd137}
 .marche .gachette{transform:translateX(-8px)}
 .glisse{transition:transform 3s ease-in-out}.marche .glisse{transform:translateX(-150px)}
-.leve{transition:transform 2.5s ease-in-out}.marche .leve{transform:rotate(32deg)}
-.tige{transition:transform 2.5s ease-in-out}.marche .tige{transform:translateY(-42px)}
 .marche .tourne{animation:tour 4s linear infinite}.marche .tourne-vite{animation:tour 1.6s linear infinite reverse}
 .marche .flux{stroke-dasharray:14 8;animation:flux .7s linear infinite}
 .marche .maille{stroke-dasharray:8 5;animation:flux .7s linear infinite}
+.marche .tourne-avant{animation:tour 1.4s linear infinite}
+.marche .route{animation:route .7s linear infinite}
+.marche .ordre{animation:ordre .5s linear infinite}
 .marche .vis{animation:vis .25s linear infinite}
 @keyframes tour{to{transform:rotate(360deg)}}
-@keyframes flux{to{stroke-dashoffset:-22}}
+@keyframes flux{to{stroke-dashoffset:-22px}}
+@keyframes ordre{to{stroke-dashoffset:-14px}}
+@keyframes route{to{transform:translateX(-80px)}}
 @keyframes vis{to{transform:translateX(16px)}}
 @media(prefers-reduced-motion:reduce){.marche *{animation:none!important;transition:none!important}}
 

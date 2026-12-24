@@ -1,5 +1,5 @@
-// Dessins simplifiés. La perceuse tient dans 640 x 420, chaque exercice dans 520 x 300.
-// Les classes tourne, tourne-vite, glisse, leve, lueur et flux s'animent quand le dessin porte la classe « marche ».
+// Dessins simplifiés. La trottinette du cours tient dans 640 x 420, chaque exercice dans 520 x 300.
+// Les classes tourne, tourne-vite, glisse, lueur et flux s'animent quand le dessin porte la classe « marche ».
 const Dessins = (() => {
   const N = '#14183d', B = '#fff', G = '#dfe3ff', M = '#aeb6ea', J = '#ffd137', C = '#ff6b4a', F = '#3c4694';
   // Une barre « | » dans le texte passe à la ligne.
@@ -10,17 +10,33 @@ const Dessins = (() => {
   const relais = (x, y) => `<rect x="${x - 26}" y="${y - 20}" width="52" height="40" rx="6" fill="${G}"/><circle cx="${x - 13}" cy="${y + 5}" r="4" fill="${N}"/><circle cx="${x + 13}" cy="${y + 5}" r="4" fill="${N}"/><path class="contact" d="M${x - 13} ${y + 5}L${x + 10} ${y - 9}" stroke="${N}" stroke-width="4" stroke-linecap="round"/><path class="contact-ferme" d="M${x - 13} ${y + 5}H${x + 13}" stroke="${N}" stroke-width="4"/>`;
   const sol = y => `<path d="M-400 ${y}h1320v${300 - y}h-1320z" fill="${N}" opacity=".45"/>`;
 
-  const perceuse = ({batterie}) => `
+  const perceuse = `
     <path d="M150 92a22 22 0 0 1 22-22h250l34 26v96l-34 26H312l-18 116H186l24-116h-38a22 22 0 0 1-22-22z" fill="${F}" stroke="${B}" stroke-width="6" stroke-linejoin="round"/>
     <path d="M160 100h20M160 116h20M160 132h20M160 148h20M160 164h20" stroke="${N}" stroke-width="5" stroke-linecap="round"/>
-    ${batterie ? fil('M240 332L254 250H290') + fil('M296 240V206H246V190') : `<path d="M240 332L254 250H290M296 240V206H246V190" fill="none" stroke="${N}" stroke-width="9" stroke-linejoin="round"/><path d="M240 332L254 250H290M296 240V206H246V190" fill="none" stroke="${M}" stroke-width="4" stroke-linejoin="round"/>`}
+    ${fil('M240 332L254 250H290')}${fil('M296 240V206H246V190')}
     <path d="M190 98h112v92H190z" fill="${M}"/><path d="M190 98h112v16H190z" fill="${G}"/><path d="M206 122h80v44h-80z" fill="#c9803a"/><path d="M218 122v44M232 122v44M246 122v44M260 122v44M274 122v44" stroke="#8a4f1c" stroke-width="4"/>
     <path d="M302 138h30v12h-30z" fill="${B}"/>${roue(340, 144, 17, 9, B, 'tourne-vite')}${roue(384, 144, 27, 14, J)}<path d="M384 138h76v12h-76z" fill="${B}" opacity=".9"/>
     <path d="M456 104h30l24 22v36l-24 22h-30z" fill="${N}" stroke="${B}" stroke-width="5" stroke-linejoin="round"/><path d="M468 112v64M480 112v64" stroke="${M}" stroke-width="4"/>
     <path d="M510 136h84l16 8-16 8h-84z" fill="${G}"/><g clip-path="inset(0)"><path class="vis" d="M520 152l14-16M536 152l14-16M552 152l14-16M568 152l14-16M584 152l10-14" stroke="${N}" stroke-width="4"/></g>
     <g class="gachette"><path d="M290 222h30q-10 24-4 48h-34z" fill="${C}" stroke="${B}" stroke-width="4" stroke-linejoin="round"/></g>
-    <g class="batterie" ${batterie ? '' : 'transform="translate(-40 34) rotate(-6 230 370)" opacity=".55"'}><path d="M166 334h152a12 12 0 0 1 12 12v38a12 12 0 0 1-12 12H166a12 12 0 0 1-12-12v-38a12 12 0 0 1 12-12z" fill="${J}" stroke="${B}" stroke-width="5"/><path d="M246 344l-20 24h14l-6 20 24-26h-15l8-18z" fill="${N}"/></g>
+    <g><path d="M166 334h152a12 12 0 0 1 12 12v38a12 12 0 0 1-12 12H166a12 12 0 0 1-12-12v-38a12 12 0 0 1 12-12z" fill="${J}" stroke="${B}" stroke-width="5"/><path d="M246 344l-20 24h14l-6 20 24-26h-15l8-18z" fill="${N}"/></g>
     <g class="secousse" stroke="${J}" stroke-width="5" stroke-linecap="round"><path d="M616 116l10-12M624 144h13M616 172l10 12"/></g>`;
+
+  const trottinette = ({pleine}) => { const r = (x, k) => `<g transform="translate(${x} 336)"><circle r="50" fill="none" stroke="${N}" stroke-width="15"/><circle r="40" fill="none" stroke="${B}" stroke-width="6"/><g class="tourne-avant"><path d="M0-38V38M-38 0H38M-27-27L27 27M27-27L-27 27" stroke="${M}" stroke-width="5"/>${k ? `<circle r="24" fill="${C}" stroke="${B}" stroke-width="4"/><path d="M0-15V15M-13-8L13 8M13-8L-13 8" stroke="${N}" stroke-width="4"/>` : ''}</g><circle r="7" fill="${k ? N : B}"/></g>`;
+    const repere = (x, y, X, Y) => `<path d="M${x} ${y}L${X} ${Y}" stroke="#fff" stroke-width="2.5"/><circle cx="${X}" cy="${Y}" r="5" fill="#fff" stroke="${N}" stroke-width="2"/>`;
+    return `<path d="M0 392h640v28H0z" fill="${N}" opacity=".45"/><path class="route" d="M-80 406h800" stroke="${B}" stroke-width="5" stroke-dasharray="44 36"/>
+    <g class="secousse" stroke="${B}" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M24 250h56M8 286h52M30 214h36"/></g>
+    ${r(120, false)}<path d="M120 336L166 306" stroke="${G}" stroke-width="13" stroke-linecap="round"/><path d="M66 300a62 62 0 0 1 84-20" fill="none" stroke="${G}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M446 316L404 82" stroke="${G}" stroke-width="17" stroke-linecap="round"/><path d="M400 66l-46 8M404 66l28-6" stroke="${N}" stroke-width="13" stroke-linecap="round"/>
+    <path d="M150 288h270l30 14v36l-16 14H166l-16-14z" fill="${F}" stroke="${B}" stroke-width="6" stroke-linejoin="round"/><path d="M160 282h252" stroke="${N}" stroke-width="7" stroke-linecap="round"/>
+    ${r(500, true)}<path d="M446 296q46-4 54 34" fill="none" stroke="${G}" stroke-width="13" stroke-linecap="round"/>
+    ${pleine ? fil('M296 320H342') + fil('M392 320H430Q440 304 456 302Q486 304 497 326') : `<path d="M296 320H342M392 320H430Q440 304 456 302Q486 304 497 326" fill="none" stroke="${N}" stroke-width="9" stroke-linecap="round"/><path d="M296 320H342M392 320H430Q440 304 456 302Q486 304 497 326" fill="none" stroke="${M}" stroke-width="4" stroke-linecap="round"/>`}
+    <path d="M182 302h112a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H182a6 6 0 0 1-6-6v-24a6 6 0 0 1 6-6z" fill="${N}" stroke="${B}" stroke-width="3"/>${[0, 1, 2, 3].map(i => `<rect x="${182 + i * 28}" y="308" width="24" height="24" rx="3" fill="${pleine ? J : i ? F : C}"/>`).join('')}
+    <rect x="342" y="302" width="50" height="36" rx="6" fill="${G}"/><path d="M350 312h34M350 320h34M350 328h22" stroke="${N}" stroke-width="4"/>
+    <path d="M368 300V278Q440 270 424 190L406 84" fill="none" stroke="${N}" stroke-width="7"/><path class="ordre" d="M406 84L424 190Q440 270 368 278V300" fill="none" stroke="${B}" stroke-width="3" stroke-dasharray="7 7"/>
+    <g class="gachette"><path d="M368 78l24-4-4 22q-14 2-20-18z" fill="${C}" stroke="${B}" stroke-width="3" stroke-linejoin="round"/></g>
+    <rect x="462" y="104" width="136" height="50" rx="8" fill="${N}"/><path d="M462 129L418 142" stroke="#fff" stroke-width="2.5"/><text x="530" y="125">L’ordre de la</text><text x="530" y="145">gâchette</text>
+    ${repere(238, 236, 238, 306)}${repere(330, 236, 360, 308)}${repere(572, 252, 508, 326)}${repere(596, 326, 543, 336)}`; };
 
   const scenes = {
     lampe: () => `<path class="lueur" d="M392 84L520 20v230L392 186z" fill="${J}"/>
@@ -51,13 +67,8 @@ const Dessins = (() => {
       ${fil('M284 172L264 192')}<path d="M136 176H252M136 200H252" class="maille" stroke="${J}" stroke-width="5"/><circle cx="136" cy="188" r="13" fill="${J}"/>
       <circle cx="252" cy="196" r="25" fill="${C}" stroke="${B}" stroke-width="5"/>${roue(252, 196, 11, 8, B)}<rect x="266" y="164" width="26" height="22" rx="4" fill="${G}" stroke="${N}" stroke-width="3"/>
       ${etiquette(452, 112, 'Batterie', 322, 130)}${etiquette(454, 278, 'Variateur', 282, 178)}${etiquette(270, 278, 'Moteur électrique', 252, 214)}${etiquette(78, 278, 'Chaîne et roue', 166, 200)}`; },
-    lit: () => `${sol(262)}${prise(40, 196)}${fil('M62 196H92')}${relais(118, 196)}${fil('M144 196H200')}
-      <path d="M156 216h320v14H156z" fill="${B}"/><path d="M176 230h12v26h-12zM446 230h12v26h-12z" fill="${G}"/><circle cx="182" cy="258" r="8" fill="${N}"/><circle cx="452" cy="258" r="8" fill="${N}"/><path d="M300 146v70M452 146v70" stroke="${M}" stroke-width="9"/>
-      <path d="M300 134h176v12H300z" fill="${G}"/><path d="M304 106h172a8 8 0 0 1 8 8v20H304z" fill="${B}"/><path d="M360 106h124v28H360z" fill="${J}"/><path d="M478 78h12v138h-12z" fill="${M}"/>
-      <g transform="translate(300 140)"><g class="leve"><path d="M-150-6H4V6h-154z" fill="${G}"/><path d="M-150-34H2V-6h-152z" fill="${B}"/><path d="M-142-50h48a8 8 0 0 1 0 16h-48z" fill="${M}"/><circle cx="-76" cy="2" r="7" fill="${N}"/></g></g><circle cx="300" cy="140" r="9" fill="${N}"/>
-      <g class="tige"><path d="M224 218V146" stroke="${G}" stroke-width="9"/></g><rect x="206" y="172" width="36" height="46" rx="6" fill="${C}"/>
-      <path d="M484 70q22-10 18-30" fill="none" stroke="${N}" stroke-width="4"/><rect x="486" y="16" width="26" height="42" rx="5" fill="${N}" stroke="${B}" stroke-width="3"/><path d="M499 22l6 8h-12zM499 52l6-8h-12z" fill="${J}"/>
-      ${etiquette(98, 284, 'Réseau électrique', 40, 212)}${etiquette(100, 144, 'Relais', 116, 180)}${etiquette(290, 284, 'Vérin électrique', 228, 210)}${etiquette(272, 26, 'Cadre articulé', 292, 136)}${etiquette(406, 60, 'Boutons du lit', 488, 40)}`,
+    perceuse: () => `<g transform="translate(-2 6) scale(.7)">${perceuse}<circle cx="300" cy="366" r="9" fill="#2fb573" stroke="${N}" stroke-width="4"/></g>
+      ${etiquette(420, 262, 'Voyant de charge', 208, 262)}${etiquette(340, 208, 'Gâchette', 212, 182)}${etiquette(56, 222, 'Batterie', 124, 258)}${etiquette(152, 24, 'Moteur électrique', 168, 100)}${etiquette(360, 24, 'Engrenages', 266, 96)}`,
     solaire: () => `${sol(256)}<circle cx="66" cy="66" r="30" fill="${J}"/>${[0,45,90,135,180,225,270,315].map(a => `<path d="M66 24V10" stroke="${J}" stroke-width="7" stroke-linecap="round" transform="rotate(${a} 66 66)"/>`).join('')}
       <g class="lueur"><path d="M206 170L120 256H400L314 170z" fill="${J}" opacity=".55"/></g>
       <path d="M252 206h16v64h-16z" fill="${G}"/><path d="M196 84h128l12 86H184z" fill="${F}" stroke="${B}" stroke-width="6" stroke-linejoin="round"/>
@@ -75,5 +86,5 @@ const Dessins = (() => {
       <path d="M404 78V58M390 58h34l-8-7M424 58l-8 7" stroke="${B}" stroke-width="4" fill="none"/>
       ${etiquette(60, 284, 'Pales', 68, 156)}${etiquette(232, 48, 'Multiplicateur', 214, 100)}${etiquette(446, 204, 'Génératrice', 380, 138)}${etiquette(150, 252, 'Disjoncteur', 240, 246)}${etiquette(446, 26, 'Girouette', 406, 58)}`
   };
-  return {perceuse, scenes};
+  return {trottinette, scenes};
 })();
