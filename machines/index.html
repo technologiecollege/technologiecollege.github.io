@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L’atelier des machines</title>
+<meta name="claude:search" content="Simulation de technologie pour le collège, en français, sur trois machines de fabrication numérique : imprimante 3D, fraiseuse à commande numérique et découpeuse laser. L’élève clique sur les pièces de chaque machine, prépare et règle une fabrication animée, puis choisit la bonne machine pour six objets. Grands dessins blancs et jaunes sur un plan bleu, dans l’esprit d’un atelier virtuel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="machines.css">
+</head>
+<body>
+<a class="saut" href="#contenu" id="saut">Aller au contenu</a>
+<header class="haut bande">
+  <a class="marque" href="../#accueil">Techno cycle 4</a>
+  <nav aria-label="Rubriques">
+    <a href="../#s-entrainer">S’entraîner</a>
+    <a href="../#simuler">Simuler</a>
+    <a href="../#escape-games">Escape games</a>
+  </nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="bande sim" id="vue-machines">
+  <div class="sim-titre">
+    <div><h1>L’atelier des machines</h1><p>Simulation, environ 30 minutes</p></div>
+    <button id="plein" class="bouton contour">Plein écran</button>
+  </div>
+  <nav id="missions" class="scroll" aria-label="Étapes"></nav>
+  <div id="jeu">
+    <div id="atelier">
+      <div id="outils" role="group" aria-label="Choix de la machine"></div>
+      <div id="plan">
+        <svg id="scene" viewBox="0 0 640 440" role="img">
+          <defs><pattern id="grille" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="#14183d"/><path d="M0 0h24M0 0v24" stroke="#ffd137" stroke-width="6"/></pattern></defs>
+          <g id="dessin"></g>
+        </svg>
+      </div>
+      <p id="legende"></p>
+      <div id="sous"></div>
+    </div>
+    <div id="panneau"></div>
+  </div>
+  <div id="fiche"></div>
+  <div id="bilan" hidden></div>
+</section>
+<section class="bande programme">
+  <h2>Ce que l’activité travaille</h2>
+  <p>Programme de technologie du cycle 4, notamment «&nbsp;La modélisation et la fabrication&nbsp;»&nbsp;:</p>
+  <ul>
+    <li>Les moyens de production : découpe au laser, centre d’usinage, fabrication additive (imprimante 3D).</li>
+    <li>Les procédés d’obtention de pièce : ajout et enlèvement de matière.</li>
+    <li>Les règles usuelles de sécurité et de mise en œuvre des moyens de réalisation.</li>
+  </ul>
+</section>
+</main>
+<footer class="bande"><p>Dessins simplifiés. Les réglages et les durées sont des exemples : sur les vraies machines, suis les consignes du professeur.</p><p>Aucun compte et aucune donnée personnelle. La progression reste dans l’onglet ouvert et s’efface quand on le ferme.</p></footer>
+<script src="fiches.js"></script>
+<script src="dessins.js"></script>
+<script src="fabriquer.js"></script>
+<script src="atelier.js"></script>
+</body>
+</html>
