@@ -92,8 +92,9 @@
 @keyframes vis{to{transform:translateX(16px)}}
 @media(prefers-reduced-motion:reduce){.marche *{animation:none!important;transition:none!important}}
 
-@media(max-width:960px){
-  .duo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:960px){.duo,#fonctions div{grid-template-columns:minmax(0,1fr)}}
+/* En dessous de cette largeur, les mots ne tiennent plus côte à côte : la chaîne passe à la verticale. */
+@media(max-width:1180px){
   .chaine{flex-direction:column}
   .chaine>li{flex:none}
   .bloc{flex-direction:row}.bloc>*{flex:1 1 50%!important}
@@ -107,6 +108,5 @@
   /* Sur petit écran, les étiquettes restent en bas et suivent la case choisie. */
   #banque{position:sticky;bottom:0;z-index:4;margin-inline:-8px;padding:12px;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #0003}
   #banque[data-genre=c] .groupe:not([data-g=c]),#banque[data-genre=f] .groupe:not([data-g=f]),#banque[data-genre=e] .groupe:not([data-g=e]){display:none}
-  #fonctions div{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:560px){#conversions .ico{display:none}#conversions span{font-size:14px}#conversions span:first-child{padding-right:8px}#conversions span:last-child{padding-left:8px}.plan{margin-inline:-8px}}
