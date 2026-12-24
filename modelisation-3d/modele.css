@@ -1,0 +1,74 @@
+/* Propre à « Modéliser en 3D ». Le reste vient de ../style.css. */
+#vue-modele{min-height:80vh}
+#vue-modele:fullscreen{background:var(--bg);overflow:auto}
+#missions button{padding-inline:14px}
+#cours{display:grid;gap:52px}
+.duo{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 36px;align-items:center}
+.texte{display:grid;gap:14px;align-content:center}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.intro{margin-top:10px;max-width:70ch}
+.doux{color:var(--doux)}
+.explique{background:var(--champ);border-radius:14px;padding:14px 18px}
+.calcul{font-weight:700;font-size:18px}
+.vue3d{--fond:#2b3fe0;display:block;width:100%;background:var(--fond);border-radius:16px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.vue3d:active{cursor:grabbing}
+#c-cle{height:clamp(280px,46vh,440px);touch-action:pan-y}
+#e-texte{min-height:6.2em}
+
+#bases{list-style:none;padding:0;margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px 24px}
+#bases li{display:grid;gap:8px;align-content:start}
+#bases .passage{display:grid;grid-template-columns:minmax(0,4fr) 20px minmax(0,5fr);align-items:center;gap:6px;background:#2b3fe0;border-radius:14px;padding:10px;color:#fff;font-weight:700}
+#bases .passage svg{width:100%;height:84px;fill:#ffd137;stroke:#0d1030;stroke-width:2}
+#bases canvas{width:100%;height:96px;pointer-events:none}
+#bases .fleche{height:16px;background:#fff;clip-path:polygon(0 35%,50% 35%,50% 0,100% 50%,50% 100%,50% 65%,0 65%)}
+#bases p{font-size:15px}
+#operations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px 36px;margin-top:20px}
+#operations>div{display:grid;gap:12px;align-content:start;justify-items:start}
+#operations canvas{height:270px;touch-action:pan-y}
+#logiciels{margin:18px 0 0}
+#logiciels div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,2fr);gap:4px 24px;padding:14px 0;border-top:1px solid var(--fil)}
+#logiciels dt{font-weight:700;font-size:18px}#logiciels dd{margin:0}#logiciels dt+dd{color:var(--doux)}
+#logiciels div:first-child{background:var(--jaune);color:var(--nuit);border:0;border-radius:14px;padding:18px;margin-inline:-18px}#logiciels div:first-child dd{color:inherit}#logiciels div:nth-child(2){border-top:0}
+.apres p{margin-top:12px;max-width:70ch}
+#methode{margin:16px 0 24px;padding-left:24px;display:grid;gap:8px;font-size:18px}
+.grand{font-size:20px;min-height:60px;padding-inline:32px}
+
+/* L'exercice : à gauche la pièce à retrouver, à droite le modeleur. */
+#exercice{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:18px 28px;align-items:start}
+.colonne{display:grid;gap:12px;align-content:start}
+#c-cible{height:clamp(230px,36vh,340px)}
+#c-plan{height:clamp(320px,50vh,520px)}
+#c-plan:focus-visible{outline:3px solid var(--corail)}
+.reperes{padding-left:20px;font-size:15px}
+.etiquette{font-weight:700;font-size:16px}
+#palette{display:flex;flex-wrap:wrap;gap:8px}
+#palette button{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;min-height:52px;border:2px solid var(--trait);border-radius:12px;background:none;font-weight:600;text-align:left;line-height:1.2;font-size:15px}
+#palette button:hover{border-color:var(--ink)}#palette button:disabled{opacity:.45;cursor:default}
+#palette canvas{width:52px;height:46px;border-radius:8px;pointer-events:none;flex:none}
+#palette small{display:block;font-weight:400;font-size:13px;color:var(--doux)}
+.outils{display:flex;flex-wrap:wrap;gap:6px}
+.outils button,.panneau button{min-height:44px;min-width:44px;padding:6px 12px;border:2px solid var(--trait);border-radius:10px;background:var(--bg);font-weight:600;font-size:15px;line-height:1.2}
+.outils button:hover:not(:disabled),.panneau button:hover:not(:disabled){border-color:var(--ink)}
+.outils button:disabled,.panneau button:disabled{opacity:.4;cursor:default}
+[aria-pressed=true]{background:var(--ink)!important;color:var(--bg);border-color:var(--ink)!important}
+.outils .pousse{margin-left:auto}
+#valider{gap:6px}.outils .verifier{background:var(--bleu);border-color:var(--bleu);color:#fff}.outils .verifier:hover:not(:disabled){filter:brightness(1.12)}
+.zone{position:relative}
+.zone .vide{position:absolute;inset:auto 0 24px;text-align:center;color:#fff;font-weight:600;pointer-events:none;padding:0 16px}
+.panneau{background:var(--champ);border-radius:14px;padding:12px 14px;display:grid;gap:10px;min-height:128px;align-content:start}
+.panneau .rang{gap:8px 10px}
+.panneau .titre{font-weight:700;margin-right:auto}
+.duree{display:inline-flex}.duree button{border-radius:0;margin-left:-2px}.duree button:first-child{border-radius:10px 0 0 10px;margin:0}.duree button:last-child{border-radius:0 10px 10px 0}
+.cote-reglage{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600}.cote-reglage input{width:68px;text-align:center;min-height:44px;padding:4px}
+#calcul{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:46px;font-weight:700}
+#calcul button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border:2px solid var(--trait);border-radius:10px;background:none;font-weight:600;font-size:15px}
+#calcul i{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ink)}
+#calcul .trou i{background:repeating-linear-gradient(135deg,#a6abc9 0 3px,#eceefc 3px 6px)!important}
+#calcul b{font-size:22px}
+#message{display:grid;gap:8px}#message:empty{display:none}
+#message .non{color:var(--non);font-weight:700}
+#message ul{padding-left:20px;display:grid;gap:6px}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 6px 0 2px;border:1px solid var(--trait)}
+.reussi{justify-self:stretch}.reussi:focus{outline:0}
+@media(max-width:960px){.duo,#exercice{grid-template-columns:minmax(0,1fr)}#logiciels div{grid-template-columns:minmax(0,1fr)}#e-texte{min-height:0}#c-cible{height:250px}}
+@media(max-width:560px){.outils button,.panneau button{padding-inline:9px;font-size:14px}.outils .pousse{margin-left:0}.vue3d{border-radius:12px}}

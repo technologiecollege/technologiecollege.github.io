@@ -15,6 +15,7 @@ Adresse du site : https://technologiecollege.github.io
 - La simulation « Les instruments de mesure » est dans `instruments-mesure/` et reprend `style.css`. `mesures.js` contient les pièces (tirées au hasard) et la correction, `dessins.js` les instruments, `atelier.js` la manipulation et le bilan.
 - La simulation « L'atelier des machines » est dans `machines/` et reprend `style.css`. `fiches.js` contient tous les textes (machines de la salle, sécurité, objets à fabriquer), `dessins.js` les machines, `fabriquer.js` les réglages et l'animation, `atelier.js` la navigation et le bilan. Un lien direct par machine : `machines/#imprimante-3d`, `machines/#fraiseuse`, `machines/#decoupeuse-laser`.
 - L'activité « La chaîne d'énergie » est dans `chaine-energie/` et reprend `style.css`. `contenu.js` contient les textes et les huit exercices (le format est expliqué en commentaire), `dessins.js` les dessins, `chaine.js` le cours animé, la correction et le bilan. Un lien direct par exercice : `chaine-energie/#exercice-1` à `chaine-energie/#exercice-8`.
+- L'activité « Modéliser en 3D » est dans `modelisation-3d/` et reprend `style.css`. `contenu.js` contient les textes et les six exercices (le format est expliqué en commentaire), `rendu.js` le moteur 3D (WebGL, sans bibliothèque), `modeleur.js` le cours, le modeleur simulé, la correction et le bilan. Un lien direct par exercice : `modelisation-3d/#exercice-1` à `modelisation-3d/#exercice-6`.
 
 ## Ajouter une activité
 

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Modéliser en 3D</title>
+<meta name="claude:search" content="Cours et exercices interactifs de technologie pour le collège, en français, sur la modélisation 3D. Le cours montre qu’une pièce est une addition ou une soustraction de formes de base, et présente les logiciels comme Tinkercad. L’élève reconstruit ensuite six objets du quotidien dans un modeleur 3D simulé, avec solides et perçages. Pièces jaunes et corail sur un plan de construction bleu quadrillé.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="modele.css">
+</head>
+<body>
+<a class="saut" href="#contenu" id="saut">Aller au contenu</a>
+<header class="haut bande">
+  <a class="marque" href="../#accueil">Techno cycle 4</a>
+  <nav aria-label="Rubriques">
+    <a href="../#s-entrainer">S’entraîner</a>
+    <a href="../#simuler">Simuler</a>
+    <a href="../#escape-games">Escape games</a>
+  </nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="bande sim" id="vue-modele">
+  <div class="sim-titre">
+    <div><h1>Modéliser en 3D</h1><p>Cours et 6 exercices, environ 45 minutes</p></div>
+    <button id="plein" class="bouton contour">Plein écran</button>
+  </div>
+  <nav id="missions" class="scroll" aria-label="Parties"></nav>
+  <p id="sans-3d" class="explique" hidden>Ce navigateur ne peut pas afficher la 3D. Essaie avec une version récente de Firefox, Chrome ou Edge, ou sur un autre poste.</p>
+
+  <div id="cours">
+    <section class="duo">
+      <canvas id="c-cle" class="vue3d" role="img" aria-label="Une clé en 3D, construite étape par étape"></canvas>
+      <div class="texte">
+        <h2>Une pièce est une somme de formes simples</h2>
+        <p><strong>Modéliser</strong>, c’est construire un objet en trois dimensions sur l’ordinateur, avant de le fabriquer. Presque toutes les pièces s’obtiennent en <strong>ajoutant</strong> ou en <strong>enlevant</strong> des formes de base.</p>
+        <p id="e-texte" role="status"></p>
+        <p id="e-calcul" class="calcul"></p>
+        <div class="rang"><button class="bouton" id="e-suite">Étape suivante</button><button class="bouton contour" id="e-avant">Étape précédente</button></div>
+        <p class="doux">Fais glisser le dessin pour tourner autour de la clé.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>De la figure plate au volume</h2>
+      <p class="intro">Un carré, un rectangle ou un cercle sont plats. En leur donnant une hauteur, ou en les faisant tourner, on obtient les formes de base des modeleurs 3D.</p>
+      <ul id="bases"></ul>
+    </section>
+
+    <section>
+      <h2>Deux opérations suffisent</h2>
+      <div id="operations"></div>
+    </section>
+
+    <section>
+      <h2>Avec quel logiciel ?</h2>
+      <p class="intro">Un logiciel de modélisation 3D s’appelle aussi un <strong>modeleur</strong>. Dans les entreprises, on parle de <strong>CAO</strong> : conception assistée par ordinateur.</p>
+      <dl id="logiciels"></dl>
+    </section>
+
+    <section class="apres">
+      <h2>Et après ?</h2>
+      <p>Une fois la pièce terminée, on l’exporte dans un fichier, souvent au format <strong>STL</strong>. Un autre logiciel, le <strong>trancheur</strong>, la découpe en couches pour l’imprimante 3D.</p>
+      <p>Tu peux découvrir la suite dans <a href="../machines/#imprimante-3d">L’atelier des machines</a>.</p>
+    </section>
+
+    <section>
+      <h2>La méthode, en quatre questions</h2>
+      <ol id="methode">
+        <li><strong>Quelle est la plus grosse forme ?</strong> Tu commences par elle.</li>
+        <li><strong>Qu’est-ce qui dépasse ?</strong> Tu ajoutes des solides.</li>
+        <li><strong>Où manque-t-il de la matière ?</strong> Tu ajoutes des perçages.</li>
+        <li><strong>Quelles sont les dimensions ?</strong> Tu places chaque forme en lisant les cotes, puis tu regroupes.</li>
+      </ol>
+      <button class="bouton grand" data-aller="exercice">Passer aux exercices</button>
+    </section>
+  </div>
+
+  <div id="exercice" hidden></div>
+  <div id="bilan" hidden></div>
+</section>
+<section class="bande programme">
+  <h2>Ce que l’activité travaille</h2>
+  <p>Programme de technologie du cycle 4, « La modélisation et la fabrication » :</p>
+  <ul>
+    <li>Modifier une forme à l’aide d’une modélisation.</li>
+    <li>Modéliser une forme voulue.</li>
+  </ul>
+</section>
+</main>
+<footer class="bande"><p>Modeleur simplifié : il reprend les gestes de Tinkercad, mais ce n’est pas Tinkercad. Tinkercad et les autres logiciels cités sont des marques de leurs éditeurs.</p><p>Aucun compte et aucune donnée personnelle. La progression reste dans l’onglet ouvert et s’efface quand on le ferme.</p></footer>
+<script src="contenu.js"></script>
+<script src="rendu.js"></script>
+<script src="modeleur.js"></script>
+</body>
+</html>
