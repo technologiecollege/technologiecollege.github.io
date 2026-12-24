@@ -19,6 +19,8 @@ Adresse du site : https://technologiecollege.github.io
 1. Ajouter un bloc dans `js/catalogue.js`, avec son `theme` (un des noms de `js/themes.js`).
 2. Relier son adresse, par exemple `#reseau-local`, dans `js/navigation.js`.
 
+Le dépôt est public : n'y mettre ni corrigé, ni donnée d'élève. Dans l'escape game « Alerte au collège », les réponses sont vérifiées par des empreintes (`EMPREINTES` dans `js/alerte-donnees.js`). Si une bonne réponse change, il faut recalculer son empreinte.
+
 ## Thèmes
 
 `js/themes.js` contient la liste des thèmes, dans l'ordre d'affichage, avec leur couleur et leur icône. Un thème apparaît sur l'accueil dès qu'une activité du catalogue y est rangée. Chaque thème a son adresse, par exemple `#theme-reseaux`.

@@ -10,7 +10,7 @@ const ACTIVITES = [
   {titre:'Engrenages', theme:'mouvement', texte:'Change la taille des roues et prévois la vitesse de sortie.', rubrique:'simuler', niveaux:['4e'], notion:'Mécanismes', duree:20, image:'engrenage'},
   {titre:'Les mots du réseau', theme:'reseaux', texte:'Associe chaque composant à son rôle.', rubrique:'s-entrainer', niveaux:['5e'], notion:'Réseaux', duree:10, image:'mots'},
   {titre:'Trier et filtrer des données', theme:'informatique', texte:'Retrouve l’information utile dans une table de mesures.', rubrique:'s-entrainer', niveaux:['4e'], notion:'Données', duree:15, image:'table'},
-  {titre:'Alerte au collège', theme:'cybersecurite', texte:'Une enquête de cybersécurité à résoudre en équipe.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:50, image:'cadenas'}
+  {titre:'Alerte au collège', theme:'cybersecurite', texte:'Une enquête de cybersécurité à résoudre en équipe.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:50, adresse:'#alerte-college', image:'cadenas'}
 ];
 const RUBRIQUES = {'s-entrainer':'S’entraîner', simuler:'Simuler', 'escape-games':'Escape games'};
 const TYPES = {'s-entrainer':'Exercice', simuler:'Simulation', 'escape-games':'Escape game'};

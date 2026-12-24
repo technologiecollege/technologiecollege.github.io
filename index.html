@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Techno cycle 4</title>
-<meta name="claude:search" content="Site d'activités interactives de technologie pour le collège (cycle 4), en français. L'accueil présente un catalogue rangé par thème, chaque thème ayant sa couleur, avec une recherche et des filtres par type et par durée. La première activité est une simulation de réseau local : l'élève branche des câbles, règle des adresses IP, envoie des messages de test et dépanne le réseau. Grand plan bleu avec ordinateurs, imprimante et caméra dessinés, dans l'esprit d'un simulateur réseau simplifié.">
+<meta name="claude:search" content="Site d'activités interactives de technologie pour le collège (cycle 4), en français. L'accueil présente un catalogue rangé par thème, chaque thème ayant sa couleur, avec une recherche et des filtres par type et par durée. La première activité est une simulation de réseau local : l'élève branche des câbles, règle des adresses IP, envoie des messages de test et dépanne le réseau. Grand plan bleu avec ordinateurs, imprimante et caméra dessinés, dans l'esprit d'un simulateur réseau simplifié. L'escape game « Alerte au collège » est une enquête de cybersécurité en équipe.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -75,6 +75,41 @@
     </ul>
   </section>
 </div>
+<div id="vue-alerte" hidden>
+  <section class="al-haut bande">
+    <div><h1>Alerte au collège</h1><p>Escape game<span class="niveau">, niveaux 4e et 3e</span>, 50 minutes</p></div>
+    <div class="al-horloge"><b id="al-heure">8 h 20</b><span id="al-reste"></span></div>
+    <button id="al-pause" class="bouton" hidden>Pause</button>
+  </section>
+  <nav id="al-etapes" class="scroll bande" aria-label="Énigmes" hidden></nav>
+  <section id="al-intro" class="bande">
+    <svg id="al-dessin" viewBox="0 0 620 400" role="img" aria-label="Le hall du collège : des casiers, une porte et un grand écran qui affiche « Collège fermé vendredi »"></svg>
+    <div class="al-recit">
+      <h2>Mardi, 8 h 20</h2>
+      <p>Ce matin, toutes les familles du collège des Tilleuls ont reçu ce message : « Le collège sera fermé vendredi. » C’est faux. Un intrus est entré dans l’ENT, et un second message doit partir à 9 h.</p>
+      <p>Tout le monde accuse Léo, en 4e B. Vous êtes la cellule d’enquête. Trouvez ce qui s’est vraiment passé et faites annuler le message.</p>
+      <button id="al-debut" class="bouton">Commencer l’enquête</button>
+    </div>
+    <div class="al-regles">
+      <div><h3>Jouer en équipe</h3><p>De deux à quatre par poste. Le pilote tient la souris, le lecteur lit les documents à voix haute, le secrétaire remplit le carnet et le maître du temps surveille l’heure. Changez de rôle à chaque énigme.</p></div>
+      <div><h3>Règles</h3><p>Il y a cinq énigmes et un rapport final. Tout se trouve dans les documents affichés, inutile de chercher ailleurs. Chaque indice coûte 2 minutes.</p></div>
+      <form id="al-reprendre"><h3>Reprendre une partie</h3><label for="al-code">Code de reprise</label><div><input id="al-code" type="text" autocomplete="off" spellcheck="false" aria-describedby="al-code-err"><button class="bouton contour">Reprendre</button></div><p id="al-code-err" class="erreur" role="alert"></p></form>
+    </div>
+    <p class="al-note">Histoire, personnes, adresses et ville inventées.</p>
+  </section>
+  <section id="al-attente" class="bande" hidden><h2>Enquête en pause</h2><p>L’horloge est arrêtée et les documents sont cachés.</p><button id="al-reprise" class="bouton">Reprendre l’enquête</button></section>
+  <section id="al-jeu" class="bande" hidden>
+    <div id="al-mission"></div>
+    <div id="al-docs"></div>
+    <div id="al-cote"><div id="al-reponse"></div><label for="al-carnet">Carnet de l’équipe<textarea id="al-carnet" rows="6" placeholder="Notez ici vos découvertes. N’écrivez aucun vrai mot de passe."></textarea></label></div>
+  </section>
+  <section id="al-bilan" class="bande" hidden></section>
+  <section class="bande programme">
+    <h2>Ce que l’activité travaille</h2>
+    <p>Programme de technologie du cycle 4, « Usages et impacts sociétaux du numérique » :</p>
+    <ul id="al-programme"></ul>
+  </section>
+</div>
 </main>
 <footer class="bande"><p>Aucun compte et aucune donnée personnelle. La progression reste dans l’onglet ouvert et s’efface quand on le ferme.</p></footer>
 <script src="js/dessins.js"></script>
@@ -82,6 +117,9 @@
 <script src="js/catalogue.js"></script>
 <script src="js/reseau-moteur.js"></script>
 <script src="js/reseau-local.js"></script>
+<script src="js/alerte-donnees.js"></script>
+<script src="js/alerte-dessin.js"></script>
+<script src="js/alerte-college.js"></script>
 <script src="js/navigation.js"></script>
 </body>
 </html>
