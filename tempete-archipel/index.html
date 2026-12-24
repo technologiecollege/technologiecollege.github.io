@@ -38,9 +38,11 @@ header{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;padding:10px 
 header h1{font-size:26px;margin-right:auto}
 #temps{font:600 28px/1 Barlow,sans-serif;font-variant-numeric:tabular-nums}
 .retour{color:var(--lune);display:inline-block;padding:10px 0}
+#partie{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#partie button{font-size:15px;padding:6px 12px}
 #temps.tard{color:#ff9c87}
-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:calc(100vh - 66px);background:var(--mer)}
-#carte{background:var(--mer);padding:12px;position:sticky;top:0;align-self:start;height:calc(100vh - 66px);display:flex;flex-direction:column}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:calc(100vh - var(--tete,122px));background:var(--mer)}
+#carte{background:var(--mer);padding:12px;position:sticky;top:0;align-self:start;height:calc(100vh - var(--tete,122px));display:flex;flex-direction:column}
 #carte svg{flex:1;width:100%;min-height:0}
 #panneau{background:var(--ecume);color:var(--encre);padding:24px clamp(16px,3vw,40px) 48px}
 #panneau h2{font-size:36px;margin-bottom:10px}
@@ -162,13 +164,13 @@ figure{margin:16px 0}figcaption{font-size:15px;margin-top:6px}
 <form id="debut">
 <div class="champs"><div><label for="equipe">Nom de l’équipe</label><input id="equipe" maxlength="40" autocomplete="off" required></div>
 <div><label for="duree">Durée de la mission</label><select id="duree"><option value="30">30 minutes</option><option value="45" selected>45 minutes</option><option value="0">Sans limite de temps</option></select></div></div>
-<div class="btns"><button class="go">Commencer la mission</button><button type="button" id="reprise" hidden>Reprendre la partie en cours</button></div>
+<div class="btns"><button class="go">Commencer la mission</button><button type="button" id="reprise" hidden>Reprendre la partie en cours</button><button type="button" id="oubli" hidden>Effacer ma progression</button></div>
 <p><a class="retour" href="../#escape-games">Retour au site</a></p>
 </form>
 </section>
 
 <div id="jeu" hidden>
-<header><h1>Tempête sur l’archipel</h1><select id="prof" hidden aria-label="Aller à l’énigme"></select><span id="nomEq"></span><span id="temps" role="timer"></span><a class="retour" href="../#escape-games">Retour au site</a></header>
+<header><h1>Tempête sur l’archipel</h1><select id="prof" hidden aria-label="Aller à l’énigme"></select><span id="nomEq"></span><span id="temps" role="timer"></span><a class="retour" href="../#escape-games">Retour au site</a><div id="partie"><button id="garde">Enregistrer ma progression</button><button id="vide">Effacer ma progression</button><span id="etatPartie" role="status"></span></div></header>
 <main>
 <section id="carte" aria-label="Carte de l’archipel"></section>
 <section id="panneau"><ol id="pas" aria-hidden="true"></ol><div id="vue"></div><div id="indices" class="noprint"></div></section>
@@ -200,8 +202,14 @@ const AVANT=tables(false),APRES=tables(true);
 const CLE='archipel-routage-v1';
 const neuf=()=>({eq:'',duree:45,t:0,step:0,coupe:false,ind:[0,0,0,0,0,0,0],err:[0,0,0,0,0,0,0],texte:'',fini:false});
 let S=neuf(),tic=null;
-const sauve=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
-const lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))}catch(e){return null}};
+/* La partie suit l'onglet (sessionStorage). Elle ne reste sur le poste (localStorage) que si l'élève l'enregistre. */
+const sauve=()=>{try{sessionStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
+const enregistre=()=>{try{localStorage.setItem(CLE,JSON.stringify(S));return true}catch(e){return false}};
+const lire=()=>{try{return JSON.parse(sessionStorage.getItem(CLE)||localStorage.getItem(CLE))}catch(e){return null}};
+const efface=()=>{clearInterval(tic);try{sessionStorage.removeItem(CLE);localStorage.removeItem(CLE)}catch(e){}location.reload()};
+/* Effacer demande un second clic, pour éviter les fausses manœuvres */
+function boutonEffacer(b){const nom=b.textContent;let retour;
+  b.onclick=()=>{if(b.dataset.sur)return efface();b.dataset.sur=1;b.textContent='Cliquez encore pour effacer';clearTimeout(retour);retour=setTimeout(()=>{delete b.dataset.sur;b.textContent=nom},5000)}}
 const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 
 /* ---------- Carte ---------- */
@@ -479,7 +487,7 @@ function rapport(){
   $('#rq').textContent=S.eq;$('#rt').textContent=S.texte||'(aucune réponse rédigée)';
   $('#imp').onclick=()=>window.print();
   $('#cop').onclick=()=>{const a=document.createElement('textarea');a.value=`Tempête sur l’archipel\nÉquipe : ${S.eq}\nTemps : ${mmss(S.t)}\nIndices : ${i}\nEssais ratés : ${e}\n\nJustification :\n${S.texte}`;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();$('#cm').textContent=ok?'Rapport copié. Vous pouvez le coller dans un message ou un document.':'La copie n’a pas fonctionné. Utilisez l’impression.'};
-  $('#re').onclick=()=>{try{localStorage.removeItem(CLE)}catch(e){}location.reload()};
+  $('#re').onclick=efface;
   scrollTo(0,0);
 }
 const pas=()=>$('#pas').innerHTML=E.map((x,i)=>`<li class="${i<S.step?'f':i===S.step?'c':''}"></li>`).join('');
@@ -500,7 +508,9 @@ function jouer(){
   S.fini?rapport():aller(S.step);
 }
 const vieux=lire();
-if(vieux&&vieux.eq&&Array.isArray(vieux.ind)){const b=$('#reprise');b.hidden=false;b.textContent=`Reprendre la partie de ${vieux.eq}`;b.onclick=()=>{S=vieux;jouer()}}
+if(vieux&&vieux.eq&&Array.isArray(vieux.ind)){const b=$('#reprise');b.hidden=false;b.textContent=`Reprendre la partie de ${vieux.eq}`;b.onclick=()=>{S=vieux;jouer()};$('#oubli').hidden=false}
+boutonEffacer($('#oubli'));boutonEffacer($('#vide'));
+$('#garde').onclick=()=>{const h=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('#etatPartie').textContent=enregistre()?`Partie enregistrée sur ce poste à ${h}. Pour garder la suite, enregistrez de nouveau.`:'L’enregistrement n’a pas fonctionné sur ce poste.'};
 $('#debut').onsubmit=e=>{e.preventDefault();S=neuf();S.eq=$('#equipe').value.trim()||'Équipe';S.duree=+$('#duree').value;sauve();jouer()};
 }
 </script>
