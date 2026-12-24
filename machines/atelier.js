@@ -10,12 +10,12 @@ const pluriel = (n, un, des) => `${n} ${n > 1 ? des : un}`;
 // ---------- État, gardé dans l'onglet ----------
 const CLE = 'techno-machines';
 const parMachine = f => Object.fromEntries(CLES.map(c => [c, f(c)]));
-const debut = () => ({v: 1, e: 0, m: CLES[0], i: 0,
+const debut = () => ({v: 2, e: 0, m: CLES[0], i: 0,
   d: parMachine(() => ({vu: [], q: null, i: 0, ok: 0, rate: false})),
   f: parMachine(c => ({coches: [], pret: false, r: {}, essais: 0, ok: false, ordre: melanger(PREPARER[c].map((_, i) => i))})),
   c: OBJETS.map(() => ({machine: false, raison: false, fautes: 0, ordre: melanger([0, 1, 2])}))});
 let S = debut();
-try { const x = JSON.parse(sessionStorage.getItem(CLE)); if (x && x.v === 1 && x.c.length === OBJETS.length) S = x; } catch {}
+try { const x = JSON.parse(sessionStorage.getItem(CLE)); if (x && x.v === 2 && x.c.length === OBJETS.length) S = x; } catch {}
 const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(S)); } catch {} };
 
 let piece = null, retour = '', faux = {}, resultat = null, image = 0, confirmer = false;
@@ -44,11 +44,11 @@ const scene = (titre, svg) => { $('scene').setAttribute('aria-label', titre); $(
 
 function decouvrir() {
   const M = MACHINES[S.m], d = S.d[S.m], quiz = d.q && !dejaQuiz(d);
-  scene(`Dessin simplifié : ${M.nom}. Les pièces numérotées sont dans la liste sous le dessin.`, Dessins.machines[S.m]() + M.pieces.map(([k], i) => { const [x, y] = Dessins.reperes[S.m][i];
+  scene(`Dessin simplifié : ${M.nom}. Les pièces numérotées sont dans la liste sous le dessin.`, Dessins.scene(S.m) + M.pieces.map(([k], i) => { const [x, y] = Dessins.repere(S.m, i);
     return `<g class="repere ${d.vu.includes(k) && !quiz ? 'vu' : ''} ${piece === k ? 'choisie' : ''}" data-piece="${k}" transform="translate(${x} ${y})"><circle r="17"/><text>${i + 1}</text></g>`; }).join(''));
   document.querySelectorAll('.piece').forEach(g => g.classList.toggle('choisie', g.dataset.piece === piece));
   $('legende').textContent = 'Dessin simplifié : la vraie machine a d’autres détails.';
-  $('sous').innerHTML = `<div class="pieces" role="group" aria-label="Pièces de la machine">${M.pieces.map(([k, n], i) => `<button data-piece="${k}" aria-pressed="${k === piece}"><b>${i + 1}</b>${n}</button>`).join('')}</div>`;
+  $('sous').innerHTML = `<div class="pieces detail" role="group" aria-label="Pièces de la machine">${M.pieces.map(([k, n], i) => `<button data-piece="${k}" aria-pressed="${k === piece}"><b>${i + 1}</b>${n}</button>`).join('')}</div>`;
   const P = M.pieces.find(p => p[0] === piece);
   if (quiz) {
     $('panneau').innerHTML = `<h2>Question ${d.i + 1} sur ${d.q.length}</h2><p class="demande">Clique sur la pièce qui a ce rôle&nbsp;:</p><p class="explique">${M.pieces.find(p => p[0] === d.q[d.i])[2]}</p><p class="message non" role="status">${retour}</p>`;
@@ -77,7 +77,7 @@ function fabriquer() {
   $('legende').textContent = 'Simulation accélérée et simplifiée.';
   let h = `<h2>${MACHINES[S.m].court}</h2><p class="demande">${F.mission}</p>`;
   if (!f.pret) {
-    scene(`Dessin simplifié : ${MACHINES[S.m].nom}`, Dessins.machines[S.m]());
+    scene(`Dessin simplifié : ${MACHINES[S.m].nom}`, Dessins.scene(S.m));
     $('panneau').innerHTML = h + `<h3>Avant de lancer</h3><p>Coche seulement ce qu’il faut faire.</p><form id="form-prep"><ul class="coches">${f.ordre.map(i => { const p = PREPARER[S.m][i];
       return `<li><label><input type="checkbox" data-coche="${i}" id="c${i}" ${f.coches.includes(i) ? 'checked' : ''}>${p[0]}</label>${faux[i] ? `<p class="faux">${p[2]}</p>` : ''}</li>`; }).join('')}</ul><p class="message non" role="status">${retour}</p><button class="bouton">Vérifier</button></form>`;
     return;

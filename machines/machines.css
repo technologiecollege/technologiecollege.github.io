@@ -44,5 +44,7 @@
 #rappel summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--lien);text-decoration:underline}
 #rappel li{margin-bottom:8px}#rappel ul{padding-left:20px}
 #vue-machines:fullscreen{background:var(--bg);overflow:auto}
+.detail{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media(prefers-reduced-motion:reduce){.envoi{display:none}}
 @media(max-width:900px){#jeu{grid-template-columns:minmax(0,1fr)}#atelier{grid-row:auto}#fiche{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){#plan{margin-inline:-8px}#outils button{font-size:14px;padding:6px 4px}.pieces{grid-template-columns:repeat(2,minmax(0,1fr))}.pieces button{font-size:15px;padding:6px 8px}#fiche dl div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#plan{margin-inline:-8px}#outils button{font-size:14px;padding:6px 4px}.pieces{grid-template-columns:repeat(2,minmax(0,1fr))}.detail{grid-template-columns:repeat(2,minmax(0,1fr))}.pieces button{font-size:15px;padding:6px 8px}#fiche dl div{grid-template-columns:minmax(0,1fr)}}

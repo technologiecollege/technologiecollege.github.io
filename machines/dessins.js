@@ -3,12 +3,13 @@ const Dessins = (() => {
   const N = '#14183d', B = '#fff', G = '#dfe3ff', M = '#aeb6ea', J = '#ffd137', C = '#ff6b4a', F = '#3c4694';
   const p = (cle, svg) => `<g class="piece" data-piece="${cle}">${svg}</g>`;
   const machines = {
-    imprimante: () => p('bobine', `<circle cx="488" cy="150" r="66" fill="${J}"/><circle cx="488" cy="150" r="66" fill="none" stroke="${B}" stroke-width="7"/><path d="M488 104a46 46 0 0 1 46 46M488 118a32 32 0 0 1 32 32" stroke="#c99a00" stroke-width="3" fill="none"/><circle cx="488" cy="150" r="16" fill="${N}"/><path d="M474 85C440 8 350 4 322 104" fill="none" stroke="${J}" stroke-width="5"/>`) +
+    imprimante: () => p('ams', `<path d="M440 0C520 0 520 100 452 100" fill="none" stroke="${J}" stroke-width="5"/><path d="M166-8v-40a34 34 0 0 1 34-34h230a34 34 0 0 1 34 34v40z" fill="${G}" opacity=".3"/><path d="M166-8v-40a34 34 0 0 1 34-34h230a34 34 0 0 1 34 34v40" fill="none" stroke="${B}" stroke-width="6"/>${['#e0301e', J, '#2fb573', '#7fd0ff'].map((c, i) => `<g transform="translate(${183 + i * 68} -66)"><rect x="6" y="3" width="48" height="70" fill="${c}"/><path d="M6 14h48M6 25h48M6 36h48M6 47h48" stroke="${N}" stroke-opacity=".25" stroke-width="3"/><rect width="9" height="76" rx="4" fill="${B}"/><rect x="51" width="9" height="76" rx="4" fill="${B}"/></g>`).join('')}<rect x="160" y="-14" width="310" height="46" rx="10" fill="${F}"/>${['#e0301e', J, '#2fb573', '#7fd0ff'].map((c, i) => `<circle cx="${213 + i * 68}" cy="9" r="8" fill="${c}"/>`).join('')}`) +
       `<rect x="160" y="36" width="310" height="388" rx="16" fill="${N}"/><rect x="188" y="88" width="254" height="306" rx="6" fill="${F}"/><path d="M188 88h254l-18 14H206z" fill="#59639f"/>
        <path d="M172 424h34v8h-34zM424 424h34v8h-34z" fill="${N}"/>` +
       p('axes', `<path d="M206 104v278M424 104v278" stroke="${M}" stroke-width="7"/><rect x="194" y="130" width="242" height="13" rx="4" fill="${G}"/><path d="M198 124h234" stroke="${N}" stroke-width="4" stroke-dasharray="5 3"/><rect x="192" y="118" width="24" height="34" rx="4" fill="${M}"/><rect x="414" y="118" width="24" height="34" rx="4" fill="${M}"/>`) +
       p('plateau', `<path d="M218 316h194l14 14H204z" fill="${B}"/><rect x="204" y="330" width="222" height="11" rx="3" fill="${M}"/>`) +
       `<path d="M284 316v-14h72v14zM310 302v-60h20v60zM322 242h-32v-22h42v10z" fill="${J}"/><path d="M284 309h72M310 294h20M310 284h20M310 274h20M310 264h20M310 254h20M290 232h36" stroke="#c99a00" stroke-width="2"/>` +
+      `<path d="M284 316v-14h72v14z" fill="#e0301e"/><path d="M430 96C390 84 330 84 320 110" fill="none" stroke="${J}" stroke-width="5"/>` +
       p('tete', `<rect x="288" y="108" width="64" height="74" rx="8" fill="${B}"/><circle cx="320" cy="140" r="19" fill="${N}"/><path d="M320 125v30M305 140h30M310 130l20 20M330 130l-20 20" stroke="${M}" stroke-width="3"/><path d="M308 182h24l-7 22h-10z" fill="${C}"/><path d="M317 204h6v10h-6z" fill="${J}"/>`) +
       p('porte', `<rect x="180" y="80" width="270" height="322" rx="9" fill="none" stroke="${B}" stroke-width="7"/><rect x="430" y="214" width="12" height="56" rx="5" fill="${B}"/>`) + `<path d="M200 250l90-150h36L200 316z" fill="#fff" opacity=".1" pointer-events="none"/>` +
       p('ecran', `<rect x="178" y="44" width="86" height="30" rx="5" fill="${G}"/><rect x="183" y="49" width="48" height="20" rx="2" fill="#2b3fe0"/><path d="M188 55h26M188 62h36" stroke="${B}" stroke-width="3"/><circle cx="248" cy="59" r="8" fill="${N}"/>`),
@@ -34,7 +35,7 @@ const Dessins = (() => {
   };
   // Position des numéros, dans l'ordre des pièces de fiches.js
   const reperes = {
-    imprimante: [[530, 204], [372, 176], [242, 352], [232, 168], [282, 59], [462, 300]],
+    imprimante: [[160, -46], [372, 176], [242, 352], [232, 168], [282, 59], [462, 300]],
     fraiseuse: [[372, 186], [350, 262], [456, 292], [240, 112], [482, 120], [410, 386]],
     laser: [[370, 192], [440, 238], [180, 276], [376, 56], [566, 142], [140, 100]]
   };
@@ -46,5 +47,20 @@ const Dessins = (() => {
     `${[[66, 118], [176, 118], [120, 42]].map(([x, y]) => `<path d="M${x} ${y}h62v50H${x}z" fill="#d3a97f"/><path d="M${x} ${y}l14-20h62l-14 20zM${x + 62} ${y}l14-20v50l-14 20z" fill="#b98a5e"/><path d="M${x + 24} ${y}l14-20h12l-14 20v16h-12z" fill="${B}"/>`).join('')}`,
     `<path d="M62 116c0-60 40-78 88-78s88 18 88 78v34a14 14 0 0 1-14 14H76a14 14 0 0 1-14-14z" fill="${J}"/><path d="M62 122h176" stroke="#c99a00" stroke-width="5"/><path d="M92 112h20v24H92zM188 112h20v24h-20z" fill="${N}"/><circle cx="150" cy="78" r="20" fill="${N}"/><circle cx="150" cy="78" r="9" fill="#7fd0ff"/>`
   ];
-  return {machines, reperes, objets};
+  // Chaque machine est réduite pour laisser la place à l'ordinateur qui la pilote : [échelle, x, y]
+  const cadres = {imprimante: [.74, 176, 114], fraiseuse: [.88, 122, 38], laser: [.8, 134, 66]};
+  const cables = {imprimante: 'M112 372C112 432 210 424 294 408', fraiseuse: 'M112 372C112 432 180 416 244 392', laser: 'M112 372C112 432 160 402 213 366'};
+  // Ce que montre l'écran : la pièce de l'étape 2 dans le logiciel de la machine.
+  const ecrans = {
+    imprimante: `<path d="M66 316v-10h20v-16H70v-28h48v28h-16v16h20v10z" fill="${J}"/><path d="M66 311h56M70 283h48M70 276h48M70 269h48" stroke="#c99a00" stroke-width="2"/>`,
+    fraiseuse: `<path d="M48 289C60 262 94 262 112 284L136 268Q130 289 136 310L112 294C94 316 60 316 48 289Z" fill="none" stroke="${J}" stroke-width="3" stroke-dasharray="6 3"/><circle cx="64" cy="286" r="3" fill="${J}"/>`,
+    laser: `<g transform="translate(94 289)" fill="none" stroke="${J}" stroke-width="3">${Array.from({length: 12}, (_, i) => `<path d="M-4-18l2-7h4l2 7" transform="rotate(${i * 30})"/>`).join('')}<circle r="17"/><circle r="4"/></g>`
+  };
+  const ordinateur = m => p('ordinateur', `<path d="${cables[m]}" fill="none" stroke="#0b1250" stroke-opacity=".4" stroke-width="9" transform="translate(0 4)"/><path d="${cables[m]}" fill="none" stroke="${J}" stroke-width="6" stroke-linecap="round"/>
+    <g class="envoi"><rect x="-9" y="-11" width="18" height="22" rx="2" fill="${B}" stroke="${N}" stroke-width="2"/><path d="M-5-4H5M-5 1H5M-5 6H1" stroke="${N}" stroke-width="2"/><animateMotion dur="3.5s" repeatCount="indefinite" path="${cables[m]}"/></g>
+    <rect x="20" y="238" width="148" height="100" rx="9" fill="${B}"/><rect x="29" y="247" width="130" height="82" rx="3" fill="${N}"/>${ecrans[m]}<path d="M80 338h28l5 18H75z" fill="${M}"/><path d="M34 358h120l12 18H22z" fill="${G}"/><path d="M40 364h108M36 370h116" stroke="${M}" stroke-width="3" stroke-dasharray="7 3"/>`);
+  const scene = m => { const [k, x, y] = cadres[m]; return ordinateur(m) + `<g transform="translate(${x} ${y}) scale(${k})">${machines[m]()}</g>`; };
+  // Position à l'écran du numéro de la pièce i ; l'ordinateur est toujours la dernière.
+  const repere = (m, i) => { const [k, x, y] = cadres[m], r = reperes[m][i]; return r ? [x + k * r[0], y + k * r[1]] : [94, 226]; };
+  return {scene, repere, objets};
 })();

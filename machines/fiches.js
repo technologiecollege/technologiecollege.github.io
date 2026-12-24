@@ -5,19 +5,21 @@ const MACHINES = {
     adresse: 'imprimante-3d', nom: 'L’imprimante 3D', court: 'Imprimante 3D', modele: 'Bambu Lab P1S',
     principe: 'Elle ajoute de la matière', texte: 'Elle fait fondre un fil de plastique et le dépose couche après couche, du bas vers le haut.',
     pieces: [
-      ['bobine', 'La bobine de fil', 'Elle contient le plastique, sous la forme d’un fil de 1,75 mm de diamètre. Elle est placée à l’arrière de la machine.'],
+      ['ams', 'L’AMS et ses bobines', 'Ce boîtier contient jusqu’à quatre bobines de fil. Il envoie automatiquement la bonne couleur à la tête.'],
       ['tete', 'La tête d’impression', 'Elle pousse le fil dans une buse très chaude qui le fait fondre et le dépose.'],
       ['plateau', 'Le plateau chauffant', 'Il porte la pièce et l’empêche de se décoller. Il descend un peu après chaque couche.'],
       ['axes', 'Les axes et les courroies', 'Ils déplacent la tête à gauche, à droite, en avant et en arrière.'],
       ['ecran', 'L’écran et ses boutons', 'Il sert à lancer l’impression, à la suivre et à l’arrêter.'],
-      ['porte', 'La porte vitrée', 'Elle laisse voir la fabrication et empêche de toucher les parties chaudes ou en mouvement.']
+      ['porte', 'La porte vitrée', 'Elle laisse voir la fabrication et empêche de toucher les parties chaudes ou en mouvement.'],
+      ['ordinateur', 'L’ordinateur', 'Avec un logiciel, le trancheur, il découpe le modèle 3D en couches, puis il envoie le fichier à l’imprimante.']
     ],
     fiche: [
       ['Fichier de départ', 'Un modèle 3D (STL ou 3MF). Un logiciel, le trancheur, le découpe en couches.'],
       ['Matériaux', 'Du plastique en fil. Au collège, surtout du PLA.'],
       ['Dimensions', 'Des pièces de 256 × 256 × 256 mm au maximum.'],
       ['Idéale pour', 'Les formes en volume, creuses ou compliquées, en un seul exemplaire.'],
-      ['Sa limite', 'Elle est lente : une petite pièce demande souvent une heure ou plus.']
+      ['Sa limite', 'Elle est lente : une petite pièce demande souvent une heure ou plus.'],
+      ['Son petit plus', 'Avec l’AMS, elle imprime en plusieurs couleurs. À chaque changement de couleur, elle jette un peu de plastique.']
     ],
     danger: 'Buse à plus de 200 °C, plateau chaud, pièces en mouvement, fumées et particules.',
     regles: ['Garde la porte fermée et la salle aérée.', 'Ne mets jamais la main dans la machine en marche.', 'Attends que le plateau refroidisse avant de retirer la pièce.', 'Fil emmêlé, bruit ou odeur : appuie sur pause ou stop et appelle le professeur.']
@@ -31,7 +33,8 @@ const MACHINES = {
       ['martyr', 'Le plateau martyr', 'C’est une plaque que l’on accepte d’abîmer. La pièce est fixée dessus et la fraise peut l’entamer un peu.'],
       ['axes', 'Les axes X, Y et Z', 'Des moteurs et des vis règlent la position de l’outil par rapport à la pièce, dans les trois directions.'],
       ['capot', 'Le capot transparent', 'Il retient les copeaux et réduit le bruit. La machine refuse de démarrer s’il est ouvert.'],
-      ['urgence', 'L’arrêt d’urgence', 'Ce gros bouton rouge coupe tout de suite les moteurs et la broche.']
+      ['urgence', 'L’arrêt d’urgence', 'Ce gros bouton rouge coupe tout de suite les moteurs et la broche.'],
+      ['ordinateur', 'L’ordinateur', 'Avec un logiciel de FAO, il calcule le trajet de l’outil, puis il pilote la machine pendant l’usinage.']
     ],
     fiche: [
       ['Fichier de départ', 'Un dessin de la pièce (DXF par exemple). Un logiciel de FAO calcule le trajet de l’outil.'],
@@ -52,7 +55,8 @@ const MACHINES = {
       ['plateau', 'Le plateau', 'La plaque à couper y est posée bien à plat.'],
       ['camera', 'Les caméras', 'Elles filment la plaque pour placer le dessin au bon endroit depuis l’ordinateur.'],
       ['fumees', 'L’évacuation des fumées', 'Un ventilateur envoie les fumées dehors ou dans un purificateur d’air.'],
-      ['capot', 'Le capot de protection', 'Il bloque la lumière du laser. Si on l’ouvre, le laser s’arrête.']
+      ['capot', 'Le capot de protection', 'Il bloque la lumière du laser. Si on l’ouvre, le laser s’arrête.'],
+      ['ordinateur', 'L’ordinateur', 'On y place le dessin sur l’image de la plaque, on règle la puissance et la vitesse, puis on envoie le travail à la machine.']
     ],
     fiche: [
       ['Fichier de départ', 'Un dessin en 2D (SVG ou DXF), ou une image pour graver.'],
