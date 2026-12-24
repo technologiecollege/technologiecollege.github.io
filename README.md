@@ -15,4 +15,6 @@ Adresse du site : https://technologiecollege.github.io
 1. Ajouter un bloc dans `js/catalogue.js`.
 2. Relier son adresse, par exemple `#reseau-local`, dans `js/navigation.js`.
 
+Le dépôt est public : n'y mettre ni corrigé, ni donnée d'élève. Dans l'escape game « Alerte au collège », les réponses sont vérifiées par des empreintes (`EMPREINTES` dans `js/alerte-donnees.js`). Si une bonne réponse change, il faut recalculer son empreinte.
+
 La police Lexend est incluse dans `polices/`, avec sa licence.
