@@ -15,7 +15,7 @@ const FONCTIONS = {
   stocker: {nom:'Stocker', texte:'Garder l’énergie pour plus tard. Ce bloc n’est pas toujours présent.', exemples:'batterie rechargée par un panneau solaire', sens:'garder l’énergie pour plus tard'},
   distribuer: {nom:'Distribuer', texte:'Laisser passer l’énergie ou la couper, selon l’ordre reçu.', exemples:'interrupteur, relais, variateur', sens:'laisser passer l’énergie ou la couper'},
   convertir: {nom:'Convertir', texte:'Changer la forme de l’énergie.', exemples:'moteur électrique, lampe, radiateur, génératrice, vérin', sens:'changer la forme de l’énergie'},
-  transmettre: {nom:'Transmettre', texte:'Amener le mouvement jusqu’à l’endroit où l’objet agit.', exemples:'engrenages, courroie, chaîne', sens:'amener le mouvement là où l’objet agit'}
+  transmettre: {nom:'Transmettre', texte:'Amener le mouvement, ou la chaleur, jusqu’à l’endroit où l’objet agit.', exemples:'engrenages, courroie, chaîne, plaque chauffée', sens:'amener le mouvement ou la chaleur là où l’objet agit'}
 };
 
 const CONVERSIONS = [
@@ -45,6 +45,8 @@ const ROLES = {
   'Réseau électrique':'Le réseau électrique, c’est la prise ou l’arrivée de courant : il fournit l’énergie.',
   'Relais':'Le relais est un interrupteur commandé : il laisse passer l’énergie ou la coupe.',
   'Résistance chauffante':'La résistance chauffante change la forme de l’énergie : elle chauffe.',
+  'Résistances chauffantes':'Les résistances changent la forme de l’énergie : elles chauffent.',
+  'Plaques':'Les plaques touchent les cheveux : elles leur amènent la chaleur des résistances.',
   'Capteur de température':'Le capteur mesure la température. Il donne une information, pas de l’énergie : il ne va pas dans la chaîne d’énergie.',
   'Moteur électrique':'Le moteur change la forme de l’énergie : il tourne.',
   'Pignon et crémaillère':'La roue dentée (le pignon) et la barre dentée (la crémaillère) amènent le mouvement jusqu’au portail.',
@@ -65,20 +67,26 @@ const ROLES = {
            aide : phrase affichée quand l'énergie de sortie est fausse.
    entree : énergie qui arrive de l'extérieur (Soleil, vent).
    trous : cases à compléter. c0 = constituant du bloc 1, f1 = fonction du bloc 2, s2 = énergie qui sort du bloc 3, e = entrée.
-   pieges : constituants en trop. */
+   pieges : constituants en trop.
+   cycle : le dessin s'anime en boucle pendant l'exercice. */
 const EXERCICES = [
   {cle:'lampe', nom:'La lampe de poche', texte:'On appuie sur l’interrupteur. Le courant des piles arrive alors à la lampe à LED, qui éclaire.',
    consigne:'Place les trois constituants, puis l’énergie qui sort de la lampe.',
    blocs:[{f:'alimenter', c:'Piles', s:['electrique']}, {f:'distribuer', c:'Interrupteur', s:['electrique']}, {f:'convertir', c:'Lampe à LED', s:['lumineuse'], aide:'Que veut-on obtenir avec une lampe de poche ? Si elle chauffe un peu, c’est une perte.'}],
    action:'La lampe éclaire', trous:['c0','c1','c2','s2'], pieges:[],
-   retenir:'Pas de bloc « Transmettre » ici : rien ne bouge, donc il n’y a pas de mouvement à amener.'},
+   retenir:'Pas de bloc « Transmettre » ici : la lampe éclaire directement, il n’y a rien à amener plus loin.'},
   {cle:'radiateur', nom:'Le radiateur électrique', texte:'Le radiateur est branché sur la prise. Quand la pièce est trop froide, le capteur prévient la carte électronique. Le relais laisse alors passer le courant vers la résistance, qui devient très chaude.',
    consigne:'Place les constituants et les énergies. Attention, une étiquette est en trop.',
    blocs:[{f:'alimenter', c:'Réseau électrique', s:['electrique'], aide:'Que fournit une prise ?'}, {f:'distribuer', c:'Relais', s:['electrique']}, {f:'convertir', c:'Résistance chauffante', s:['thermique'], aide:'Que veut-on obtenir avec un radiateur ?'}],
    action:'La pièce se réchauffe', trous:['c0','c1','c2','s0','s1','s2'], pieges:['Capteur de température'],
    retenir:'Le capteur de température appartient à la chaîne d’information : il aide à décider quand il faut chauffer.'},
-  {cle:'portail', nom:'Le portail coulissant', texte:'On appuie sur la télécommande. Le relais met le moteur en marche. Le moteur fait tourner une roue dentée, le pignon, qui pousse la barre dentée fixée au portail, la crémaillère.',
+  {cle:'lisseur', cycle:true, nom:'Le fer à lisser', texte:'Le fer est branché sur la prise. Quand on appuie sur le bouton, l’interrupteur laisse passer le courant vers les résistances, qui chauffent. Les plaques, posées contre les résistances, amènent la chaleur jusqu’aux cheveux. Un capteur surveille la température.',
    consigne:'La chaîne a maintenant quatre blocs. Une étiquette est en trop.',
+   blocs:[{f:'alimenter', c:'Réseau électrique', s:['electrique'], aide:'Que fournit une prise ?'}, {f:'distribuer', c:'Interrupteur', s:['electrique']}, {f:'convertir', c:'Résistances chauffantes', s:['thermique'], aide:'Que donnent les résistances quand le courant passe ?'}, {f:'transmettre', c:'Plaques', s:['thermique']}],
+   action:'Les cheveux sont lissés', trous:['c0','c1','c2','c3','s2','s3'], pieges:['Capteur de température'],
+   retenir:'Ici, on ne transmet pas un mouvement mais de la chaleur. Le capteur évite de brûler les cheveux : il appartient à la chaîne d’information.'},
+  {cle:'portail', nom:'Le portail coulissant', texte:'On appuie sur la télécommande. Le relais met le moteur en marche. Le moteur fait tourner une roue dentée, le pignon, qui pousse la barre dentée fixée au portail, la crémaillère.',
+   consigne:'Cette fois, l’objet bouge. Une étiquette est en trop.',
    blocs:[{f:'alimenter', c:'Réseau électrique', s:['electrique'], aide:'Que fournit l’arrivée de courant ?'}, {f:'distribuer', c:'Relais', s:['electrique']}, {f:'convertir', c:'Moteur électrique', s:['cinetique'], aide:'Que fait un moteur quand il reçoit du courant ?'}, {f:'transmettre', c:'Pignon et crémaillère', s:['cinetique']}],
    action:'Le portail s’ouvre', trous:['c0','c1','c2','c3','s2','s3'], pieges:['Télécommande'],
    retenir:'Le pignon et la crémaillère changent une rotation en déplacement tout droit. Le mouvement change, mais l’énergie reste cinétique.'},

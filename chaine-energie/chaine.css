@@ -9,7 +9,7 @@
 .plan svg{display:block;width:100%;height:auto;max-height:52vh}
 .plan text{font:600 16px Lexend,Verdana,sans-serif;fill:#fff;text-anchor:middle}
 .texte{display:grid;gap:14px;align-content:center}
-.texte .lien{justify-self:start}
+.texte .lien{justify-self:start}.texte .rang{gap:4px 24px}
 .rang{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #etat{font-weight:600;min-height:3.1em}
 .intro{margin-top:10px;max-width:70ch}
@@ -78,6 +78,7 @@
 
 /* Animations : seulement quand l'énergie passe */
 .lueur{opacity:0}.marche .lueur{opacity:.9}.contact-ferme,.marche .contact,.secousse{display:none}.marche .contact-ferme,.marche .secousse{display:block}
+.pince{transform:rotate(-13deg);transition:transform 1s ease-in-out}.marche .pince{transform:none}
 .marche .chaud{stroke:#ffd137}
 .marche .gachette{transform:translateX(-8px)}
 .glisse{transition:transform 3s ease-in-out}.marche .glisse{transform:translateX(-150px)}
@@ -93,7 +94,34 @@
 @keyframes ordre{to{stroke-dashoffset:-14px}}
 @keyframes route{to{transform:translateX(-80px)}}
 @keyframes vis{to{transform:translateX(16px)}}
-@media(prefers-reduced-motion:reduce){.marche *{animation:none!important;transition:none!important}}
+
+/* Le fer à lisser : un cycle de 14 s. 8 % : le doigt appuie, le courant avance. 50 % : il relâche, les plaques refroidissent. */
+.courant,.grains,.braise,.rouge,.ferme{opacity:0}
+.braise{stroke:#ff5a3c}
+.courant{stroke-dasharray:100 200}.grains{stroke-dasharray:7 15}
+.onde{opacity:0;transform:scaleY(0)}
+.doigt{transform:translateY(38px)}
+.marche .courant,.marche .braise,.marche .rouge,.marche .ferme{opacity:1}.marche .ouvert,.marche .ondes-pince{opacity:0}.marche .onde{opacity:1;transform:none}
+.marche .doigt,.marche .bouton-fer{transform:translateY(-5px)}
+.marche .grains{opacity:1;animation:flux .7s linear infinite}
+.cycle .doigt{animation:doigt 14s ease-in-out var(--t) infinite}.cycle .bouton-fer{animation:enfonce 14s linear var(--t) infinite}
+.cycle .ouvert{animation:ouvert 14s linear var(--t) infinite}.cycle .ferme{animation:ferme 14s linear var(--t) infinite}
+.cycle .courant-1{animation:courant1 14s linear var(--t) infinite}.cycle .courant-2{animation:courant2 14s linear var(--t) infinite}.cycle .courant-3{animation:courant3 14s linear var(--t) infinite}
+.cycle .grains{animation:grains 14s linear var(--t) infinite,flux .7s linear infinite}
+.cycle .braise{animation:braise 14s linear var(--t) infinite}.cycle .rouge{animation:rouge 14s linear var(--t) infinite}.cycle .onde{animation:onde 14s linear var(--t) infinite}
+.pause *{animation-play-state:paused!important}
+@keyframes doigt{0%{transform:translateY(38px)}8%,50%{transform:translateY(-5px)}56%,100%{transform:translateY(38px)}}
+@keyframes enfonce{0%,7%{transform:none}8%,50%{transform:translateY(-5px)}51%,100%{transform:none}}
+@keyframes ouvert{0%,7.9%{opacity:1}8%,50%{opacity:0}50.1%,100%{opacity:1}}
+@keyframes ferme{0%,7.9%{opacity:0}8%,50%{opacity:1}50.1%,100%{opacity:0}}
+@keyframes courant1{0%,8%{opacity:1;stroke-dashoffset:100}13%,50%{opacity:1;stroke-dashoffset:0}50.1%,100%{opacity:0;stroke-dashoffset:0}}
+@keyframes courant2{0%,13%{opacity:1;stroke-dashoffset:100}18%,50%{opacity:1;stroke-dashoffset:0}50.1%,100%{opacity:0;stroke-dashoffset:0}}
+@keyframes courant3{0%,18%{opacity:1;stroke-dashoffset:100}22%,50%{opacity:1;stroke-dashoffset:0}50.1%,100%{opacity:0;stroke-dashoffset:0}}
+@keyframes grains{0%,22%{opacity:0}22.1%,50%{opacity:1}50.1%,100%{opacity:0}}
+@keyframes braise{0%,19%{opacity:0}28%,50%{opacity:1}80%,100%{opacity:0}}
+@keyframes rouge{0%,22%{opacity:0}38%,50%{opacity:1}94%,100%{opacity:0}}
+@keyframes onde{0%,26%{opacity:0;transform:scaleY(0)}30%{opacity:1}40%,50%{opacity:1;transform:scaleY(1)}84%{opacity:.8}92%,100%{opacity:0;transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){.cycle *{animation:none!important}[data-pause]{display:none}.marche *{animation:none!important;transition:none!important}}
 
 @media(max-width:960px){.duo,#fonctions div{grid-template-columns:minmax(0,1fr)}}
 /* En dessous de cette largeur, les mots ne tiennent plus côte à côte : la chaîne passe à la verticale. */

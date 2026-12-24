@@ -31,6 +31,9 @@ $('formes').innerHTML = Object.entries(ENERGIES).map(([k, e]) => `<li>${icone(k)
 $('conversions').innerHTML = CONVERSIONS.map(([n, a, b]) => `<li><span>${ENERGIES[a].nom}${icone(a)}</span><b>${n}</b><span>${icone(b)}${ENERGIES[b].nom}</span></li>`).join('');
 
 // ---------- Exercices ----------
+// Le dessin est refait à chaque étiquette posée : cette horloge lui fait reprendre l'animation où elle en était.
+let debutCycle = 0, pause = null;
+const horloge = () => (pause ?? performance.now()) - debutCycle;
 let actif = null, faux = {}, message = '';
 const genre = t => t[0] === 'c' ? 'c' : t[0] === 'f' ? 'f' : 'e';
 const reponses = (x, t) => t === 'e' ? [x.entree] : { c: b => [b.c], f: b => [b.f], s: b => b.s }[t[0]](x.blocs[t[1]]);
@@ -55,8 +58,8 @@ function exercice() {
   const aide = { c: 'Constituants', f: 'Fonctions (une étiquette peut servir plusieurs fois)', e: 'Énergies (une étiquette peut servir plusieurs fois)' };
   const liste = { c: () => r.ordre, f: () => Object.keys(FONCTIONS), e: () => Object.keys(ENERGIES) };
   $('exercice').innerHTML = `<section class="duo">
-      <div class="plan"><svg viewBox="0 0 520 300" class="${r.fini ? 'marche' : ''}" role="img" aria-label="Dessin simplifié : ${x.nom}">${Dessins.scenes[x.cle]()}</svg></div>
-      <div class="texte"><h2>${i + 1}. ${x.nom}</h2><p>${x.texte}</p><p><strong>${x.consigne}</strong></p><button class="lien" data-aller="cours">Revoir le cours</button></div>
+      <div class="plan"><svg viewBox="0 0 520 300" class="${r.fini ? 'marche' : x.cycle ? 'cycle' : ''} ${pause !== null && !r.fini ? 'pause' : ''}" style="--t:${-Math.round(horloge())}ms" role="img" aria-label="Dessin simplifié : ${x.nom}">${Dessins.scenes[x.cle]()}</svg></div>
+      <div class="texte"><h2>${i + 1}. ${x.nom}</h2><p>${x.texte}</p><p><strong>${x.consigne}</strong></p><div class="rang"><button class="lien" data-aller="cours">Revoir le cours</button>${x.cycle && !r.fini ? `<button class="lien" data-pause>${pause !== null ? 'Relancer l’animation' : 'Arrêter l’animation'}</button>` : ''}</div></div>
     </section>
     <ol class="chaine">${x.entree ? `<li class="source">${x.source}</li><li class="passe">${contenu(x, r, 'e', 'energie')}</li>` : ''}${x.blocs.map((_, n) => `<li class="bloc">${contenu(x, r, 'f' + n, 'fonction')}${contenu(x, r, 'c' + n, 'constituant')}</li><li class="passe">${contenu(x, r, 's' + n, 'energie')}</li>`).join('')}<li class="action">${x.action}</li></ol>
     ${r.fini ? `<div class="reussi" tabindex="-1"><h3>${r.aide ? 'Chaîne complétée avec la réponse' : r.essais === 1 ? 'Chaîne juste du premier coup !' : `Chaîne juste en ${r.essais} essais`}</h3><p>${x.retenir}</p><button class="bouton" data-vue="${reste < 0 ? N + 1 : reste + 1}">${reste < 0 ? 'Voir le bilan' : 'Exercice suivant'}</button></div><div><button class="lien" data-refaire>Refaire cet exercice</button></div>`
@@ -115,7 +118,7 @@ function bilan() {
     <div class="rang"><button class="bouton" data-vue="${reste < 0 ? 0 : reste + 1}">${reste < 0 ? 'Revoir le cours' : 'Continuer'}</button><button class="bouton contour" data-zero>${confirmer ? 'Confirmer : tout effacer' : 'Tout effacer pour un autre élève'}</button></div>`;
 }
 
-// ---------- Navigation. Adresses : #cours, #exercice-1 à #exercice-7, #bilan ----------
+// ---------- Navigation. Adresses : #cours, #exercice-1 à #exercice-8, #bilan ----------
 const adresse = v => v === 0 ? 'cours' : v > N ? 'bilan' : 'exercice-' + v;
 function afficher() {
   garder();
@@ -124,7 +127,7 @@ function afficher() {
   S.vue === 0 ? cours() : S.vue > N ? bilan() : exercice();
 }
 function aller(v, haut = true) {
-  S.vue = v; actif = null; faux = {}; message = ''; confirmer = false;
+  S.vue = v; actif = null; faux = {}; message = ''; confirmer = false; debutCycle = performance.now(); pause = null;
   afficher();
   try { history.replaceState(null, '', '#' + adresse(v)); } catch {}
   $('missions').querySelector('[aria-current]').scrollIntoView({block: 'nearest', inline: 'center'});
@@ -156,6 +159,7 @@ $('vue-chaine').addEventListener('click', ev => {
     if (!poser(t, d.poser, g)) { message = '<p>Choisis d’abord la case à remplacer.</p>'; afficher(); }
     if (!cases(EXERCICES[S.vue - 1]).some(k => !r.p[k])) cle = '[data-verifier]';
   }
+  else if ('pause' in d) { if (pause === null) pause = performance.now(); else { debutCycle += performance.now() - pause; pause = null; } afficher(); }
   else if ('verifier' in d) return verifier();
   else if ('reponse' in d) { const x = EXERCICES[S.vue - 1]; x.trous.forEach(t => r.p[t] = reponses(x, t)[0]); Object.assign(r, {ok: [...x.trous], fini: true, aide: true}); faux = {}; actif = null; message = ''; afficher(); document.querySelector('#exercice .reussi').focus(); return; }
   else if ('refaire' in d) { S.x[S.vue - 1] = debut().x[S.vue - 1]; return aller(S.vue); }
