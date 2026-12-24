@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Techno cycle 4</title>
-<meta name="claude:search" content="Site d'activités interactives de technologie pour le collège (cycle 4), en français. L'accueil présente un catalogue filtrable par rubrique, notion et durée. La première activité est une simulation de réseau local : l'élève branche des câbles, règle des adresses IP, envoie des messages de test et dépanne le réseau. Grand plan bleu avec ordinateurs, imprimante et caméra dessinés, dans l'esprit d'un simulateur réseau simplifié.">
+<meta name="claude:search" content="Site d'activités interactives de technologie pour le collège (cycle 4), en français. L'accueil présente un catalogue rangé par thème, chaque thème ayant sa couleur, avec une recherche et des filtres par type et par durée. La première activité est une simulation de réseau local : l'élève branche des câbles, règle des adresses IP, envoie des messages de test et dépanne le réseau. Grand plan bleu avec ordinateurs, imprimante et caméra dessinés, dans l'esprit d'un simulateur réseau simplifié.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -20,25 +20,28 @@
 
 <main id="contenu" tabindex="-1">
 <div id="vue-accueil">
-  <section class="une bande">
+  <div class="bande une-cadre"><section class="une">
     <div class="une-texte">
       <h1>Activités interactives de technologie</h1>
       <p>Exercices, simulations et escape games<span class="niveau"> pour les classes de 5e, 4e et 3e</span>.</p>
-      <a class="bouton clair" href="#reseau-local">Ouvrir « Le réseau local »</a>
+      <p class="chiffres"><span><b id="n-pretes"></b> activités prêtes</span><span><b id="n-themes"></b> thèmes</span></p>
     </div>
     <svg id="une-dessin" viewBox="0 0 620 400" role="img" aria-label="Deux ordinateurs, une imprimante et une caméra reliés à un commutateur par des câbles jaunes"></svg>
-  </section>
-  <section class="bande" aria-labelledby="t-cat">
-    <h2 id="t-cat">Toutes les activités</h2>
+  </section></div>
+  <h2 id="t-cat" class="cache">Activités par thème</h2>
+  <div id="barre" class="bande">
     <form id="filtres">
-      <label for="f-rubrique">Rubrique<select id="f-rubrique"></select></label>
-      <label for="f-niveau" class="niveau">Niveau<select id="f-niveau"></select></label>
-      <label for="f-notion">Notion<select id="f-notion"></select></label>
-      <label for="f-duree">Durée<select id="f-duree"></select></label>
+      <label for="f-texte"><span class="cache">Rechercher une activité</span><input id="f-texte" type="search" autocomplete="off" placeholder="Rechercher : réseau, engrenage, données…"></label>
+      <label for="f-rubrique"><span class="cache">Type</span><select id="f-rubrique"></select></label>
+      <label for="f-niveau" class="niveau"><span class="cache">Niveau</span><select id="f-niveau"></select></label>
+      <label for="f-duree"><span class="cache">Durée</span><select id="f-duree"></select></label>
       <button type="reset" id="f-reset" class="lien">Tout afficher</button>
     </form>
+    <nav aria-label="Thèmes"><ul id="themes"></ul></nav>
+  </div>
+  <section class="bande" id="resultats" aria-labelledby="t-cat">
     <p id="compte" role="status"></p>
-    <ul id="vignettes"></ul>
+    <div id="liste"></div>
   </section>
 </div>
 
@@ -75,6 +78,7 @@
 </main>
 <footer class="bande"><p>Aucun compte et aucune donnée personnelle. La progression reste dans l’onglet ouvert et s’efface quand on le ferme.</p></footer>
 <script src="js/dessins.js"></script>
+<script src="js/themes.js"></script>
 <script src="js/catalogue.js"></script>
 <script src="js/reseau-moteur.js"></script>
 <script src="js/reseau-local.js"></script>
