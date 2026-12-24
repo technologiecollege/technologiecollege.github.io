@@ -8,19 +8,19 @@ const ETAPES = [
   {cle: 'regle', titre: 'La règle', aide: ['Pose le 0 de la règle sur le point A.', 'Fais tourner la règle pour qu’elle suive la ligne jusqu’à B.', 'Lis la graduation en face de B, puis convertis en millimètres.']},
   {cle: 'equerre', titre: 'L’équerre', aide: ['Pose le coin intérieur de l’équerre sur le coin de la pièce.', 'Aligne un bras avec un bord de la pièce.', 'Regarde l’autre bord : s’il suit l’autre bras, le coin est droit.']},
   {cle: 'rapporteur', titre: 'Le rapporteur', aide: ['Pose le centre du rapporteur sur la pointe de l’angle.', 'Aligne la ligne 0 à 180 avec un bord.', 'Pars du 0 posé sur ce bord et lis la même graduation jusqu’à l’autre bord.']},
-  {cle: 'pac', titre: 'Le pied à coulisse', aide: ['Place l’instrument contre la pièce : le bec fixe s’appuie d’un côté.', 'Tire le coulisseau jusqu’au contact.', 'Millimètres : le dernier trait de la règle avant le 0 du vernier.', 'Dixièmes : le trait du vernier exactement aligné avec un trait de la règle.']},
-  {cle: 'controle', titre: 'Contrôler une pièce', aide: ['Lis ce qu’on te demande : une longueur, un coin, un angle ?', 'Regarde la précision attendue.', 'Choisis l’instrument qui convient, puis mesure.']}
+  {cle: 'pac', titre: 'Le pied à coulisse', aide: ['Place l’instrument contre la pièce : le bec fixe s’appuie d’un côté.', 'Tire le coulisseau jusqu’au contact.', 'Lis les millimètres sur la règle, en face du repère rouge du coulisseau.']},
+  {cle: 'controle', titre: 'Contrôler une pièce', aide: ['Lis ce qu’on te demande : une longueur, un coin, un angle ?', 'Regarde s’il faut suivre un bord ou toucher deux bords.', 'Choisis l’instrument qui convient, puis mesure.']}
 ];
 const BILAN = ETAPES.length;
-const COINS = {ferme: 'Non, trop fermé', droit: 'Oui, il est droit', ouvert: 'Non, trop ouvert'};
+const COINS = {petit: 'Non, trop petit', droit: 'Oui, il est droit', grand: 'Non, trop grand'};
 const COURTS = {regle: 'Règle', equerre: 'Équerre', rapporteur: 'Rapporteur', pac: 'Pied à coulisse'};
 
 // ---------- État, gardé dans l'onglet ----------
 const CLE = 'techno-instruments-mesure';
 const serie = i => { const q = M.series[ETAPES[i].cle](); return {i: 0, q, r: q.map(() => ({essais: 0, ok: false, vu: false}))}; };
-const debut = () => ({v: 1, m: 0, e: ETAPES.map((_, i) => serie(i))});
+const debut = () => ({v: 2, m: 0, e: ETAPES.map((_, i) => serie(i))});
 let S = debut();
-try { const x = JSON.parse(sessionStorage.getItem(CLE)); if (x && x.v === 1 && x.e.length === ETAPES.length) S = x; } catch {}
+try { const x = JSON.parse(sessionStorage.getItem(CLE)); if (x && x.v === 2 && x.e.length === ETAPES.length) S = x; } catch {}
 const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(S)); } catch {} };
 const E = () => S.e[S.m], Q = () => E().q[E().i], R = () => E().r[E().i];
 
@@ -43,7 +43,7 @@ function dessinerPlan() {
   $('atelier').classList.toggle('avec-zoom', pac);
   if (pac) loupe = null;
   $('commandes').innerHTML = !outil ? '' : (pac
-    ? '<button data-cmd="fermer">Fermer de 0,1 mm</button><button data-cmd="ouvrir">Ouvrir de 0,1 mm</button>'
+    ? '<button data-cmd="fermer">Fermer de 1 mm</button><button data-cmd="ouvrir">Ouvrir de 1 mm</button>'
     : '<button data-cmd="gauche">Tourner à gauche de 1°</button><button data-cmd="droite">Tourner à droite de 1°</button><button data-cmd="quart">Quart de tour</button><button data-cmd="loupe" aria-pressed="false">Loupe</button>') + '<button data-cmd="ranger">Remettre au départ</button>';
   placer();
 }
@@ -54,9 +54,7 @@ function placer() {
     $('coulisseau').setAttribute('transform', `translate(${p.d} 0)`);
     $('tige').setAttribute('x', 40 + p.d);
     $('tige').setAttribute('width', M.PAC.bout - 40);
-    $('zoom-vue').setAttribute('viewBox', `${p.x + M.PAC.zero + p.d - 4.5} ${p.y + .6} 19 15.8`);
-    const aligne = R().ok || R().vu || R().essais >= 2 ? Math.round(p.d * 10) % 10 : -1;
-    document.querySelectorAll('#coulisseau .v').forEach(t => t.classList.toggle('aligne', Number(t.dataset.v) === aligne));
+    $('zoom-vue').setAttribute('viewBox', `${p.x + M.PAC.zero + p.d - 9.5} ${p.y + .6} 19 15.8`);
     $('contact').textContent = M.touche(Q().contact, p) ? 'Contact : l’instrument touche la pièce des deux côtés.' : 'Pas encore de contact des deux côtés.';
   }
   $('loupe').toggleAttribute('hidden', !loupe);
@@ -118,8 +116,8 @@ for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('scene')
 function commande(c) {
   const pas = {gauche: -1, droite: 1, quart: 90};
   if (c in pas) pivoter(pas[c]);
-  if (c === 'ouvrir') coulisser(p.d + .1);
-  if (c === 'fermer') coulisser(p.d - .1);
+  if (c === 'ouvrir') coulisser(Math.floor(p.d + 1.01));
+  if (c === 'fermer') coulisser(Math.ceil(p.d - 1.01));
   if (c === 'loupe') loupe = loupe ? null : {x: borne(p.x, 4, 216), y: borne(p.y, 4, 136)};
   if (c === 'ranger') return installer(outil);
   placer();
