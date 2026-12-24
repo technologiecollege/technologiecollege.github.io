@@ -1,17 +1,19 @@
-// Le catalogue. Pour ajouter une activité : copier un bloc, le remplir, et donner une "adresse" quand elle est prête.
+// Le catalogue. Pour ajouter une activité : copier un bloc, le remplir (theme : un nom de js/themes.js), et donner une "adresse" quand elle est prête.
 const ACTIVITES = [
-  {titre:'Le réseau local', texte:'Branche les appareils, règle leurs adresses IP et dépanne le réseau de la salle.', rubrique:'simuler', niveaux:['4e'], notion:'Réseaux', duree:30, adresse:'#reseau-local', image:'reseau'},
-  {titre:'CyberEnquête', texte:'Fouille la scène de crime numérique, accède à l’ordinateur et trouve le suspect.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:20, adresse:'cyberenquete/', image:'enquete'},
-  {titre:'CyberEscape', texte:'Repère les messages piégés, passe la double authentification et protège le réseau du collège.', rubrique:'escape-games', niveaux:['5e','4e','3e'], notion:'Cybersécurité', duree:45, adresse:'cyberattaque/', image:'hamecon'},
-  {titre:'Tempête sur l’archipel', texte:'Guide un SOS d’île en île : lis les tables des routeurs et contourne le câble coupé.', rubrique:'escape-games', niveaux:['3e'], notion:'Réseaux', duree:45, adresse:'tempete-archipel/', image:'archipel'},
-  {titre:'La chaîne d’énergie', texte:'Assemble les éléments d’un système et observe où passe l’énergie.', rubrique:'simuler', niveaux:['5e','4e'], notion:'Énergie', duree:25, image:'energie'},
-  {titre:'Le portail automatique', texte:'Écris le programme qui ouvre et ferme le portail en toute sécurité.', rubrique:'simuler', niveaux:['4e','3e'], notion:'Programmation', duree:45, image:'portail'},
-  {titre:'Engrenages', texte:'Change la taille des roues et prévois la vitesse de sortie.', rubrique:'simuler', niveaux:['4e'], notion:'Mécanismes', duree:20, image:'engrenage'},
-  {titre:'Les mots du réseau', texte:'Associe chaque composant à son rôle.', rubrique:'s-entrainer', niveaux:['5e'], notion:'Réseaux', duree:10, image:'mots'},
-  {titre:'Trier et filtrer des données', texte:'Retrouve l’information utile dans une table de mesures.', rubrique:'s-entrainer', niveaux:['4e'], notion:'Données', duree:15, image:'table'},
-  {titre:'Alerte au collège', texte:'Une enquête de cybersécurité à résoudre en équipe.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:50, adresse:'#alerte-college', image:'cadenas'}
+  {titre:'Le réseau local', theme:'reseaux', texte:'Branche les appareils, règle leurs adresses IP et dépanne le réseau de la salle.', rubrique:'simuler', niveaux:['4e'], notion:'Réseaux', duree:30, adresse:'#reseau-local', image:'reseau'},
+  {titre:'Les instruments de mesure', theme:'fabrication', texte:'Manipule une règle, une équerre, un rapporteur et un pied à coulisse pour contrôler des pièces.', rubrique:'simuler', niveaux:['5e','4e','3e'], notion:'Mesure', duree:30, adresse:'instruments-mesure/', image:'mesure'},
+  {titre:'CyberEnquête', theme:'cybersecurite', texte:'Fouille la scène de crime numérique, accède à l’ordinateur et trouve le suspect.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:20, adresse:'cyberenquete/', image:'enquete'},
+  {titre:'CyberEscape', theme:'cybersecurite', texte:'Repère les messages piégés, passe la double authentification et protège le réseau du collège.', rubrique:'escape-games', niveaux:['5e','4e','3e'], notion:'Cybersécurité', duree:45, adresse:'cyberattaque/', image:'hamecon'},
+  {titre:'Tempête sur l’archipel', theme:'reseaux', texte:'Guide un SOS d’île en île : lis les tables des routeurs et contourne le câble coupé.', rubrique:'escape-games', niveaux:['3e'], notion:'Réseaux', duree:45, adresse:'tempete-archipel/', image:'archipel'},
+  {titre:'La chaîne d’énergie', theme:'energie', texte:'Assemble les éléments d’un système et observe où passe l’énergie.', rubrique:'simuler', niveaux:['5e','4e'], notion:'Énergie', duree:25, image:'energie'},
+  {titre:'Le portail automatique', theme:'programmation', texte:'Écris le programme qui ouvre et ferme le portail en toute sécurité.', rubrique:'simuler', niveaux:['4e','3e'], notion:'Programmation', duree:45, image:'portail'},
+  {titre:'Engrenages', theme:'mouvement', texte:'Change la taille des roues et prévois la vitesse de sortie.', rubrique:'simuler', niveaux:['4e'], notion:'Mécanismes', duree:20, image:'engrenage'},
+  {titre:'Les mots du réseau', theme:'reseaux', texte:'Associe chaque composant à son rôle.', rubrique:'s-entrainer', niveaux:['5e'], notion:'Réseaux', duree:10, image:'mots'},
+  {titre:'Trier et filtrer des données', theme:'informatique', texte:'Retrouve l’information utile dans une table de mesures.', rubrique:'s-entrainer', niveaux:['4e'], notion:'Données', duree:15, image:'table'},
+  {titre:'Alerte au collège', theme:'cybersecurite', texte:'Une enquête de cybersécurité à résoudre en équipe.', rubrique:'escape-games', niveaux:['4e','3e'], notion:'Cybersécurité', duree:50, adresse:'#alerte-college', image:'cadenas'}
 ];
 const RUBRIQUES = {'s-entrainer':'S’entraîner', simuler:'Simuler', 'escape-games':'Escape games'};
+const TYPES = {'s-entrainer':'Exercice', simuler:'Simulation', 'escape-games':'Escape game'};
 
 {
   const $ = i => document.getElementById(i);
@@ -19,6 +21,7 @@ const RUBRIQUES = {'s-entrainer':'S’entraîner', simuler:'Simuler', 'escape-ga
   const a = (n, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${DESSINS[n]}</g>`;
   const IMAGES = {
     reseau: `<path d="M70 70C80 130 130 110 150 120M230 70C220 130 170 110 150 120" stroke="#ffd137" stroke-width="6" fill="none"/>${a('poste',70,52,1.15)}${a('poste',230,52,1.15)}${a('commutateur',150,118,1.15)}`,
+    mesure: `<path d="M96 60h40V38h28v22h40z" fill="#ffd137"/><path d="M40 60h220v26H40z" fill="#fff"/><path d="M52 86V60${Array.from({length:19},(_, i)=>`M${62+i*10} 60v${i%5===4?14:8}`).join('')}" stroke="#14183d" stroke-width="2.5"/><path d="M40 22h28v38H40zM74 86h22v48L74 116z" fill="#dfe3ff"/><path d="M204 52h52v44h-28l-24 38z" fill="#aeb6ea"/><path d="M214 74h32M214 84h20" stroke="#14183d" stroke-width="4"/><circle cx="244" cy="98" r="9" fill="#ff6b4a"/>`,
     enquete: `<rect x="62" y="22" width="140" height="92" rx="8" fill="#14183d"/><rect x="72" y="32" width="120" height="72" fill="#fff"/><path d="M122 114h20v14h-20zM100 126h64v8h-64z" fill="#14183d"/><path d="M84 48h50M84 64h34M84 80h42" stroke="#8a90c0" stroke-width="6"/><path d="M212 104l26 26" stroke="#14183d" stroke-width="14" stroke-linecap="round"/><circle cx="188" cy="80" r="32" fill="#ffd137" stroke="#14183d" stroke-width="8"/><circle cx="188" cy="72" r="9" fill="#14183d"/><path d="M170 98a18 16 0 0 1 36 0z" fill="#14183d"/>`,
     hamecon: `<rect x="66" y="50" width="132" height="84" rx="8" fill="#fff"/><path d="M66 58l66 44 66-44" fill="none" stroke="#14183d" stroke-width="7"/><path d="M226 0v82a24 24 0 0 1-48 0v-8" fill="none" stroke="#14183d" stroke-width="9" stroke-linecap="round"/><path d="M164 84l14-24 14 24z" fill="#14183d"/><circle cx="82" cy="48" r="19" fill="#ffd137" stroke="#14183d" stroke-width="6"/><path d="M82 38v11M82 55v3" stroke="#14183d" stroke-width="6"/>`,
     archipel: `<path d="M62 92Q150 20 238 92" fill="none" stroke="#14183d" stroke-width="7" stroke-dasharray="14 12"/><path d="M62 92Q150 170 238 92" fill="none" stroke="#ffd137" stroke-width="7"/><path d="M14 104q48-34 96 0zM190 104q48-34 96 0z" fill="#14183d"/><rect x="34" y="66" width="56" height="24" rx="6" fill="#fff"/><path d="M44 66l-6-20M80 66l6-20" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M44 78h8M58 78h8M72 78h8" stroke="#14183d" stroke-width="6"/><path d="M228 92l4-56h16l4 56z" fill="#fff"/><path d="M230 58h20l1 14h-22z" fill="#14183d"/><path d="M230 36l10-14 10 14z" fill="#ffd137"/><path d="M154 14l-18 30h14l-8 26 24-34h-14l10-22z" fill="#ffd137"/><path d="M134 116h36v24h-36z" fill="#fff"/><path d="M134 116l18 13 18-13" fill="none" stroke="#14183d" stroke-width="4"/>`,
@@ -29,27 +32,43 @@ const RUBRIQUES = {'s-entrainer':'S’entraîner', simuler:'Simuler', 'escape-ga
     table: `<rect x="50" y="22" width="200" height="108" rx="8" fill="#fff"/><path d="M50 30a8 8 0 0 1 8-8h184a8 8 0 0 1 8 8v18H50z" fill="#14183d"/><path d="M50 74h200v28H50z" fill="#ff6b4a"/><path d="M117 22v108M184 22v108" stroke="#8a90c0" stroke-width="2"/><path d="M64 61h34M130 61h26M198 61h36M64 88h26M130 88h38M198 88h24M64 116h36M130 116h22M198 116h34" stroke="#14183d" stroke-width="5"/>`,
     cadenas: `<path d="M118 74V50a32 32 0 0 1 64 0v24" fill="none" stroke="#fff" stroke-width="13"/><rect x="100" y="68" width="100" height="66" rx="10" fill="#14183d"/><path d="M100 110h100v14a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10z" fill="#070a24"/><circle cx="150" cy="94" r="10" fill="#ffd137"/><path d="M146 96h8l4 22h-16z" fill="#ffd137"/>`
   };
-  const FONDS = {simuler:'#2b3fe0', 's-entrainer':'#ffd137', 'escape-games':'#ff6b4a'};
   const options = (id, tout, l) => $(id).innerHTML = `<option value="">${tout}</option>` + l.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-  options('f-rubrique', 'Toutes', Object.entries(RUBRIQUES));
-  options('f-niveau', 'Tous', ['5e','4e','3e'].map(n => [n, n]));
-  options('f-notion', 'Toutes', [...new Set(ACTIVITES.map(x => x.notion))].sort((x, y) => x.localeCompare(y, 'fr')).map(n => [n, n]));
-  options('f-duree', 'Toutes', [['0-15','15 min ou moins'],['16-30','16 à 30 min'],['31-999','Plus de 30 min']]);
+  options('f-rubrique', 'Tous les types', Object.entries(TYPES));
+  options('f-niveau', 'Tous les niveaux', ['5e','4e','3e'].map(n => [n, n]));
+  options('f-duree', 'Toutes les durées', [['0-15','15 min ou moins'],['16-30','16 à 30 min'],['31-999','Plus de 30 min']]);
 
+  const icone = t => `<svg class="icone" style="--c:${THEMES[t].couleur}" viewBox="0 0 24 24" aria-hidden="true">${THEMES[t].icone}</svg>`;
+  const themes = Object.keys(THEMES).filter(t => ACTIVITES.some(x => x.theme === t));
+  $('themes').innerHTML = '<li><a href="#themes">Tous les thèmes</a></li>' + themes.map(t => `<li><a href="#theme-${t}" style="--c:${THEMES[t].couleur}">${icone(t)}${THEMES[t].nom}</a></li>`).join('');
+
+  const simple = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'");
+  const vignette = x => `<li class="${x.adresse ? 'prete' : ''}">
+      <h4>${x.adresse ? `<a href="${x.adresse}">${x.titre}</a>` : x.titre}</h4><p>${x.texte}</p>
+      <div class="v-bas"><p><span class="pastille type">${TYPES[x.rubrique]}</span> <span class="pastille niveau">${x.niveaux.join(', ')}</span> <span class="pastille">${x.duree} min</span>${x.adresse ? '' : ' <span class="pastille">Pas encore prête</span>'}</p>
+      <svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" fill="${THEMES[x.theme].couleur}"/>${IMAGES[x.image]}</svg></div></li>`;
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+  let theme = '';
+  window.choisirTheme = t => { theme = themes.includes(t) ? t : ''; afficherCatalogue(); };
   window.afficherCatalogue = () => {
-    const [r, n, o, d] = ['rubrique','niveau','notion','duree'].map(k => $('f-' + k).value);
+    const [r, n, d] = ['rubrique','niveau','duree'].map(k => $('f-' + k).value);
     const [min, max] = d ? d.split('-').map(Number) : [0, 999];
-    const l = ACTIVITES.filter(x => (!r || x.rubrique === r) && (!n || x.niveaux.includes(n)) && (!o || x.notion === o) && x.duree >= min && x.duree <= max);
+    const mots = simple($('f-texte').value).split(/\s+/).filter(Boolean);
+    const l = ACTIVITES.filter(x => {
+      const contenu = simple([x.titre, x.texte, x.notion, THEMES[x.theme].nom, RUBRIQUES[x.rubrique], TYPES[x.rubrique]].join(' '));
+      return (!theme || x.theme === theme) && (!r || x.rubrique === r) && (!n || x.niveaux.includes(n)) && x.duree >= min && x.duree <= max && mots.every(m => contenu.includes(m));
+    });
     const p = l.filter(x => x.adresse).length;
-    $('compte').textContent = l.length ? `${l.length} activité${l.length > 1 ? 's' : ''}, dont ${p} prête${p > 1 ? 's' : ''}` : 'Aucune activité ne correspond à ces filtres.';
-    $('vignettes').innerHTML = l.map(x => `<li class="${x.adresse ? 'prete' : ''}">
-      <svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" fill="${FONDS[x.rubrique]}"/>${IMAGES[x.image]}</svg>
-      <div class="v-corps"><h3>${x.adresse ? `<a href="${x.adresse}">${x.titre}</a>` : x.titre}</h3><p>${x.texte}</p>
-      <p class="v-infos">${RUBRIQUES[x.rubrique]}<span class="niveau">, ${x.niveaux.join(', ').replace(/, (?=[^,]*$)/, ' et ')}</span>, ${x.notion.toLowerCase()}, ${x.duree} min</p>
-      <p class="v-etat">${x.adresse ? 'Ouvrir l’activité' : 'Idée, pas encore construite'}</p></div></li>`).join('');
+    $('compte').textContent = l.length ? `${pluriel(l.length, 'activité')}, ${p ? `dont ${pluriel(p, 'prête')}` : 'pas encore prête' + (l.length > 1 ? 's' : '')}` : 'Aucune activité ne correspond à cette recherche.';
+    $('themes').querySelectorAll('a').forEach(a => a.setAttribute('aria-current', a.hash === (theme ? '#theme-' + theme : '#themes')));
+    $('liste').innerHTML = themes.map(t => [t, l.filter(x => x.theme === t)]).filter(([, a]) => a.length).map(([t, a]) => `<section class="theme" style="--c:${THEMES[t].couleur}" aria-labelledby="t-${t}">
+      <div class="theme-titre">${icone(t)}<div><h3 id="t-${t}">${THEMES[t].nom}</h3><p>${THEMES[t].texte}</p></div><span class="nombre">${pluriel(a.length, 'activité')}</span></div>
+      <ul class="vignettes">${a.map(vignette).join('')}</ul></section>`).join('');
   };
-  $('filtres').addEventListener('change', afficherCatalogue);
+  $('n-pretes').textContent = ACTIVITES.filter(x => x.adresse).length;
+  $('n-themes').textContent = themes.length;
+  $('filtres').addEventListener('input', afficherCatalogue);
   $('filtres').addEventListener('submit', e => e.preventDefault());
-  $('filtres').addEventListener('reset', () => setTimeout(afficherCatalogue));
-  afficherCatalogue();
+  // « Tout afficher » enlève aussi le thème choisi, y compris dans l'adresse.
+  $('f-reset').addEventListener('click', () => { history.replaceState(null, '', '#themes'); setTimeout(() => choisirTheme('')); });
 }

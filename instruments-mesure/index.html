@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les instruments de mesure</title>
+<meta name="claude:search" content="Simulation d’instruments de mesure pour la technologie au collège, en français. L’élève déplace et fait tourner une règle, une équerre et un rapporteur, fait coulisser un pied à coulisse au millimètre, puis saisit sa mesure et reçoit une correction. Grand plan de travail bleu avec des pièces jaunes, dans l’esprit d’un atelier virtuel de métrologie.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="instruments.css">
+</head>
+<body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header class="haut bande">
+  <a class="marque" href="../#accueil">Techno cycle 4</a>
+  <nav aria-label="Rubriques">
+    <a href="../#s-entrainer">S’entraîner</a>
+    <a href="../#simuler">Simuler</a>
+    <a href="../#escape-games">Escape games</a>
+  </nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="bande sim" id="vue-mesure">
+  <div class="sim-titre">
+    <div><h1>Les instruments de mesure</h1><p>Simulation, environ 30 minutes</p></div>
+    <button id="plein" class="bouton contour">Plein écran</button>
+  </div>
+  <nav id="missions" class="scroll" aria-label="Étapes"></nav>
+  <div id="jeu">
+    <div id="consigne"></div>
+    <div id="atelier">
+      <div id="outils" role="group" aria-label="Choix de l’instrument"></div>
+      <div id="plan">
+        <svg id="scene" viewBox="0 0 220 140" role="group" aria-label="Plan de travail">
+          <defs>
+            <pattern id="hachures" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#ffd137"/><path d="M0 0V3" stroke="#14183d" stroke-width=".5"/></pattern>
+            <clipPath id="rond"><circle r="21"/></clipPath>
+          </defs>
+          <g id="monde"></g>
+          <g id="loupe" data-prise="loupe" hidden>
+            <circle r="21" fill="#2b3fe0"/>
+            <g clip-path="url(#rond)"><g id="loupe-vue"><use href="#monde"/></g></g>
+            <circle r="21" fill="transparent" stroke="#ff6b4a" stroke-width="1.6"/>
+          </g>
+        </svg>
+        <p id="invite">Choisis un instrument au-dessus du plan.</p>
+      </div>
+      <figure id="zoom" hidden>
+        <svg id="zoom-vue" viewBox="0 0 19 15.8" role="img" aria-label="Loupe sur la graduation du pied à coulisse"><use href="#monde"/></svg>
+        <figcaption><span>Loupe sur la graduation. Lis les millimètres en face du repère rouge.</span><span id="contact" role="status"></span></figcaption>
+      </figure>
+      <div id="commandes" role="group" aria-label="Réglages fins"></div>
+    </div>
+    <div id="reponse"></div>
+    <details id="aide"><summary>Comment faire ?</summary><ol id="aide-liste"></ol></details>
+  </div>
+  <div id="bilan" hidden></div>
+</section>
+<section class="bande programme">
+  <h2>Ce que l’activité travaille</h2>
+  <p>Programme de technologie du cycle 4, thème «&nbsp;Création, conception, réalisation, innovations&nbsp;»&nbsp;:</p>
+  <ul>
+    <li>Connaître les instruments de mesure.</li>
+    <li>Choisir l’instrument adapté et identifier la précision et les erreurs de mesure.</li>
+  </ul>
+</section>
+</main>
+<footer class="bande"><p>Aucun compte et aucune donnée personnelle. La progression reste dans l’onglet ouvert et s’efface quand on le ferme.</p></footer>
+<script src="mesures.js"></script>
+<script src="dessins.js"></script>
+<script src="atelier.js"></script>
+</body>
+</html>

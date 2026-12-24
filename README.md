@@ -12,13 +12,18 @@ Adresse du site : https://technologiecollege.github.io
 - L'escape game « CyberEnquête » est une page autonome, dans `cyberenquete/`. Ses réponses sont chiffrées (bloc `COFFRES`) : ne pas les écrire en clair dans le dépôt.
 - L'escape game « CyberEscape » est une page autonome, dans `cyberattaque/`. Ses réponses sont chiffrées de la même façon. Ses icônes (Font Awesome Free 6.0.0) sont incluses dans `cyberattaque/icones/`, avec leur licence.
 - L'escape game « Tempête sur l'archipel » est une page autonome, dans `tempete-archipel/`. Ses réponses et ses indices sont encodés (ligne `SOLUTIONS`) : ne pas les écrire en clair dans le dépôt. La partie disparaît à la fermeture de l'onglet, sauf si l'élève clique sur « Enregistrer ma progression » : elle reste alors sur le poste (`localStorage`).
+- La simulation « Les instruments de mesure » est dans `instruments-mesure/` et reprend `style.css`. `mesures.js` contient les pièces (tirées au hasard) et la correction, `dessins.js` les instruments, `atelier.js` la manipulation et le bilan.
 
 ## Ajouter une activité
 
-1. Ajouter un bloc dans `js/catalogue.js`.
+1. Ajouter un bloc dans `js/catalogue.js`, avec son `theme` (un des noms de `js/themes.js`).
 2. Relier son adresse, par exemple `#reseau-local`, dans `js/navigation.js`.
 
 Le dépôt est public : n'y mettre ni corrigé, ni donnée d'élève. Dans l'escape game « Alerte au collège », les réponses sont vérifiées par des empreintes (`EMPREINTES` dans `js/alerte-donnees.js`). Si une bonne réponse change, il faut recalculer son empreinte.
+
+## Thèmes
+
+`js/themes.js` contient la liste des thèmes, dans l'ordre d'affichage, avec leur couleur et leur icône. Un thème apparaît sur l'accueil dès qu'une activité du catalogue y est rangée. Chaque thème a son adresse, par exemple `#theme-reseaux`.
 
 ## Afficher ou masquer les niveaux de classe
 
