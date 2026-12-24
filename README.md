@@ -10,6 +10,7 @@ Adresse du site : https://technologiecollege.github.io
 - GitHub Pages publie le contenu de la branche `main`. Toute modification de cette branche met le site à jour en quelques minutes.
 - Le site n'a pas de compte élève et n'appelle aucun service extérieur. La progression reste dans l'onglet ouvert.
 - L'escape game « CyberEnquête » est une page autonome, dans `cyberenquete/`. Ses réponses sont chiffrées (bloc `COFFRES`) : ne pas les écrire en clair dans le dépôt.
+- L'escape game « CyberEscape » est une page autonome, dans `cyberattaque/`. Ses réponses sont chiffrées de la même façon. Ses icônes (Font Awesome Free 6.0.0) sont incluses dans `cyberattaque/icones/`, avec leur licence.
 
 ## Ajouter une activité
 
