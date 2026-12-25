@@ -17,6 +17,7 @@ Adresse du site : https://technologiecollege.github.io
 - L'activité « La chaîne d'énergie » est dans `chaine-energie/` et reprend `style.css`. `contenu.js` contient les textes et les huit exercices (le format est expliqué en commentaire), `dessins.js` les dessins, `chaine.js` le cours animé, la correction et le bilan. Un lien direct par exercice : `chaine-energie/#exercice-1` à `chaine-energie/#exercice-8`.
 - L'activité « Modéliser en 3D » est dans `modelisation-3d/` et reprend `style.css`. `contenu.js` contient les textes et les six exercices (le format est expliqué en commentaire), `rendu.js` le moteur 3D (WebGL, sans bibliothèque), `modeleur.js` le cours, le modeleur simulé, la correction et le bilan. Un lien direct par exercice : `modelisation-3d/#exercice-1` à `modelisation-3d/#exercice-6`.
 - Le « Simulateur de serre Arduino » est une page autonome, dans `serre-arduino/`. Les valeurs de départ du programme en blocs sont dans la ligne `const P=`, les blocs affichés dans la seconde fonction `blocks()`.
+- La simulation « Le portail automatisé » est dans `portail/` et reprend `style.css`. `contenu.js` contient les textes, les programmes et les essais des trois niveaux, `moteur.js` le portail simulé et l'exécution des blocs, `blocs.js` l'affichage et la construction des programmes (blocs et Python), `scene.js` le dessin et le graphique, `portail.js` la navigation et le bilan. Un lien direct par niveau et par mission : `portail/#5e`, `portail/#4e-3`, `portail/#3e-5`. Les niveaux y sont visibles, car l'élève choisit le sien.
 
 ## Ajouter une activité
 
