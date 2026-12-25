@@ -1,6 +1,6 @@
-// Le portail simulé et l'exécution des programmes en blocs. Aucun affichage ici : les essais automatiques s'en servent aussi.
+// Le portail simulé et ses blocs. Aucun affichage ici : les essais automatiques s'en servent aussi.
 // Temps en secondes, position du portail de 0 (fermé) à 100 (ouvert).
-const PAS = .05, COURSE = 6;
+const COURSE = 6;
 
 // Ce qui peut passer. d : profondeur (0 = cour, 1 = portail, 2 = rue). besoin : ouverture nécessaire. demi : place occupée autour du portail.
 const PASSANTS = {
@@ -56,60 +56,12 @@ class Monde {
   }
 }
 
-// ---------- Exécution ----------
-// Une condition : {l: [termes], op: 'et' ou 'ou'}. Un terme : {s: capteur, n: true pour NON} ou {s, o: '<' '>' '=', v: nombre}.
-const terme = (x, m) => { const v = m.capteur(x.s); const r = x.o ? {'<': v < +x.v, '>': v > +x.v, '=': v === +x.v}[x.o] : v; return x.n ? !r : !!r; };
-const vrai = (c, m) => c.l.length < 2 ? terme(c.l[0], m) : c.op === 'et' ? c.l.every(x => terme(x, m)) : c.l.some(x => terme(x, m));
-
-function* executer(liste, m, prog, prof = 0) {
-  if (prof > 60) { m.panne = 'Un sous-programme s’appelle lui-même sans fin.'; return; }
-  for (const b of liste) {
-    const ici = () => { m.bloc = b.id; };
-    ici();
-    switch (b.t) {
-      case 'trou': yield* executer(b.b, m, prog, prof); break;
-      case 'moteur': case 'feu': case 'lampe': case 'alarme': if (b.v) m[b.t] = b.v; break;
-      case 'attendre': { const fin = m.t + +b.s; while (m.t < fin - 1e-6) yield; break; }
-      case 'jusqua': while (!vrai(b.c, m)) yield; break;
-      case 'toujours': for (;;) { yield* executer(b.b, m, prog, prof); ici(); yield; }
-      case 'repeter': for (let i = 0; i < +b.n; i++) { yield* executer(b.b, m, prog, prof); ici(); yield; } break;
-      case 'repjusqua': while (!vrai(b.c, m)) { yield* executer(b.b, m, prog, prof); ici(); yield; } break;
-      case 'si': yield* executer(vrai(b.c, m) ? b.b : b.e || [], m, prog, prof); break;
-      case 'chrono0': m.chrono0 = m.t; break;
-      case 'mettre': m.erreurs = +b.v; break;
-      case 'changer': m.erreurs += +b.v; break;
-      case 'appel': yield* executer(prog.defs[b.nom], m, prog, prof + 1); break;
-    }
-    if (m.panne) return;
-  }
-}
-
-// Une partie : le programme, le portail et, pour un essai, les actions prévues.
-// Action : [moment, geste]. moment : un nombre de secondes, ou une fonction du monde (dans l'ordre, l'une après l'autre).
-class Partie {
-  constructor(prog, essai = {}) { this.m = new Monde(essai.depart); this.fil = executer(prog.main, this.m, prog); this.actions = [...(essai.actions || [])]; this.duree = essai.duree || Infinity; this.fini = false; }
-  pas() {
-    const m = this.m;
-    while (this.actions.length) { const [q, f] = this.actions[0]; if (typeof q === 'number' ? m.t >= q - 1e-6 : q(m)) { f(m); this.actions.shift(); } else break; }
-    if (!this.fini && this.fil.next().done) this.fini = true;
-    m.avancer();
-    return !m.panne && m.t < this.duree;
-  }
-}
-const simuler = (prog, essai) => { const p = new Partie(prog, essai); while (p.pas()); return p.m; };
-
-// ---------- Outils sur les programmes ----------
-const enfants = b => [b.b, b.e].filter(Boolean);
-const listes = prog => [prog.main, ...Object.values(prog.defs || {})];
-function parcourir(prog, f) { const v = l => l.forEach(b => { f(b, l); enfants(b).forEach(v); }); listes(prog).forEach(v); }
-let numero = 0;
-function numeroter(prog) { parcourir(prog, b => { b.id = 'b' + ++numero; }); return prog; }
-function incomplet(prog) {
-  let vide = false;
-  const non = v => v === '' || v === undefined;
-  parcourir(prog, b => {
-    if (['moteur','feu','lampe','alarme','mettre','changer'].includes(b.t) && non(b.v) || b.t === 'attendre' && non(b.s) || b.t === 'repeter' && non(b.n)) vide = true;
-    if (b.c) for (const x of b.c.l) if (non(x.s) || 'o' in x && (non(x.o) || non(x.v))) vide = true;
-  });
-  return vide;
-}
+const VARIABLE = 'erreurs';
+const ordre = (t, nom, liste) => ({genre: 'action', nom, texte: `${nom} : {v}`, py: `${t}({v})`, champs: {v: {nom: 'Ordre', liste}}, modele: () => ({t, v: liste[0][0]}), faire(b, m) { m[t] = b.v; }});
+const BLOCS = {
+  moteur: ordre('moteur', 'moteur', [['ouvrir', 'ouvrir'], ['fermer', 'fermer'], ['arreter', 'arrêter']]),
+  feu: ordre('feu', 'feu', [['clignoter', 'faire clignoter'], ['eteindre', 'éteindre']]),
+  lampe: ordre('lampe', 'lampe', [['allumer', 'allumer'], ['eteindre', 'éteindre']]),
+  alarme: ordre('alarme', 'alarme', [['allumer', 'faire sonner'], ['eteindre', 'arrêter']]),
+  chrono0: {genre: 'capteur', nom: 'chronomètre à zéro', texte: 'remettre le chronomètre à zéro', py: 'chronometre_a_zero()', modele: () => ({t: 'chrono0'}), faire(b, m) { m.chrono0 = m.t; }}
+};

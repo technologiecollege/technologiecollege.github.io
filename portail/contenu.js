@@ -1,11 +1,7 @@
 // Textes, programmes et essais des trois niveaux.
 // Un programme : {main: [blocs], defs: {Ouvrir: [blocs], Fermer: [blocs]}}. Un bloc « trou » est une zone où l'élève construit ;
 // ailleurs le programme est verrouillé, sauf les réglages marqués m: 1.
-const T = () => ({l: [{s: 'telecommande'}]});
-const C = s => ({l: [{s}]});
 const mot = v => ({t: 'moteur', v}), feu = v => ({t: 'feu', v}), lampe = v => ({t: 'lampe', v}), alarme = v => ({t: 'alarme', v});
-const att = (s, m) => ({t: 'attendre', s, ...(m && {m})}), jus = c => ({t: 'jusqua', c: typeof c === 'string' ? C(c) : c}), app = nom => ({t: 'appel', nom});
-const trou = (...b) => ({t: 'trou', b}), toujours = (...b) => ({t: 'toujours', b});
 const ouvrir = () => [mot('ouvrir'), jus('ouvert'), mot('arreter')], fermer = () => [mot('fermer'), jus('ferme'), mot('arreter')];
 const simple = (delai = 5) => ({main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), att(delai), ...fermer(), feu('eteindre'))]});
 const surveiller = (...b) => ({t: 'repjusqua', c: C('ferme'), b: [{t: 'si', c: C('occupe'), b}]});
@@ -23,8 +19,8 @@ const CAPTEURS = {
   occupe: {nom: 'passage occupé', py: 'passage_occupe()'},
   code: {nom: 'code tapé', py: 'code_tape()'},
   codeval: {nom: 'valeur du code', py: 'valeur_code()', nombre: 2580},
-  lumiere: {nom: 'luminosité', py: 'luminosite()', nombre: 30, unite: '%'},
-  chrono: {nom: 'chronomètre', py: 'chronometre()', nombre: 5, unite: 's'},
+  lumiere: {nom: 'luminosité', py: 'luminosite()', nombre: 30, signe: '<', unite: '%'},
+  chrono: {nom: 'chronomètre', py: 'chronometre()', nombre: 5, signe: '>', unite: 's'},
   erreurs: {nom: 'erreurs', py: 'erreurs', nombre: 3}
 };
 
@@ -81,7 +77,7 @@ const PARCOURS = {
   '5e': {verbe: 'Lire et régler', texte: 'Le programme est fourni. Tu l’observes, tu l’expliques avec des phrases, puis tu changes ses réglages.',
     reperes: ['Identifier les données utilisées et produites par le programme associé à une fonctionnalité.', 'Comprendre et traduire en un algorithme en langage naturel un programme existant.', 'Modifier les paramètres d’un programme et évaluer ses effets.', 'Analyser un programme simple fourni, tester s’il répond au besoin, puis le modifier.'],
     missions: [
-      {nom: 'Observer', repere: 0, texte: 'Voici le programme d’un portail coulissant. Le bloc en cours d’exécution est entouré en jaune.', commandes: ['tele', 'voiture'], prog: simple(), parties: ['cycle', 'prog', 'tri'],
+      {nom: 'Observer', repere: 0, texte: 'Voici le programme d’un portail coulissant. Le bloc en cours d’exécution est entouré en jaune.', commandes: ['tele', 'voiture'], prog: simple(), cycle: ['Pour commencer, appuie sur « Télécommande » et observe un cycle complet, jusqu’à la fermeture.', 'Cycle complet observé.'], parties: ['cycle', 'prog', 'tri'],
        tri: {consigne: 'Pour chaque information, dis si le programme l’utilise (elle vient d’un capteur ou d’un bouton) ou s’il la produit (c’est un ordre envoyé).', cases: ['Utilisée', 'Produite'],
          items: [['L’appui sur la télécommande', 0], ['L’ordre donné au moteur : ouvrir, fermer ou arrêter', 1], ['L’ordre donné au feu : clignoter ou s’éteindre', 1], ['Le signal « portail ouvert »', 0], ['Le signal « portail fermé »', 0]]},
        indice: 'Cherche dans le programme : après « attendre jusqu’à », le programme lit une information. Dans un bloc bleu « moteur » ou « feu », il donne un ordre.',
@@ -92,7 +88,7 @@ const PARCOURS = {
        indice: 'Lance le programme, appuie sur la télécommande et suis le bloc entouré en jaune : lis les phrases dans le même ordre.',
        bravo: 'Un programme et son algorithme disent la même chose : l’un pour la machine, l’autre pour les humains.'},
       {nom: 'Régler l’attente', repere: 2, texte: 'Besoin : une personne avec une poussette doit avoir le temps de passer, mais le portail ne doit pas rester ouvert plus de 20 secondes.', consigne: 'Teste le programme avec la poussette, puis change le nombre entouré.', commandes: ['tele', 'poussette', 'voiture'],
-       prog: {main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), att(2, 1), ...fermer(), feu('eteindre'))]}, solution: {main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), att(12, 1), ...fermer(), feu('eteindre'))]}, releve: true, parties: ['prog', 'tests', 'releve', 'questions'],
+       prog: {main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), att(2, 1), ...fermer(), feu('eteindre'))]}, solution: {main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), att(12, 1), ...fermer(), feu('eteindre'))]}, releve: {colonnes: ['Attente réglée', 'Temps ouvert', 'Poussette passée ?'], vide: 'Chaque cycle complet s’ajoute ici : tu pourras comparer les réglages.'}, parties: ['prog', 'tests', 'releve', 'questions'],
        essais: [
          {nom: 'La personne avec la poussette a le temps de passer', duree: 60, actions: [[0, m => m.arriver('poussette')], appui], ok: m => m.hist.some(h => h.moteur === 'fermer' && h.occupe) ? 'Le portail commence à se fermer alors que la poussette est encore dans le passage.' : !m.sortis.includes('poussette') ? 'Le portail se referme avant que la poussette ait pu passer.' : ''},
          {nom: 'Le portail ne reste pas ouvert plus de 20 secondes', duree: 100, actions: [appui], ok: m => { const c = cycle(m); if (typeof c === 'string') return 'Le portail reste ouvert beaucoup trop longtemps.'; return c.ferme - c.ouvert > 20.2 ? `Le portail reste ouvert ${secondes(c.ferme - c.ouvert)}.` : ''; }}],
@@ -119,7 +115,7 @@ const PARCOURS = {
     reperes: ['Analyser les données et en déduire des modifications à apporter au programme.', 'Traduire un algorithme répondant à un problème simple en un programme.', 'Compléter un programme pour répondre à une fonctionnalité, puis tester et valider la modification dans un environnement simulé.', 'Mettre au point un programme incluant une interaction entre un humain et une machine.'],
     missions: [
       {nom: 'Analyser l’incident', repere: 0, texte: 'Un portail a heurté un vélo. La carte électronique a enregistré ses données : ce graphique montre ce qui s’est passé, seconde après seconde.', commandes: ['tele', 'velo'], prog: simple(), parties: ['incident', 'prog', 'questions'],
-       incident: {duree: 40, actions: [appui, [pendantFermeture, m => m.poser(9)]]},
+       incident: {lignes: ['telecommande', 'occupe', 'ouvert', 'ferme', 'moteur', 'feu'], fin: 20, duree: 40, actions: [appui, [pendantFermeture, m => m.poser(9)]]},
        questions: [
          {q: 'Que fait le moteur quand le vélo coupe le faisceau ?', choix: ['Il s’arrête.', 'Il ouvre le portail.', 'Il continue à fermer.'], bon: 2, dit: 'Sur le graphique, la ligne « moteur » reste sur « ferme » alors que le passage est occupé.'},
          {q: 'Quelle donnée le programme n’utilise-t-il jamais ?', choix: ['Portail ouvert', 'Passage occupé', 'Télécommande appuyée'], bon: 1, dit: 'Le capteur a bien détecté le vélo, mais aucun bloc du programme ne lit cette donnée.'},
@@ -181,7 +177,7 @@ const PARCOURS = {
        indice: 'Commence par la boucle et l’attente du code. Ensuite, deux cas : le code est juste, ou il est faux.',
        bravo: 'Ton algorithme est prêt à être traduit en programme.'},
       {nom: 'Digicode : le programme', repere: 4, texte: DIGICODE, consigne: 'Traduis ton algorithme en blocs. « Ouvrir » et « Fermer » sont déjà écrits.', commandes: ['digicode', 'velo'], palette: ['si', 'sisinon', 'jusqua', 'attendre', 'mettre', 'changer', 'alarme', 'Ouvrir', 'Fermer', 'repeter'], capteurs: ['code', 'codeval', 'erreurs', 'ouvert', 'ferme', 'occupe'],
-       rappel: true, prog: {main: [toujours(trou())], defs: {Ouvrir: ouvrirFeu(), Fermer: fermerFeuSur()}},
+       rappel: 3, prog: {main: [toujours(trou())], defs: {Ouvrir: ouvrirFeu(), Fermer: fermerFeuSur()}},
        solution: {main: [toujours(trou(jus('code'), {t: 'si', c: {l: [{s: 'codeval', o: '=', v: 2580}]}, b: [{t: 'mettre', v: 0}, app('Ouvrir'), att(5), app('Fermer')], e: [{t: 'changer', v: 1}, {t: 'si', c: {l: [{s: 'erreurs', o: '=', v: 3}]}, b: [alarme('allumer'), att(5), alarme('eteindre'), {t: 'mettre', v: 0}]}]}))], defs: {Ouvrir: ouvrirFeu(), Fermer: fermerFeuSur()}}, parties: ['prog', 'tests'],
        essais: [
          {nom: 'Bon code : le portail s’ouvre puis se referme', duree: 50, actions: [taper(1, 2580)], ok: m => bonCycle(m) || (m.hist.some(h => h.alarme === 'allumer') ? 'L’alarme sonne alors que le code est bon.' : '')},
