@@ -20,7 +20,8 @@ Adresse du site : https://technologiecollege.github.io
 - Les activités de programmation par blocs partagent le dossier `blocs/` : `moteur.js` exécute les programmes, `blocs.js` affiche et construit les blocs (et le Python), `graphique.js` trace les données, `atelier.js` gère les missions, les essais et le bilan. Une modification de `blocs/` touche toutes ces activités.
 - La simulation « Le portail automatisé » est dans `portail/` : `contenu.js` contient les textes, les programmes et les essais des trois niveaux, `monde.js` le portail simulé et ses blocs, `scene.js` le dessin, `portail.js` les commandes. Un lien direct par niveau et par mission : `portail/#5e`, `portail/#4e-3`, `portail/#3e-5`.
 - La simulation « Le robot mBot » est dans `mbot/`, avec les mêmes fichiers. Les terrains sont dans `monde.js`. Liens directs : `mbot/#5e`, `mbot/#4e-3`, `mbot/#3e-5`.
-- Dans ces deux activités, les niveaux restent visibles, car l'élève choisit le sien.
+- La simulation « Le feu tricolore » est dans `feu-tricolore/`, avec les mêmes fichiers. La rue, les voitures et les piétons sont dans `monde.js`. Liens directs : `feu-tricolore/#5e`, `feu-tricolore/#4e-3`, `feu-tricolore/#3e-5`.
+- Dans ces trois activités, les niveaux restent visibles, car l'élève choisit le sien.
 
 ## Ajouter une activité
 
