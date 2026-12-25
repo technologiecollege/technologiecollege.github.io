@@ -54,7 +54,6 @@ const ACTIVITE = (() => {
         o.noter([duree + ' s', cm(parcouru(m)), dansZone(m) ? 'Oui' : 'Non']);
       }
     },
-    schema: () => `<svg class="schema" viewBox="0 0 640 230" role="img" aria-label="Le robot vu de dessus et ses éléments"><g transform="translate(300 118) scale(2.3)">${Scene.robot()}</g>
-      ${[['Capteur à ultrasons', 'mesure la distance', 535, 40, 418, 98], ['Suiveur de ligne', 'sous le robot', 535, 176, 400, 130], ['LED de couleur', '', 105, 40, 326, 94], ['Bouton', '', 105, 118, 306, 118], ['Moteurs et roues', '', 105, 196, 268, 182]].map(([t, s, x, y, a, b]) => `<path d="M${x} ${y}L${a} ${b}" stroke="#ffd137" stroke-width="3"/><circle cx="${a}" cy="${b}" r="4" fill="#ffd137"/><rect x="${x - 98}" y="${y - (s ? 26 : 17)}" width="196" height="${s ? 50 : 34}" rx="8" fill="#14183d"/><text x="${x}" y="${y + (s ? -4 : 6)}" font-weight="600">${t}</text>${s ? `<text x="${x}" y="${y + 15}" font-size="14">${s}</text>` : ''}`).join('')}</svg>`
+    schema: () => `<svg class="schema" viewBox="0 0 1536 1024" role="img" aria-label="Le robot vu de dessus, avant vers le bas : 2 LED et le bouton à l’avant, capteur à ultrasons, capteur de ligne, 2 moteurs">${Scene.portrait()}</svg>`
   };
 })();

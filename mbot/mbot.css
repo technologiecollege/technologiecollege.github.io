@@ -4,5 +4,5 @@
 .direct{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0;flex-basis:100%}.direct div{display:flex;gap:8px}.direct dt{color:var(--doux)}.direct dd{margin:0;font-weight:700;min-width:3.6em}
 .touches{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-basis:100%}.touches button{min-width:56px;min-height:48px;border:0;border-radius:10px;background:var(--jaune);color:var(--nuit);font-size:22px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}.touches button:active{background:var(--corail)}
 .valeur{font-weight:600}
-.schema{display:block;width:100%;height:auto;background:var(--bleu);border-radius:14px}.schema text{font-family:Lexend,Verdana,sans-serif;font-size:17px;fill:#fff;text-anchor:middle}
+.schema{display:block;width:100%;height:auto;background:#f7f9fc;border-radius:14px}.schema text{font-family:Lexend,Verdana,sans-serif;font-size:36px;fill:#14183d;text-anchor:middle}.schema .fort{font-size:39px;font-weight:700}.schema .cote{font-size:36px;font-weight:700;fill:#4d5278}.schema .marque{font-size:70px;font-weight:700;fill:#fff}
 .graphe .avance{fill:#1f7a4d}.graphe .recule{fill:#b32408}.graphe .gauche{fill:#2f5fc4}.graphe .droite{fill:#8a3fb0}
