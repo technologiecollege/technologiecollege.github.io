@@ -7,11 +7,11 @@ const melanger = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { con
 // ---------- État, gardé dans l'onglet ----------
 const CLE = 'techno-portail';
 const neuf = x => ({prog: x.prog && numeroter(copie(x.prog)), avant: [], tri: {}, triOk: false, places: [], banque: x.ordre ? melanger([...x.ordre.lignes.keys(), ...x.ordre.pieges.map((_, i) => -1 - i)]) : [], ordreOk: false, q: (x.questions || []).map(() => ({faux: []})), cycle: false, testsOk: false, essais: 0, aide: false, indice: false, fini: false, releve: []});
-const debut = () => ({v: 1, n: Object.fromEntries(Object.entries(PARCOURS).map(([k, p]) => [k, p.missions.map(neuf)]))});
+const debut = () => ({v: 2, n: Object.fromEntries(Object.entries(PARCOURS).map(([k, p]) => [k, p.missions.map(neuf)]))});
 let S = debut();
 try {
   const x = JSON.parse(sessionStorage.getItem(CLE));
-  if (x && x.v === 1 && Object.entries(PARCOURS).every(([k, p]) => x.n[k]?.length === p.missions.length)) {
+  if (x && x.v === 2 && Object.entries(PARCOURS).every(([k, p]) => x.n[k]?.length === p.missions.length)) {
     S = x;
     // Les nouveaux blocs ne doivent pas reprendre un numéro déjà donné.
     for (const l of Object.values(S.n)) for (const r of l) for (const p of [r.prog, ...r.avant].filter(Boolean)) parcourir(p, b => { numero = Math.max(numero, +b.id.slice(1)); });
@@ -25,7 +25,7 @@ let curseur = null, resultats = null, fauxTri = {}, fauxPlaces = [], message = '
 
 // ---------- La simulation ----------
 let partie = null, marche = false, vitesse = 1, dernier = 0, reste = 0, mesure = null, saisie = '';
-const DEMO = numeroter({main: [toujours(jus('telecommande'), ...ouvrir(), att(3), ...fermerSur())]});
+const DEMO = numeroter({main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), att(3), ...fermerSur(), feu('eteindre'))]});
 const programme = () => X ? R.prog : DEMO;
 const LIGNES = () => {
   const c = X?.commandes || ['tele'];
@@ -124,7 +124,7 @@ $('donnees').addEventListener('toggle', graphe);
 // ---------- Les parties d'une mission ----------
 const PARTIES = {
   cycle: () => `<section><p class="${R.cycle ? 'dit ok' : 'consigne'}">${R.cycle ? 'Cycle complet observé.' : 'Pour commencer, appuie sur « Télécommande » et observe un cycle complet, jusqu’à la fermeture.'}</p></section>`,
-  incident: () => `<section><div class="graphe">${chronogramme(simuler(X.prog, X.incident), ['telecommande', 'occupe', 'ouvert', 'ferme', 'moteur'], 20)}</div><div><button class="lien" data-incident>Revoir l’incident en simulation</button></div></section>`,
+  incident: () => `<section><div class="graphe">${chronogramme(simuler(X.prog, X.incident), ['telecommande', 'occupe', 'ouvert', 'ferme', 'moteur', 'feu'], 20)}</div><div><button class="lien" data-incident>Revoir l’incident en simulation</button></div></section>`,
   algo: () => `<section><h3>L’algorithme</h3><ol class="algo">${X.algo.map(([n, t]) => `<li style="padding-left:${n * 1.6}em">${t}</li>`).join('')}</ol></section>`,
   mesures: () => `<section><table><tr><th>Moment</th><th>Luminosité mesurée</th></tr>${X.mesures.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table></section>`,
   modele: () => `<section><h3>Le programme en blocs</h3>${htmlProgramme(MODELE, {capteurs: X.capteurs, fige: true})}</section>`,

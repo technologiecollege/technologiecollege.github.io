@@ -7,12 +7,13 @@ const mot = v => ({t: 'moteur', v}), feu = v => ({t: 'feu', v}), lampe = v => ({
 const att = (s, m) => ({t: 'attendre', s, ...(m && {m})}), jus = c => ({t: 'jusqua', c: typeof c === 'string' ? C(c) : c}), app = nom => ({t: 'appel', nom});
 const trou = (...b) => ({t: 'trou', b}), toujours = (...b) => ({t: 'toujours', b});
 const ouvrir = () => [mot('ouvrir'), jus('ouvert'), mot('arreter')], fermer = () => [mot('fermer'), jus('ferme'), mot('arreter')];
-const simple = (delai = 5) => ({main: [toujours(jus('telecommande'), ...ouvrir(), att(delai), ...fermer())]});
+const simple = (delai = 5) => ({main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), att(delai), ...fermer(), feu('eteindre'))]});
 const surveiller = (...b) => ({t: 'repjusqua', c: C('ferme'), b: [{t: 'si', c: C('occupe'), b}]});
 const fermerSur = () => [mot('fermer'), surveiller(mot('ouvrir'), jus('ouvert'), mot('arreter'), att(3), mot('fermer')), mot('arreter')];
-const fermerFeu = () => [feu('clignoter'), mot('fermer'), jus('ferme'), mot('arreter'), feu('eteindre')];
-const ouvrirFeu = () => [feu('clignoter'), mot('ouvrir'), jus('ouvert'), mot('arreter'), feu('eteindre')];
-const fermerFeuSur = () => [feu('clignoter'), mot('fermer'), surveiller(app('Ouvrir'), att(3), feu('clignoter'), mot('fermer')), mot('arreter'), feu('eteindre')];
+// Le feu clignote dès l'appui sur la télécommande et jusqu'à la fermeture complète : « Ouvrir » le met en marche, « Fermer » l'éteint.
+const fermerFeu = () => [mot('fermer'), jus('ferme'), mot('arreter'), feu('eteindre')];
+const ouvrirFeu = () => [feu('clignoter'), mot('ouvrir'), jus('ouvert'), mot('arreter')];
+const fermerFeuSur = () => [mot('fermer'), surveiller(app('Ouvrir'), att(3), mot('fermer')), mot('arreter'), feu('eteindre')];
 
 const CAPTEURS = {
   telecommande: {nom: 'télécommande appuyée', py: 'telecommande_appuyee()'},
@@ -56,12 +57,15 @@ const essaiVelos = {nom: 'Deux vélos coupent le faisceau, l’un après l’aut
   if (f.length < 2) return 'Le portail ne s’est pas refermé après le premier vélo.';
   return instant(m, h => h.ouvert, f[1].t) === undefined ? 'Le portail ne réagit pas au deuxième vélo.' : instant(m, h => h.ferme && h.moteur === 'arreter', f[1].t) === undefined ? 'Le portail ne se referme pas à la fin.' : '';
 }};
-const essaiFeu = {nom: 'Le feu clignote pendant le mouvement et s’éteint à l’arrêt', duree: 45, actions: [appui], ok: m => {
+// Le feu doit clignoter sans interruption, de l'appui à la dernière fermeture.
+function feuContinu(m) {
   const c = cycle(m); if (typeof c === 'string') return c;
-  if (m.hist.some(h => h.moteur !== 'arreter' && h.feu !== 'clignoter')) return 'Le portail bouge alors que le feu est éteint.';
-  const milieu = m.hist.find(h => h.t > (c.ouvert + c.ferme) / 2);
-  return milieu.feu === 'clignoter' ? 'Le feu clignote encore alors que le portail est arrêté.' : m.hist.at(-1).feu === 'clignoter' ? 'Le feu clignote encore après la fermeture.' : '';
-}};
+  const appui = instant(m, h => h.telecommande), fin = m.hist.findLast(h => h.moteur === 'fermer').t;
+  if (m.hist.find(h => h.t > appui + .1).feu !== 'clignoter') return 'Le feu ne clignote pas dès l’appui sur la télécommande.';
+  if (m.hist.some(h => h.t > appui + .1 && h.t < fin && h.feu !== 'clignoter')) return 'Le feu s’éteint avant la fermeture complète.';
+  return m.hist.at(-1).feu === 'clignoter' ? 'Le feu clignote encore après la fermeture.' : '';
+}
+const essaiFeu = {nom: 'Le feu clignote dès l’appui et jusqu’à la fermeture complète', duree: 45, actions: [appui], ok: feuContinu};
 const eclaire = (lum, nom, veut) => ({nom, duree: 40, depart: {lum}, actions: [appui], ok: m => {
   const c = cycle(m); if (typeof c === 'string') return c;
   const l = m.hist.find(h => h.t > c.debut + 1).lampe === 'allumer';
@@ -71,7 +75,7 @@ const eclaire = (lum, nom, veut) => ({nom, duree: 40, depart: {lum}, actions: [a
 const taper = (t, c) => [t, m => m.taper(c)];
 
 const DIGICODE = 'Le visiteur tape un code à 4 chiffres. Si le code est 2580, le portail s’ouvre, attend 5 secondes et se referme. Sinon, le programme compte une erreur. À la 3e erreur, l’alarme sonne pendant 5 secondes et le compte repart à zéro. Un bon code remet aussi le compte à zéro.';
-const SECURITE = [jus('telecommande'), ...ouvrir(), att(5)];
+const SECURITE = [jus('telecommande'), feu('clignoter'), ...ouvrir(), att(5)];
 
 const PARCOURS = {
   '5e': {verbe: 'Lire et régler', texte: 'Le programme est fourni. Tu l’observes, tu l’expliques avec des phrases, puis tu changes ses réglages.',
@@ -79,33 +83,33 @@ const PARCOURS = {
     missions: [
       {nom: 'Observer', repere: 0, texte: 'Voici le programme d’un portail coulissant. Le bloc en cours d’exécution est entouré en jaune.', commandes: ['tele', 'voiture'], prog: simple(), parties: ['cycle', 'prog', 'tri'],
        tri: {consigne: 'Pour chaque information, dis si le programme l’utilise (elle vient d’un capteur ou d’un bouton) ou s’il la produit (c’est un ordre envoyé).', cases: ['Utilisée', 'Produite'],
-         items: [['L’appui sur la télécommande', 0], ['L’ordre donné au moteur : ouvrir, fermer ou arrêter', 1], ['Le signal « portail ouvert »', 0], ['Le signal « portail fermé »', 0]]},
-       indice: 'Cherche dans le programme : après « attendre jusqu’à », le programme lit une information. Dans un bloc bleu « moteur », il donne un ordre.',
+         items: [['L’appui sur la télécommande', 0], ['L’ordre donné au moteur : ouvrir, fermer ou arrêter', 1], ['L’ordre donné au feu : clignoter ou s’éteindre', 1], ['Le signal « portail ouvert »', 0], ['Le signal « portail fermé »', 0]]},
+       indice: 'Cherche dans le programme : après « attendre jusqu’à », le programme lit une information. Dans un bloc bleu « moteur » ou « feu », il donne un ordre.',
        bravo: 'Les données utilisées sont les entrées du programme. Les données produites sont ses sorties.'},
       {nom: 'Expliquer', repere: 1, texte: 'Un algorithme décrit le programme avec des phrases, dans l’ordre. Reconstitue celui du portail.', commandes: ['tele', 'voiture'], prog: simple(), parties: ['prog', 'ordre', 'questions'],
-       ordre: {lignes: ['Attendre que quelqu’un appuie sur la télécommande.', 'Faire tourner le moteur pour ouvrir.', 'Quand le portail est ouvert, arrêter le moteur.', 'Attendre 5 secondes.', 'Faire tourner le moteur pour fermer.', 'Quand le portail est fermé, arrêter le moteur.'], retraits: [0, 0, 0, 0, 0, 0], pieges: []},
+       ordre: {lignes: ['Attendre que quelqu’un appuie sur la télécommande.', 'Faire clignoter le feu et tourner le moteur pour ouvrir.', 'Quand le portail est ouvert, arrêter le moteur.', 'Attendre 5 secondes.', 'Faire tourner le moteur pour fermer.', 'Quand le portail est fermé, arrêter le moteur et éteindre le feu.'], retraits: [0, 0, 0, 0, 0, 0], pieges: []},
        questions: [{q: 'Que fait le programme après la dernière ligne ?', choix: ['Il s’arrête pour toujours.', 'Il recommence et attend un nouvel appui.', 'Il rouvre aussitôt le portail.'], bon: 1, dit: 'Le bloc « répéter indéfiniment » fait recommencer le programme au début.'}],
        indice: 'Lance le programme, appuie sur la télécommande et suis le bloc entouré en jaune : lis les phrases dans le même ordre.',
        bravo: 'Un programme et son algorithme disent la même chose : l’un pour la machine, l’autre pour les humains.'},
       {nom: 'Régler l’attente', repere: 2, texte: 'Besoin : une personne avec une poussette doit avoir le temps de passer, mais le portail ne doit pas rester ouvert plus de 20 secondes.', consigne: 'Teste le programme avec la poussette, puis change le nombre entouré.', commandes: ['tele', 'poussette', 'voiture'],
-       prog: {main: [toujours(jus('telecommande'), ...ouvrir(), att(2, 1), ...fermer())]}, solution: {main: [toujours(jus('telecommande'), ...ouvrir(), att(12, 1), ...fermer())]}, releve: true, parties: ['prog', 'tests', 'releve', 'questions'],
+       prog: {main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), att(2, 1), ...fermer(), feu('eteindre'))]}, solution: {main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), att(12, 1), ...fermer(), feu('eteindre'))]}, releve: true, parties: ['prog', 'tests', 'releve', 'questions'],
        essais: [
          {nom: 'La personne avec la poussette a le temps de passer', duree: 60, actions: [[0, m => m.arriver('poussette')], appui], ok: m => m.hist.some(h => h.moteur === 'fermer' && h.occupe) ? 'Le portail commence à se fermer alors que la poussette est encore dans le passage.' : !m.sortis.includes('poussette') ? 'Le portail se referme avant que la poussette ait pu passer.' : ''},
          {nom: 'Le portail ne reste pas ouvert plus de 20 secondes', duree: 100, actions: [appui], ok: m => { const c = cycle(m); if (typeof c === 'string') return 'Le portail reste ouvert beaucoup trop longtemps.'; return c.ferme - c.ouvert > 20.2 ? `Le portail reste ouvert ${secondes(c.ferme - c.ouvert)}.` : ''; }}],
        questions: [{q: 'Si on règle l’attente sur 60 secondes, que se passe-t-il ?', choix: ['Le portail s’ouvre plus lentement.', 'Le portail reste ouvert une minute : n’importe qui peut entrer.', 'Le portail ne s’ouvre plus.'], bon: 1, dit: 'Ce réglage change seulement la durée pendant laquelle le portail reste ouvert.'}],
        indice: 'Compte le temps que met la poussette pour traverser après l’ouverture, puis choisis une attente un peu plus longue.',
        bravo: 'Tu as changé un paramètre, et le comportement du portail a changé. Le reste du programme est resté le même.'},
-      {nom: 'Prévenir', repere: 3, texte: 'Besoin : le feu doit clignoter de 2 à 5 secondes avant que le portail bouge, puis pendant tout le mouvement.', consigne: 'Vérifie d’abord si le programme répond au besoin. Corrige ensuite les réglages entourés.', commandes: ['tele', 'voiture'],
+      {nom: 'Prévenir', repere: 3, texte: 'Besoin : le feu doit clignoter dès l’appui sur la télécommande, de 2 à 5 secondes avant que le portail bouge, et jusqu’à la fermeture complète.', consigne: 'Vérifie d’abord si le programme répond au besoin. Corrige ensuite les réglages entourés.', commandes: ['tele', 'voiture'],
        prog: {main: [toujours(jus('telecommande'), {...feu('eteindre'), m: 1}, att(0, 1), ...ouvrir(), att(5), ...fermer(), feu('eteindre'))]}, solution: {main: [toujours(jus('telecommande'), {...feu('clignoter'), m: 1}, att(3, 1), ...ouvrir(), att(5), ...fermer(), feu('eteindre'))]}, parties: ['prog', 'tests'],
        essais: [
          {nom: 'Le feu clignote de 2 à 5 secondes avant l’ouverture', duree: 60, actions: [appui], ok: m => { const c = cycle(m); if (typeof c === 'string') return c; const f = instant(m, h => h.feu === 'clignoter'); if (f === undefined || f > c.debut) return 'Le portail bouge sans que le feu ait prévenu.'; const d = c.debut - f; return d < 1.9 ? `Le feu ne prévient que ${secondes(d)} avant.` : d > 5.2 ? `Le feu clignote ${secondes(d)} avant : c’est trop long.` : ''; }},
-         {nom: 'Le feu clignote pendant tout le mouvement', duree: 60, actions: [appui], ok: m => { const c = cycle(m); if (typeof c === 'string') return c; return m.hist.some(h => h.moteur !== 'arreter' && h.feu !== 'clignoter') ? 'Le portail bouge alors que le feu est éteint.' : ''; }},
+         {nom: 'Le feu clignote dès l’appui et jusqu’à la fermeture complète', duree: 60, actions: [appui], ok: feuContinu},
          {nom: 'Le feu est éteint quand le portail est refermé', duree: 60, actions: [appui], ok: m => { const c = cycle(m); return typeof c === 'string' ? c : m.hist.at(-1).feu === 'clignoter' ? 'Le feu clignote encore.' : ''; }}],
        indice: 'Il y a deux réglages à changer : l’ordre donné au feu, et la durée juste après.',
        bravo: 'Tu as testé un programme, trouvé ce qui ne répondait pas au besoin, puis corrigé.'},
       {nom: 'Éclairer la nuit', repere: 3, texte: 'Besoin : la lampe doit s’allumer la nuit et à la tombée de la nuit, mais pas sous un ciel gris ni au soleil.', consigne: 'Le capteur a mesuré la luminosité à quatre moments. Sers-toi de ces mesures pour régler le nombre entouré.', commandes: ['tele', 'lumiere'],
        mesures: [['Nuit', '10 %'], ['Tombée de la nuit', '25 %'], ['Ciel gris', '50 %'], ['Plein soleil', '90 %']],
-       prog: {main: [toujours(jus('telecommande'), {t: 'si', c: {l: [{s: 'lumiere', o: '<', v: 80, m: 1}]}, b: [lampe('allumer')]}, ...ouvrir(), att(5), ...fermer(), lampe('eteindre'))]}, solution: {main: [toujours(jus('telecommande'), {t: 'si', c: {l: [{s: 'lumiere', o: '<', v: 35, m: 1}]}, b: [lampe('allumer')]}, ...ouvrir(), att(5), ...fermer(), lampe('eteindre'))]}, parties: ['mesures', 'prog', 'tests', 'questions'],
+       prog: {main: [toujours(jus('telecommande'), feu('clignoter'), {t: 'si', c: {l: [{s: 'lumiere', o: '<', v: 80, m: 1}]}, b: [lampe('allumer')]}, ...ouvrir(), att(5), ...fermer(), feu('eteindre'), lampe('eteindre'))]}, solution: {main: [toujours(jus('telecommande'), feu('clignoter'), {t: 'si', c: {l: [{s: 'lumiere', o: '<', v: 35, m: 1}]}, b: [lampe('allumer')]}, ...ouvrir(), att(5), ...fermer(), feu('eteindre'), lampe('eteindre'))]}, parties: ['mesures', 'prog', 'tests', 'questions'],
        essais: [eclaire(10, 'Nuit : la lampe s’allume', true), eclaire(25, 'Tombée de la nuit : la lampe s’allume', true), eclaire(50, 'Ciel gris : la lampe reste éteinte', false), eclaire(90, 'Plein soleil : la lampe reste éteinte', false)],
        questions: [{q: 'Si on règle le nombre sur 5, que fait la lampe la nuit ?', choix: ['Elle s’allume, car il fait nuit.', 'Elle reste éteinte, car 10 n’est pas plus petit que 5.', 'Elle clignote.'], bon: 1, dit: 'Le programme ne sait pas qu’il fait nuit : il compare seulement la mesure au nombre choisi, appelé seuil.'}],
        indice: 'Le nombre doit être plus grand que 25, pour allumer à la tombée de la nuit, sans dépasser 50.',
@@ -122,31 +126,31 @@ const PARCOURS = {
          {q: 'Quelle modification faut-il apporter ?', choix: ['Attendre plus longtemps avant de fermer.', 'Arrêter le moteur quand le portail est fermé.', 'Pendant la fermeture, rouvrir si le passage est occupé.'], bon: 2, dit: 'Attendre plus longtemps rend l’accident moins fréquent, mais ne l’empêche pas.'}],
        indice: 'Repère sur le graphique le moment où « passage occupé » s’allume, puis regarde la ligne « moteur » au même moment.',
        bravo: 'Les données montrent que le capteur marche : c’est le programme qu’il faut modifier. Tu le feras à la mission 3.'},
-      {nom: 'Traduire l’algorithme', repere: 1, texte: 'Voici l’algorithme. Complète les deux zones vides pour que le programme fasse la même chose.', commandes: ['tele', 'voiture'], palette: ['moteur', 'feu', 'attendre', 'jusqua'], capteurs: ['telecommande', 'ouvert', 'ferme'],
-       algo: [[0, 'Répéter indéfiniment :'], [1, 'Attendre l’appui sur la télécommande.'], [1, 'Ouvrir le portail, et arrêter le moteur quand il est ouvert.'], [1, 'Attendre 5 secondes.'], [1, 'Fermer le portail, et arrêter le moteur quand il est fermé.']],
-       prog: {main: [toujours(jus('telecommande'), trou(), att(5), trou())]}, solution: {main: [toujours(jus('telecommande'), trou(...ouvrir()), att(5), trou(...fermer()))]}, parties: ['algo', 'prog', 'tests'],
+      {nom: 'Traduire l’algorithme', repere: 1, texte: 'Voici l’algorithme. Complète les deux zones vides pour que le programme fasse la même chose.', commandes: ['tele', 'voiture'], palette: ['moteur', 'attendre', 'jusqua'], capteurs: ['telecommande', 'ouvert', 'ferme'],
+       algo: [[0, 'Répéter indéfiniment :'], [1, 'Attendre l’appui sur la télécommande.'], [1, 'Faire clignoter le feu.'], [1, 'Ouvrir le portail, et arrêter le moteur quand il est ouvert.'], [1, 'Attendre 5 secondes.'], [1, 'Fermer le portail, et arrêter le moteur quand il est fermé.'], [1, 'Éteindre le feu.']],
+       prog: {main: [toujours(jus('telecommande'), feu('clignoter'), trou(), att(5), trou(), feu('eteindre'))]}, solution: {main: [toujours(jus('telecommande'), feu('clignoter'), trou(...ouvrir()), att(5), trou(...fermer()), feu('eteindre'))]}, parties: ['algo', 'prog', 'tests'],
        essais: [essaiCycle, {nom: 'Un deuxième appui relance un cycle complet', duree: 80, actions: [appui, [35, m => m.appuyer()]], ok: m => { const c = cycle(m, 35); return typeof c === 'string' ? 'Deuxième appui. ' + c : ''; }},
          {nom: 'La voiture a le temps de sortir', duree: 45, actions: [[0, m => m.arriver('voiture')], appui], ok: m => bonCycle(m) || (m.sortis.includes('voiture') ? '' : 'La voiture n’a pas pu sortir.')}],
        indice: 'Chaque zone demande trois blocs : lancer le moteur, attendre jusqu’à ce qu’un capteur réponde, arrêter le moteur.',
        bravo: 'Une phrase de l’algorithme peut demander plusieurs blocs.'},
-      {nom: 'Éviter les chocs', repere: 2, texte: 'Besoin : si quelqu’un passe pendant la fermeture, le portail doit se rouvrir complètement, puis se refermer quand la voie est libre.', consigne: 'Choisis la condition et complète la zone vide.', commandes: ['tele', 'velo', 'voiture'], palette: ['moteur', 'attendre', 'jusqua', 'feu'], capteurs: ['telecommande', 'ouvert', 'ferme', 'occupe'],
-       prog: {main: [toujours(...SECURITE, mot('fermer'), {t: 'repjusqua', c: C('ferme'), b: [{t: 'si', c: {l: [{s: ''}], m: 1, fixe: 1}, b: [trou()]}]}, mot('arreter'))]},
-       solution: {main: [toujours(...SECURITE, mot('fermer'), {t: 'repjusqua', c: C('ferme'), b: [{t: 'si', c: {l: [{s: 'occupe'}], m: 1, fixe: 1}, b: [trou(mot('ouvrir'), jus('ouvert'), mot('arreter'), att(3), mot('fermer'))]}]}, mot('arreter'))]}, parties: ['prog', 'tests'],
+      {nom: 'Éviter les chocs', repere: 2, texte: 'Besoin : si quelqu’un passe pendant la fermeture, le portail doit se rouvrir complètement, puis se refermer quand la voie est libre.', consigne: 'Choisis la condition et complète la zone vide.', commandes: ['tele', 'velo', 'voiture'], palette: ['moteur', 'attendre', 'jusqua'], capteurs: ['telecommande', 'ouvert', 'ferme', 'occupe'],
+       prog: {main: [toujours(...SECURITE, mot('fermer'), {t: 'repjusqua', c: C('ferme'), b: [{t: 'si', c: {l: [{s: ''}], m: 1, fixe: 1}, b: [trou()]}]}, mot('arreter'), feu('eteindre'))]},
+       solution: {main: [toujours(...SECURITE, mot('fermer'), {t: 'repjusqua', c: C('ferme'), b: [{t: 'si', c: {l: [{s: 'occupe'}], m: 1, fixe: 1}, b: [trou(mot('ouvrir'), jus('ouvert'), mot('arreter'), att(3), mot('fermer'))]}]}, mot('arreter'), feu('eteindre'))]}, parties: ['prog', 'tests'],
        essais: [essaiCycle, essaiVelo, essaiVelos],
        indice: 'Dans la zone vide : rouvrir complètement, attendre un peu, puis redonner l’ordre de fermer. Sans ce dernier bloc, le portail reste ouvert.',
        bravo: 'La boucle « répéter jusqu’à » lit le capteur sans arrêt pendant la fermeture. C’est ce qui rend le portail sûr.'},
       {nom: 'Attendre le bon moment', repere: 2, texte: 'Besoin : le portail reste ouvert au moins 5 secondes, et il ne commence pas à se fermer tant que le passage est occupé.', consigne: 'Complète la condition du bloc entouré. « NON » inverse une information.', commandes: ['tele', 'velo', 'voiture'], capteurs: ['telecommande', 'ouvert', 'ferme', 'occupe', 'chrono'],
-       prog: {main: [toujours(jus('telecommande'), ...ouvrir(), {t: 'chrono0'}, jus({l: [{s: ''}, {s: ''}], op: 'ou', m: 1}), ...fermerSur())]},
-       solution: {main: [toujours(jus('telecommande'), ...ouvrir(), {t: 'chrono0'}, jus({l: [{s: 'occupe', n: true}, {s: 'chrono', o: '>', v: 5}], op: 'et', m: 1}), ...fermerSur())]}, parties: ['prog', 'tests', 'questions'],
+       prog: {main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), {t: 'chrono0'}, jus({l: [{s: ''}, {s: ''}], op: 'ou', m: 1}), ...fermerSur(), feu('eteindre'))]},
+       solution: {main: [toujours(jus('telecommande'), feu('clignoter'), ...ouvrir(), {t: 'chrono0'}, jus({l: [{s: 'occupe', n: true}, {s: 'chrono', o: '>', v: 5}], op: 'et', m: 1}), ...fermerSur(), feu('eteindre'))]}, parties: ['prog', 'tests', 'questions'],
        essais: [
          {nom: 'Sans passage : ouvert au moins 5 secondes, puis fermeture', duree: 60, actions: [appui], ok: m => { const c = cycle(m); if (typeof c === 'string') return c; const d = c.ferme - c.ouvert; return d < 4.8 ? `Le portail ne reste ouvert que ${secondes(d)}.` : d > 20 ? `Le portail reste ouvert ${secondes(d)} : c’est trop long.` : ''; }},
          {nom: 'Un vélo reste 12 secondes dans le passage : le portail attend', duree: 70, actions: [appui, [m => m.pos >= 100, m => m.poser(12)]], ok: m => { const x = m.hist.find(h => h.moteur === 'fermer' && h.occupe); if (x) return 'Le portail commence à se fermer alors que le vélo est encore là.'; return bonCycle(m); }}],
        questions: [{q: 'Pourquoi « ou » ne convient-il pas ici ?', choix: ['Une seule des deux conditions suffirait pour lancer la fermeture.', 'Il faudrait trois conditions.', '« ou » ne marche qu’avec des nombres.'], bon: 0, dit: 'Avec « et », les deux conditions doivent être vraies en même temps.'}],
        indice: 'Écris les deux conditions du besoin : le passage n’est PAS occupé, le chronomètre dépasse 5. Faut-il les deux, ou une seule ?',
        bravo: 'Tu as combiné un capteur et un chronomètre avec les opérateurs « et » et « non ».'},
-      {nom: 'Ajouter le mode piéton', repere: 3, texte: 'Besoin : la télécommande a maintenant deux boutons. « Voiture » ouvre tout le portail. « Piéton » l’ouvre seulement d’un tiers à la moitié. L’ouverture complète dure 6 secondes.', consigne: 'Complète les conditions et la zone vide.', commandes: ['tele', 'bpieton', 'pieton', 'voiture', 'velo'], palette: ['moteur', 'attendre', 'jusqua', 'feu'], capteurs: ['telecommande', 'pieton', 'ouvert', 'ferme', 'occupe'],
-       prog: {main: [toujours(jus({l: [{s: 'telecommande'}, {s: ''}], op: 'et', m: 1, fixe: 1}), {t: 'si', c: {l: [{s: ''}], m: 1, fixe: 1}, b: [trou()], e: ouvrir()}, att(8), mot('fermer'), surveiller(mot('ouvrir'), jus({l: [{s: 'occupe', n: true}]}), mot('fermer')), mot('arreter'))]},
-       solution: {main: [toujours(jus({l: [{s: 'telecommande'}, {s: 'pieton'}], op: 'ou', m: 1, fixe: 1}), {t: 'si', c: {l: [{s: 'pieton'}], m: 1, fixe: 1}, b: [trou(mot('ouvrir'), att(2.5), mot('arreter'))], e: ouvrir()}, att(8), mot('fermer'), surveiller(mot('ouvrir'), jus({l: [{s: 'occupe', n: true}]}), mot('fermer')), mot('arreter'))]}, parties: ['prog', 'tests'],
+      {nom: 'Ajouter le mode piéton', repere: 3, texte: 'Besoin : la télécommande a maintenant deux boutons. « Voiture » ouvre tout le portail. « Piéton » l’ouvre seulement d’un tiers à la moitié. L’ouverture complète dure 6 secondes.', consigne: 'Complète les conditions et la zone vide.', commandes: ['tele', 'bpieton', 'pieton', 'voiture', 'velo'], palette: ['moteur', 'attendre', 'jusqua'], capteurs: ['telecommande', 'pieton', 'ouvert', 'ferme', 'occupe'],
+       prog: {main: [toujours(jus({l: [{s: 'telecommande'}, {s: ''}], op: 'et', m: 1, fixe: 1}), feu('clignoter'), {t: 'si', c: {l: [{s: ''}], m: 1, fixe: 1}, b: [trou()], e: ouvrir()}, att(8), mot('fermer'), surveiller(mot('ouvrir'), jus({l: [{s: 'occupe', n: true}]}), mot('fermer')), mot('arreter'), feu('eteindre'))]},
+       solution: {main: [toujours(jus({l: [{s: 'telecommande'}, {s: 'pieton'}], op: 'ou', m: 1, fixe: 1}), feu('clignoter'), {t: 'si', c: {l: [{s: 'pieton'}], m: 1, fixe: 1}, b: [trou(mot('ouvrir'), att(2.5), mot('arreter'))], e: ouvrir()}, att(8), mot('fermer'), surveiller(mot('ouvrir'), jus({l: [{s: 'occupe', n: true}]}), mot('fermer')), mot('arreter'), feu('eteindre'))]}, parties: ['prog', 'tests'],
        essais: [
          {nom: 'Bouton « Voiture » : ouverture complète, puis fermeture', duree: 50, actions: [[0, m => m.arriver('voiture')], appui], ok: m => bonCycle(m) || (m.sortis.includes('voiture') ? '' : 'La voiture n’a pas pu sortir.')},
          {nom: 'Bouton « Piéton » : ouverture d’un tiers à la moitié', duree: 50, actions: [[1, m => m.appuyerPieton()]], ok: m => { const max = Math.max(...m.hist.map(h => h.pos)); if (!max) return 'Le portail ne s’ouvre pas avec le bouton « Piéton ».'; if (max < 30) return `Le portail ne s’ouvre qu’à ${Math.round(max)} %.`; if (max > 55) return `Le portail s’ouvre à ${Math.round(max)} % : c’est trop pour un piéton.`; return m.hist.at(-1).ferme ? '' : 'Le portail ne se referme pas après le passage.'; }},
@@ -157,14 +161,14 @@ const PARCOURS = {
   '3e': {verbe: 'Concevoir et programmer', texte: 'Le portail reçoit de nouvelles fonctionnalités. Tu détermines les données, tu conçois l’algorithme, puis tu écris un programme structuré.',
     reperes: ['Traduire un algorithme en un programme structuré, avec des appels de sous-programmes.', 'Modifier, tester et mettre au point le programme associé à une fonctionnalité.', 'Déterminer les données utilisées et produites par un programme associé à une fonctionnalité.', 'Concevoir un algorithme répondant au besoin visé.', 'Programmer un algorithme lié à une nouvelle fonctionnalité, avec une interaction entre un humain et une machine.', 'Faire le lien entre la programmation par blocs et la programmation textuelle.'],
     missions: [
-      {nom: 'Créer des sous-programmes', repere: 0, texte: 'Un sous-programme est une suite de blocs qui porte un nom. Le programme principal est déjà écrit : il appelle « Ouvrir » et « Fermer », qui sont vides.', consigne: 'Écris les deux sous-programmes. Le feu doit clignoter pendant le mouvement et s’éteindre à l’arrêt.', commandes: ['tele', 'voiture'], palette: ['moteur', 'feu', 'attendre', 'jusqua', 'si', 'repjusqua'], capteurs: ['telecommande', 'ouvert', 'ferme', 'occupe'],
+      {nom: 'Créer des sous-programmes', repere: 0, texte: 'Un sous-programme est une suite de blocs qui porte un nom. Le programme principal est déjà écrit : il appelle « Ouvrir » et « Fermer », qui sont vides.', consigne: 'Écris les deux sous-programmes. Le feu doit clignoter dès l’appui sur la télécommande et s’éteindre quand le portail est refermé.', commandes: ['tele', 'voiture'], palette: ['moteur', 'feu', 'attendre', 'jusqua', 'si', 'repjusqua'], capteurs: ['telecommande', 'ouvert', 'ferme', 'occupe'],
        prog: {main: [toujours(jus('telecommande'), app('Ouvrir'), att(5), app('Fermer'))], defs: {Ouvrir: [trou()], Fermer: [trou()]}}, solution: {main: [toujours(jus('telecommande'), app('Ouvrir'), att(5), app('Fermer'))], defs: {Ouvrir: [trou(...ouvrirFeu())], Fermer: [trou(...fermerFeu())]}}, parties: ['prog', 'tests'],
        essais: [essaiCycle, essaiFeu], python: true,
-       indice: 'Chaque sous-programme suit le même ordre : feu, moteur, attendre le bon capteur, arrêter le moteur, éteindre le feu.',
+       indice: '« Ouvrir » : faire clignoter le feu, lancer le moteur, attendre le bon capteur, arrêter le moteur. « Fermer » : lancer le moteur, attendre l’autre capteur, arrêter le moteur, éteindre le feu.',
        bravo: 'Le programme principal tient en quatre lignes et se lit comme une phrase : c’est l’intérêt des sous-programmes.'},
-      {nom: 'Sécuriser « Fermer »', repere: 1, texte: 'Besoin : si quelqu’un passe pendant la fermeture, le portail se rouvre complètement, puis se referme. Le feu clignote à chaque mouvement.', consigne: 'Seul le sous-programme « Fermer » est à modifier. Tu peux y appeler « Ouvrir ».', commandes: ['tele', 'velo', 'voiture'], palette: ['moteur', 'feu', 'attendre', 'jusqua', 'si', 'repjusqua', 'Ouvrir', 'Fermer'], capteurs: ['telecommande', 'ouvert', 'ferme', 'occupe'],
+      {nom: 'Sécuriser « Fermer »', repere: 1, texte: 'Besoin : si quelqu’un passe pendant la fermeture, le portail se rouvre complètement, puis se referme. Le feu clignote jusqu’à la fermeture complète.', consigne: 'Seul le sous-programme « Fermer » est à modifier. Tu peux y appeler « Ouvrir ».', commandes: ['tele', 'velo', 'voiture'], palette: ['moteur', 'feu', 'attendre', 'jusqua', 'si', 'repjusqua', 'Ouvrir', 'Fermer'], capteurs: ['telecommande', 'ouvert', 'ferme', 'occupe'],
        prog: {main: [toujours(jus('telecommande'), app('Ouvrir'), att(5), app('Fermer'))], defs: {Fermer: [trou(...fermerFeu())], Ouvrir: ouvrirFeu()}}, solution: {main: [toujours(jus('telecommande'), app('Ouvrir'), att(5), app('Fermer'))], defs: {Fermer: [trou(...fermerFeuSur())], Ouvrir: ouvrirFeu()}}, parties: ['prog', 'tests'],
-       essais: [essaiCycle, essaiVelo, essaiVelos, {...essaiVelo, nom: 'Le feu clignote à chaque mouvement, même après une réouverture', ok: m => essaiVelo.ok(m) || (m.hist.some(h => h.moteur !== 'arreter' && h.feu !== 'clignoter') ? 'Le portail bouge alors que le feu est éteint.' : m.hist.at(-1).feu === 'clignoter' ? 'Le feu clignote encore après la fermeture.' : '')}], python: true,
+       essais: [essaiCycle, essaiVelo, essaiVelos, {...essaiVelo, nom: 'Avec un vélo, le feu clignote dès l’appui et jusqu’à la fermeture complète', ok: m => essaiVelo.ok(m) || feuContinu(m)}], python: true,
        indice: 'Le bloc « attendre jusqu’à portail fermé » ne surveille rien d’autre. Remplace-le par « répéter jusqu’à portail fermé », avec un « si passage occupé » à l’intérieur.',
        bravo: 'Tu as amélioré un sous-programme sans toucher au reste du programme.'},
       {nom: 'Digicode : les données', repere: 2, texte: 'Nouvelle fonctionnalité. ' + DIGICODE, commandes: ['digicode'], prog: null, parties: ['tri'],
@@ -188,9 +192,9 @@ const PARCOURS = {
        python: true, indice: 'Structure : attendre le code, puis un « si… sinon ». Dans « sinon », ajoute 1 à erreurs, puis un deuxième « si ». Le bloc « + » ajoute une condition si tu en as besoin.',
        bravo: 'Tu as conçu et programmé une fonctionnalité complète, avec une variable et des sous-programmes.'},
       {nom: 'Des blocs au Python', repere: 5, texte: 'Le même programme peut s’écrire avec du texte, ici en Python. Il ajoute l’éclairage : la lampe s’allume si la luminosité est inférieure à 30 %.', consigne: 'Compare les blocs et le texte, puis complète le programme en Python. C’est lui qui pilote le portail.', commandes: ['tele', 'lumiere'], capteurs: ['telecommande', 'ouvert', 'ferme', 'occupe', 'lumiere'],
-       modele: {main: [toujours(jus('telecommande'), {t: 'si', c: {l: [{s: 'lumiere', o: '<', v: 30}]}, b: [lampe('allumer')]}, app('Ouvrir'), att(5), app('Fermer'), lampe('eteindre'))], defs: {Ouvrir: ouvrir(), Fermer: fermer()}},
-       prog: {main: [toujours(jus('telecommande'), {t: 'si', c: {l: [{s: 'lumiere', o: '', v: '', m: 1}]}, b: [{...lampe(''), m: 1}]}, app('Ouvrir'), att(5), app('Fermer'), lampe('eteindre'))], defs: {Ouvrir: ouvrir(), Fermer: [{...mot(''), m: 1}, jus({l: [{s: ''}], m: 1, fixe: 1}), mot('arreter')]}},
-       solution: {main: [toujours(jus('telecommande'), {t: 'si', c: {l: [{s: 'lumiere', o: '<', v: 30, m: 1}]}, b: [{...lampe('allumer'), m: 1}]}, app('Ouvrir'), att(5), app('Fermer'), lampe('eteindre'))], defs: {Ouvrir: ouvrir(), Fermer: [{...mot('fermer'), m: 1}, jus({l: [{s: 'ferme'}], m: 1, fixe: 1}), mot('arreter')]}},
+       modele: {main: [toujours(jus('telecommande'), {t: 'si', c: {l: [{s: 'lumiere', o: '<', v: 30}]}, b: [lampe('allumer')]}, app('Ouvrir'), att(5), app('Fermer'), lampe('eteindre'))], defs: {Ouvrir: ouvrirFeu(), Fermer: fermerFeu()}},
+       prog: {main: [toujours(jus('telecommande'), {t: 'si', c: {l: [{s: 'lumiere', o: '', v: '', m: 1}]}, b: [{...lampe(''), m: 1}]}, app('Ouvrir'), att(5), app('Fermer'), lampe('eteindre'))], defs: {Ouvrir: ouvrirFeu(), Fermer: [{...mot(''), m: 1}, jus({l: [{s: ''}], m: 1, fixe: 1}), mot('arreter'), feu('eteindre')]}},
+       solution: {main: [toujours(jus('telecommande'), {t: 'si', c: {l: [{s: 'lumiere', o: '<', v: 30, m: 1}]}, b: [{...lampe('allumer'), m: 1}]}, app('Ouvrir'), att(5), app('Fermer'), lampe('eteindre'))], defs: {Ouvrir: ouvrirFeu(), Fermer: [{...mot('fermer'), m: 1}, jus({l: [{s: 'ferme'}], m: 1, fixe: 1}), mot('arreter'), feu('eteindre')]}},
        parties: ['modele', 'texte', 'tests', 'questions'],
        essais: [essaiCycle, eclaire(10, 'La nuit, la lampe s’allume', true), eclaire(29, 'À 29 %, la lampe s’allume', true), eclaire(60, 'En journée, la lampe reste éteinte', false)],
        questions: [{q: 'Comment Python sait-il quelles lignes sont à l’intérieur d’une boucle ?', choix: ['Grâce au décalage au début des lignes.', 'Grâce à la couleur des mots.', 'Grâce au nombre de lignes.'], bon: 0, dit: 'Ce décalage s’appelle l’indentation. Il joue le même rôle que la forme en « C » des blocs.'},
