@@ -1,7 +1,7 @@
 // Le terrain et le robot, vus de dessus. 1 cm = 5 unités du dessin. Le sol est refait seulement quand le terrain ou les cartons changent.
 const Scene = (() => {
   const E = 5, COULEURS = {rouge: '#ff3b2f', verte: '#2fd06b', bleue: '#3f8bff', eteinte: '#dfe3ee'};
-  // Le robot sur le terrain, avant vers la droite, aux proportions du vrai mBot. Le bouton est à l'avant, côté droit du robot (vers le bas ici).
+  // Le robot sur le terrain, avant vers la droite, aux proportions du vrai mBot. Le bouton est à l'avant, côté gauche du robot (vers le haut ici).
   const vis = (x, y) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#8d95a3" stroke="#e6eaf0" stroke-width="1"/><path d="M${x - 1.2} ${y}h2.4M${x} ${y - 1.2}v2.4" stroke="#e6eaf0" stroke-width=".8"/>`;
   const robot = () => `<ellipse cx="12" cy="6" rx="50" ry="36" fill="#0002"/><g stroke="#0c0e1a" stroke-width="1.5" stroke-linejoin="round">
     ${[-34, 22].map(y => `<rect x="-19" y="${y}" width="38" height="12" rx="4" fill="#34363c"/><path d="M-18 ${y + 4}h36M-18 ${y + 8}h36" stroke-width="1"/>`).join('')}
@@ -11,9 +11,9 @@ const Scene = (() => {
     <rect x="-28" y="-19" width="54" height="38" rx="4" fill="#b3bdca"/></g><rect x="-26" y="-17" width="50" height="34" rx="3" fill="none" stroke="#e6eaf0" stroke-width="1.5"/>
     ${vis(-21, -13)}${vis(-21, 13)}${vis(11, -11)}${vis(21, -14)}${vis(11, 11)}${vis(21, 14)}
     <circle class="halo-led" fill="none" cx="14" cy="-5" r="11"/><circle class="halo-led" fill="none" cx="14" cy="5" r="11"/><rect class="led" fill="#2fd06b" x="11" y="-8" width="6" height="6" rx="1" stroke="#0c0e1a"/><rect class="led" fill="#2fd06b" x="11" y="2" width="6" height="6" rx="1" stroke="#0c0e1a"/>
-    <circle class="bouton-robot" cx="16.5" cy="13" r="2.8" fill="#14161c" stroke="#e6eaf0" stroke-width=".8"/>
+    <circle class="bouton-robot" cx="16.5" cy="-13" r="2.8" fill="#14161c" stroke="#e6eaf0" stroke-width=".8"/>
     <circle cx="49" cy="-5" r="2.2" fill="#ff2a2a"/><circle cx="49" cy="5" r="2.2" fill="#ff2a2a"/>`;
-  // Le schéma légendé : d'après l'image fournie par le professeur, avant vers le bas. Le côté droit du robot est donc à gauche du dessin.
+  // Le schéma légendé : d'après l'image fournie par le professeur, avant vers le bas. Le côté gauche du robot est donc à droite du dessin.
   const croisee = (x, y) => `<circle cx="${x}" cy="${y}" r="24" fill="#8d95a3" stroke="#dfe4ea" stroke-width="7"/><path d="M${x - 11} ${y}h22M${x} ${y - 11}v22" stroke="#dfe4ea" stroke-width="5"/>`;
   const legende = (x, y, l, lignes, ...cibles) => `${cibles.map(([a, b, c, d]) => `<path d="M${a} ${b}L${c} ${d}" stroke="#fff" stroke-width="16"/><path d="M${a} ${b}L${c} ${d}" stroke="#e3120b" stroke-width="8" marker-end="url(#fleche)"/>`).join('')}<rect x="${x - l / 2}" y="${y - (lignes[1] ? 62 : 40)}" width="${l}" height="${lignes[1] ? 124 : 80}" rx="20" fill="#dcf0fd" stroke="#0b63b8" stroke-width="6"/><text x="${x}" y="${y + (lignes[1] ? -6 : 16)}" class="fort">${lignes[0]}</text>${lignes[1] ? `<text x="${x}" y="${y + 40}">${lignes[1]}</text>` : ''}`;
   const portrait = () => `<defs><marker id="fleche" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#e3120b"/></marker></defs>
@@ -26,10 +26,10 @@ const Scene = (() => {
     <path d="M496 146h64v44h-64zM978 146h64v44h-64zM506 622v-36h128v36M902 622v-36h128v36" fill="none" stroke="#dfe4ea" stroke-width="9"/>
     ${[[507, 222], [1029, 222], [568, 500], [968, 500], [486, 588], [1050, 588]].map(v => croisee(...v)).join('')}<text x="769" y="330" class="marque">mBot</text>
     <rect x="668" y="470" width="58" height="58" rx="9" fill="#1b9bff" stroke="#0c0e1a" stroke-width="7"/><rect x="812" y="470" width="58" height="58" rx="9" fill="#2fdc62" stroke="#0c0e1a" stroke-width="7"/>
-    <circle cx="527" cy="544" r="19" fill="#14161c" stroke="#dfe4ea" stroke-width="6"/><circle cx="666" cy="808" r="19" fill="#ff2a2a"/><circle cx="870" cy="808" r="19" fill="#ff2a2a"/>
+    <circle cx="1009" cy="544" r="19" fill="#14161c" stroke="#dfe4ea" stroke-width="6"/><circle cx="666" cy="808" r="19" fill="#ff2a2a"/><circle cx="870" cy="808" r="19" fill="#ff2a2a"/>
     ${legende(769, 72, 380, ['2 LED', '(rouge, vert, bleu)'], [612, 134, 686, 462], [926, 134, 852, 462])}
-    ${legende(196, 130, 372, ['Bouton', 'lance le programme'], [330, 192, 514, 524])}
-    ${legende(1330, 130, 380, ['2 moteurs', 'un par roue'], [1290, 192, 1212, 262])}
+    ${legende(1336, 130, 372, ['Bouton', 'lance le programme'], [1206, 192, 1022, 524])}
+    ${legende(200, 130, 380, ['2 moteurs', 'un par roue'], [246, 192, 324, 262])}
     ${legende(220, 800, 428, ['Capteur à ultrasons', 'mesure la distance'], [434, 780, 572, 736])}
     ${legende(769, 950, 470, ['Capteur de ligne', '2 LED indicatrices'], [712, 888, 676, 836], [826, 888, 860, 836])}
     <text x="1320" y="800" class="cote">Avant du robot</text><path d="M1320 826v66" stroke="#4d5278" stroke-width="8"/><path d="M1298 884l22 30 22-30z" fill="#4d5278"/>`;
@@ -45,7 +45,7 @@ const Scene = (() => {
       ${(T.reperes || []).map(croix).join('')}${m.cartons.map(caisse).join('')}`;
   };
   // Les noms suivent le robot. Point visé sur le robot, puis décalage de l'étiquette.
-  const NOMS = [['Capteur à ultrasons', 10, 0, 110, -62], ['LED', 2.8, -1, -30, -96], ['Bouton', 3.3, 2.6, -150, 62], ['Capteur de ligne (dessous)', 9.8, 1, 130, 74], ['Roue et moteur', 0, -5.5, -150, -62]];
+  const NOMS = [['Capteur à ultrasons', 10, 0, 110, -62], ['LED', 2.8, 1, -30, 96], ['Bouton', 3.3, -2.6, -60, -96], ['Capteur de ligne (dessous)', 9.8, 1, 130, 74], ['Roue et moteur', 0, 5.5, -150, 62]];
   let $ = {}, vu = '', avec = false;
   const etiquette = ([t, px, py, dx, dy], m) => {
     const [a, b] = m.point(px, py).map(v => v * E), L = t.length * 9.4 + 24, x = Math.min(895 - L / 2, Math.max(5 + L / 2, m.x * E + dx)), y = Math.min(476, Math.max(24, m.y * E + dy));
