@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Simulateur de serre Arduino</title>
+<meta name="claude:search" content="Simulateur interactif d’une serre connectée Arduino avec capteurs Grove : température et humidité DHT22, luminosité, humidité du sol. Le toit s’ouvre avec un servomoteur, la lampe horticole s’allume via un relais, un écran LCD 16x2 et un bouton poussoir. Style maquette pédagogique.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7f2;--card:#fff;--tx:#1c2a1c;--mut:#5b6b5b;--bd:#d5ddd0;--ac:#2e8b57;--wr:#d9822b;--glass:#cfe8f3;--wood:#c9a26b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a14;--card:#1e271e;--tx:#e8f0e6;--mut:#9fb09f;--bd:#34423a;--ac:#4cc27f;--wr:#f0a04b;--glass:#27465a;--wood:#8a6b3f}}
+:root[data-theme="dark"]{--bg:#141a14;--card:#1e271e;--tx:#e8f0e6;--mut:#9fb09f;--bd:#34423a;--ac:#4cc27f;--wr:#f0a04b;--glass:#27465a;--wood:#8a6b3f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
+header{padding:16px 18px 4px}
+h1{margin:0;font-size:1.3rem}
+header p{margin:4px 0 0;color:var(--mut);font-size:.9rem}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;padding:14px 18px 24px;max-width:1100px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+h2{margin:0 0 10px;font-size:1rem}
+svg{width:100%;height:auto;display:block}
+label{display:flex;justify-content:space-between;font-size:.85rem;margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.lcd{background:#8fbf3a;color:#1d3010;font-family:ui-monospace,Consolas,monospace;font-size:1.15rem;padding:10px 12px;border-radius:6px;border:3px solid #33402a;white-space:pre;letter-spacing:1px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s{border:1px solid var(--bd);border-radius:8px;padding:8px}
+.s b{display:block;font-size:1.1rem}
+.s span{font-size:.75rem;color:var(--mut)}
+.on{color:var(--wr);font-weight:700}
+#log{height:110px;overflow:auto;font-size:.8rem;color:var(--mut);margin:0;padding-left:16px}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+td,th{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:left}
+.wide{grid-column:1/-1}
+.modes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bk{border-radius:8px;padding:5px 9px;margin:3px 0;color:#fff;font-size:.82rem}.bk.v{background:#f29a1f}.bk.d{background:#1a9bb5}.bk.c{background:#e5a800;color:#2b2000}.bk.h{background:#2196d3}
+.in{margin-left:18px;border-left:3px solid var(--bd);padding-left:6px}
+.pv{background:#ff8c1a;color:#fff;border-radius:10px;padding:0 7px;font-style:normal}
+.np{width:60px;padding:1px 4px;border-radius:6px;border:1px solid #888;font:inherit;text-align:center;background:#fff;color:#111}.np:disabled{opacity:.85}.np:not(:disabled){outline:3px solid #ffd54a}
+.bk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-radius:6px;padding:8px 10px;margin:2px 0;color:#fff;font-weight:700;font-size:.88rem;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.bk.h{background:#c99700;border-radius:22px 22px 6px 6px;padding:12px 14px 8px;width:fit-content;font-size:.95rem}
+.bk.ctl{background:#d97b00}.bk.sen{background:#2f9fc4}.bk.act{background:#4079d9}
+.c3{margin:2px 0}.c3>.bk.top{border-radius:6px 6px 0 0;margin:0}.c3>.bk.mid{border-radius:0;margin:0}
+.arm{border-left:16px solid #d97b00;padding:1px 0}
+.foot{background:#d97b00;height:24px;border-radius:0 0 6px 6px;color:#fff;font-weight:700;text-align:right;padding-right:12px;line-height:24px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.pv{background:#e0602a;color:#fff;border-radius:99px;padding:3px 12px;font-style:normal;font-weight:700}
+.rp{background:rgba(0,0,0,.2);border-radius:99px;padding:3px 10px;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.op{background:#3fa047;border-radius:99px;padding:3px 6px;display:inline-flex;gap:6px;align-items:center}
+.fld{background:#fff;color:#444;border-radius:99px;padding:2px 12px;font-weight:600}
+.np{border-radius:99px;border:0;width:62px;font-weight:600;color:#444}
+.bk{width:fit-content;max-width:100%}.c3{width:fit-content;max-width:100%}.c3>.bk.top,.c3>.bk.mid{width:auto}
+.arm>.c3{margin:10px 0}.arm .arm>.c3{margin:6px 0}
+.arm>.c3,.arm .arm>.c3{margin:2px 0}
+.bk{border:1px solid rgba(0,0,0,.32)}.c3>.bk.top{border-bottom:0}.c3>.bk.mid{border-top:0;border-bottom:0}.foot{border:1px solid rgba(0,0,0,.32);border-top:0}
+.arm{position:relative}.arm::after{content:"";position:absolute;left:-16px;top:0;bottom:0;width:16px;box-shadow:inset 2px 0 0 rgba(0,0,0,.35),inset -2px 0 0 rgba(0,0,0,.35);pointer-events:none}
+.retour-site{display:inline-block;padding:8px 0;color:var(--tx)}
+</style>
+</head>
+<body>
+<header>
+<a class="retour-site" href="../#theme-programmation">Retour au site</a>
+<h1>Simulateur de serre Arduino</h1>
+<p id="hint"></p><div class="modes"><button id="mSim" class="p">Mode simulation</button><button id="mProg">Mode programmation</button></div>
+</header>
+<main>
+<section class="card">
+<h2>La serre</h2>
+<svg viewBox="0 0 400 280" role="img" aria-label="Serre simulée">
+<rect x="0" y="0" width="400" height="280" fill="var(--bg)"/>
+<circle id="sun" cx="345" cy="45" r="26" fill="#f6c935"/>
+<rect x="60" y="238" width="280" height="14" fill="var(--wood)"/>
+<rect x="70" y="130" width="260" height="108" fill="var(--glass)" opacity=".55" stroke="var(--tx)" stroke-width="2"/>
+<polygon points="70,130 200,70 330,130" fill="var(--glass)" opacity=".3"/><line x1="70" y1="130" x2="200" y2="70" stroke="var(--tx)" stroke-width="6" stroke-linecap="round"/><line x1="70" y1="130" x2="200" y2="70" stroke="var(--glass)" stroke-width="3.5" stroke-linecap="round"/>
+<g id="servo" transform="translate(330 130) rotate(204.8)"><g transform="translate(138 0) scale(-1 1)"><rect x="19" y="-17" width="50" height="12" rx="2" fill="#111"/><rect x="24" y="-19" width="40" height="16" fill="#111"/><g fill="#fff"><circle cx="21.5" cy="-14" r="1.4"/><circle cx="21.5" cy="-8" r="1.4"/><circle cx="66.5" cy="-14" r="1.4"/><circle cx="66.5" cy="-8" r="1.4"/></g><circle cx="54.4" cy="-11" r="3" fill="#bbb" stroke="#888"/></g><g id="horn" transform="translate(83.6 -11) scale(-1 1) rotate(0)"><path d="M0,-7 L44,-4 A4,4 0 0 1 44,4 L0,7 A7,7 0 0 1 0,-7 Z" fill="#f2f2f2" stroke="#111" stroke-width="1.4"/><circle r="1.4" fill="#111"/></g></g><g id="roof" transform="translate(330 130) rotate(204.8)"><line x1="0" y1="0" x2="143" y2="0" stroke="var(--tx)" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="0" x2="143" y2="0" stroke="var(--glass)" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="330" cy="130" r="4" fill="#9aa" stroke="var(--tx)"/>
+<rect x="66" y="128" width="8" height="112" fill="var(--wood)"/><rect x="326" y="128" width="8" height="112" fill="var(--wood)"/>
+<ellipse id="glow" cx="175" cy="170" rx="100" ry="62" fill="#ff5ec8" opacity="0"/>
+<rect x="100" y="127" width="150" height="6" rx="3" fill="#b34aa6"/>
+<rect x="84" y="150" width="46" height="22" rx="3" fill="#10270f" stroke="#33402a"/>
+<text id="lcdmini" x="88" y="165" font-size="8" fill="#8fbf3a" font-family="monospace">LCD</text>
+<rect x="150" y="212" width="50" height="26" fill="#9a9a9a" stroke="var(--tx)"/>
+<rect x="152" y="238" width="46" height="0" fill="#6b4a2a"/>
+<g id="plant" transform="translate(175 212) scale(1)">
+<line x1="0" y1="0" x2="0" y2="-30" stroke="#2f7a3a" stroke-width="3"/>
+<ellipse id="l1" cx="-12" cy="-26" rx="14" ry="7" fill="#3aa04a" transform="rotate(-25 -12 -26)"/>
+<ellipse id="l2" cx="12" cy="-34" rx="14" ry="7" fill="#3aa04a" transform="rotate(25 12 -34)"/>
+<ellipse id="l3" cx="0" cy="-46" rx="12" ry="8" fill="#3aa04a"/>
+</g>
+<rect x="268" y="190" width="30" height="48" rx="4" fill="#fff" stroke="var(--tx)" opacity=".8"/>
+<rect id="water" x="270" y="210" width="26" height="26" fill="#4aa8e0" opacity=".7"/>
+<text x="200" y="272" text-anchor="middle" font-size="11" fill="var(--mut)">Lampe horticole · toit servo · réservoir</text>
+</svg>
+<div class="grid" style="margin-top:10px">
+<div class="s"><span>Plante</span><b id="hp">–</b></div>
+<div class="s"><span>État</span><b id="st">–</b></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Écran LCD et bouton (D2)</h2>
+<div class="lcd" id="lcd"></div>
+<div class="btns"><button class="p" id="btn">Bouton poussoir</button><button id="water-btn">Arroser le sol</button></div>
+<div class="grid" style="margin-top:12px">
+<div class="s"><span>Température DHT22 (D3)</span><b id="vT">–</b></div>
+<div class="s"><span>Humidité air (D3)</span><b id="vH">–</b></div>
+<div class="s"><span>Luminosité (A1)</span><b id="vL">–</b></div>
+<div class="s"><span>Humidité sol (A0)</span><b id="vS">–</b></div>
+<div class="s"><span>Servomoteur (D4)</span><b id="vA">–</b></div>
+<div class="s"><span>Relais lampe (D6)</span><b id="vR">–</b></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Environnement extérieur</h2>
+<label>Température extérieure <b id="oT"></b></label><input type="range" id="outT" min="-5" max="42" value="24">
+<label>Ensoleillement <b id="oS"></b></label><input type="range" id="sunS" min="0" max="100" value="70">
+<div id="simSet"><h2 style="margin-top:16px">Réglages du programme</h2>
+<label>Seuil température (ouvrir le toit) <b id="tT"></b></label><input type="range" id="thT" min="15" max="35" value="27">
+<label>Seuil lumière (allumer la lampe) <b id="tL"></b></label><input type="range" id="thL" min="10" max="80" value="40">
+</div><label>Vitesse de simulation <b id="tV"></b></label><input type="range" id="speed" min="1" max="20" value="4">
+</section>
+
+<section class="card">
+<h2>Journal</h2>
+<ul id="log"></ul>
+</section>
+
+<section class="card wide" id="progCard" hidden><h2>Programme en blocs</h2><p class="ex" style="margin:0 0 8px;color:var(--mut);font-size:.85rem">Les valeurs entourées de jaune sont modifiables. Le programme tourne en boucle : un cycle dure environ 4 secondes.</p><div id="blocks"></div><p id="vars" style="font-size:.85rem;color:var(--mut)"></p></section>
+<section class="card wide">
+<h2>Branchements (notice)</h2>
+<table>
+<tr><th>Composant</th><th>Port</th><th>Rôle dans la simulation</th></tr>
+<tr><td>Bouton poussoir</td><td>D2</td><td>Change la page de l’écran</td></tr>
+<tr><td>Capteur DHT22</td><td>D3</td><td>Température et humidité de l’air</td></tr>
+<tr><td>Servomoteur</td><td>D4</td><td>Ouvre ou ferme le toit</td></tr>
+<tr><td>Module relais</td><td>D6</td><td>Alimente la lampe horticole (12 V)</td></tr>
+<tr><td>Humidité du sol</td><td>A0</td><td>Arrosage à surveiller</td></tr>
+<tr><td>Capteur de lumière</td><td>A1</td><td>Déclenche la lampe</td></tr>
+<tr><td>Écran LCD</td><td>I2C</td><td>Affiche les mesures</td></tr>
+</table>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const S={inT:24,hum:55,soil:65,angle:0,lamp:false,page:0,hp:70,t:0};
+let last={vent:false,lamp:false,msg:""};
+const P={w1:2,w2:2,w3:2,lumSeuil:500,solSeuil:200,tHaut:35,tMoy:30,aHaut:90,aMoy:135,aBas:180};
+const ED=["lumSeuil","solSeuil","tHaut","tMoy","aHaut","aMoy","aBas"];
+const R={t:0,ph:0,v:{},deg:180,l0:"",l1:""};let MODE="sim";
+const n=k=>`<input class="np" type="number" data-p="${k}" value="${P[k]}"${ED.includes(k)?"":" disabled"}>`;
+const B=(c,x)=>`<div class="bk ${c}">${x}</div>`,I=x=>`<div class="in">${x}</div>`,V=x=>`<i class="pv">${x}</i>`;
+const SV=k=>B("d",`orienter le servo-moteur de la broche 4 à un angle de ${n(k)} °`);
+function blocks(){return B("h","Début : générer le code")+B("c","répéter indéfiniment")+I(
+B("v","mettre Luminosité à la valeur sur la broche Analogique A1")+
+B("v","mettre HumiditéAIR à lire le taux d’humidité DHT22 sur la broche D3 en %")+
+B("v","mettre HumiditéSOL à la valeur sur la broche Analogique A0")+
+B("v","mettre Température à lire la température DHT22 sur la broche D3 en °C")+
+B("d",`Afficher le texte ${V("Température")} sur la ligne 0`)+
+B("d",`Afficher le texte ${V("Luminosité")} sur la ligne 1`)+
+B("c",`attendre ${n("w1")} secondes`)+
+B("d",`Afficher le texte ${V("HumiditéAIR")} sur la ligne 0`)+
+B("d",`Afficher le texte ${V("HumiditéSOL")} sur la ligne 1`)+
+B("c",`attendre ${n("w2")} secondes`)+
+B("c",`si ${V("Luminosité")} &lt; ${n("lumSeuil")} alors`)+I(B("d","mettre l’état logique de la broche 6 à haut"))+
+B("c","sinon")+I(B("d","mettre l’état logique de la broche 6 à bas"))+
+B("c",`si ${V("HumiditéSOL")} &lt; ${n("solSeuil")} alors`)+I(B("d","Afficher le texte « Arroser plante » sur la ligne 0"))+
+B("c",`si ${V("Température")} &gt; ${n("tHaut")} alors`)+I(SV("aHaut"))+
+B("c","sinon")+I(B("c",`si ${V("Température")} &gt; ${n("tMoy")} alors`)+I(SV("aMoy"))+B("c","sinon")+I(SV("aBas"))));}
+const E=(c,x)=>`<div class="bk ${c}">${x}</div>`,F=x=>`<span class="fld">${x}</span>`,RP=x=>`<span class="rp">${x}</span>`,OP=(a,o,b)=>`<span class="op">${a}${F(o)}${b}</span>`;
+const CB=(top,inner,foot,mid,in2)=>`<div class="c3"><div class="bk ctl top">${top}</div><div class="arm">${inner}</div>${mid?`<div class="bk ctl mid">${mid}</div><div class="arm">${in2}</div>`:""}<div class="foot">${foot||""}</div></div>`;
+const SV2=k=>E("act",`orienter le servo-moteur de la broche ${F(4)} à un angle de ${n(k)} °`);
+function blocks(){return E("h","quand la carte démarre")+CB("répéter indéfiniment",
+E("sen",`mettre ${V("Luminosité")} à ${RP("la valeur sur la broche Analogique "+F(1))}`)+
+E("sen",`mettre ${V("HumiditéAIR")} à ${RP("lire le taux d’humidité "+F("DHT22")+" sur la broche "+F("D3")+" en %")}`)+
+E("sen",`mettre ${V("HumiditéSOL")} à ${RP("la valeur sur la broche Analogique "+F(0))}`)+
+E("sen",`mettre ${V("Température")} à ${RP("lire la température "+F("DHT22")+" sur la broche "+F("D3")+" en °C")}`)+
+E("sen",`Afficher le texte ${V("Température")} sur la ligne ${F(0)}`)+
+E("sen",`Afficher le texte ${V("Luminosité")} sur la ligne ${F(1)}`)+
+E("ctl",`attendre ${n("w1")} secondes`)+
+E("sen",`Afficher le texte ${V("HumiditéAIR")} sur la ligne ${F(0)}`)+
+E("sen",`Afficher le texte ${V("HumiditéSOL")} sur la ligne ${F(1)}`)+
+E("ctl",`attendre ${n("w2")} secondes`)+
+CB(`si ${OP(V("Luminosité"),"&lt;",n("lumSeuil"))} alors`,E("act",`mettre l’état logique de la broche ${F(6)} à ${F("haut")}`),"","sinon",E("act",`mettre l’état logique de la broche ${F(6)} à ${F("bas")}`))+
+CB(`si ${OP(V("HumiditéSOL"),"&lt;",n("solSeuil"))} alors`,E("sen",`Afficher le texte ${F("Arroser plante")} sur la ligne ${F(0)}`)+E("ctl",`attendre ${n("w3")} secondes`))+
+CB(`si ${OP(V("Température"),"&gt;",n("tHaut"))} alors`,SV2("aHaut"),"","sinon",CB(`si ${OP(V("Température"),"&gt;",n("tMoy"))} alors`,SV2("aMoy"),"","sinon",SV2("aBas"))),
+"↻");}
+function runProg(dt){R.t+=dt;
+if(R.ph==0){R.v={lum:Math.round(nat()*10.23),air:+S.hum.toFixed(1),sol:Math.round(S.soil*10.23),temp:+S.inT.toFixed(1)};R.l0=R.v.temp;R.l1=R.v.lum;R.ph=1;R.t=0;}
+if(R.ph==1&&R.t>=P.w1){R.l0=R.v.air;R.l1=R.v.sol;R.ph=2;R.t=0;}
+if(R.ph==2&&R.t>=P.w2){S.lamp=R.v.lum<P.lumSeuil;R.t=0;if(R.v.sol<P.solSeuil){R.l0="Arroser plante";R.ph=3;}else R.ph=4;}
+if(R.ph==3&&R.t>=P.w3){R.ph=4;}
+if(R.ph==4){R.deg=R.v.temp>P.tHaut?P.aHaut:R.v.temp>P.tMoy?P.aMoy:P.aBas;R.ph=0;R.t=0;}
+$("vars").textContent=`Luminosité = ${R.v.lum} · HumiditéAIR = ${R.v.air} % · HumiditéSOL = ${R.v.sol} · Température = ${R.v.temp} °C · Broche 6 = ${S.lamp?"haut":"bas"} · Servo = ${R.deg}°`;
+return Math.max(0,Math.min(90,180-R.deg));}
+function log(m){const li=document.createElement('li');li.textContent=m;const l=$('log');l.prepend(li);while(l.children.length>30)l.lastChild.remove();}
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function pad(s){return (s+" ".repeat(16)).slice(0,16);}
+function lcd(){if(MODE==="prog"){$('lcd').textContent=pad(String(R.l0))+"\n"+pad(String(R.l1));return;}
+const v=S.inT.toFixed(1),h=Math.round(S.hum),L=Math.round(light()),so=Math.round(S.soil);
+let a,b;
+if(S.page==0){a="Temp: "+v+" C";b="Hum air: "+h+"%";}
+else if(S.page==1){a="Lumiere: "+L+"%";b="Sol: "+so+"%";}
+else{a="Toit: "+(S.angle>45?"OUVERT":"FERME");b="Lampe: "+(S.lamp?"ON":"OFF");}
+$('lcd').textContent=pad(a)+"\n"+pad(b);
+}
+function nat(){return +$('sunS').value*(S.angle>45?1:0.85);}
+function light(){return cl(nat()+(S.lamp?35:0),0,100);}
+function tick(){
+const k=+$('speed').value/4,dt=0.1*k;
+const outT=+$('outT').value,sun=+$('sunS').value;
+const open=S.angle>=40;
+// logique Arduino
+const thT=+$('thT').value,thL=+$('thL').value;
+const wantOpen=S.inT>thT+(open?-1:0);
+const wantLamp=nat()<thL-(S.lamp?-3:0);
+if(MODE==="sim"&&wantLamp!==S.lamp){S.lamp=wantLamp;}
+const target=MODE==="prog"?runProg(dt):(wantOpen?90:0);
+S.angle+=cl(target-S.angle,-120*dt,120*dt);
+// physique
+const tgt=outT+sun*0.12+(S.lamp?2.5:0);
+const kk=open?0.12:0.03;
+S.inT+=(open?outT+sun*0.04:tgt)-S.inT>0?Math.min((open?outT+sun*0.04:tgt)-S.inT,Math.abs((open?outT+sun*0.04:tgt)-S.inT)*kk*dt*3):-Math.min(S.inT-(open?outT+sun*0.04:tgt),Math.abs((open?outT+sun*0.04:tgt)-S.inT)*kk*dt*3);
+const humT=open?40+outT*0.2:45+S.soil*0.45;
+S.hum+=(humT-S.hum)*0.05*dt;
+S.soil=cl(S.soil-(0.15+Math.max(0,S.inT-15)*0.012+(open?0.06:0))*dt,0,100);
+// plante
+const good=S.soil>=30&&S.soil<=90&&S.inT>=12&&S.inT<=32&&light()>=35;
+S.hp=cl(S.hp+(good?0.25:-0.4)*dt,0,100);
+render();
+}
+function render(){
+const open=S.angle>45;
+const pa=S.angle/90*65,ph=pa*Math.PI/180,tu=83.6-44*Math.cos(ph),tw=-11+44*Math.sin(ph),th=Math.max(0,Math.atan2(tw,tu)*180/Math.PI);
+$('horn').setAttribute('transform',`translate(83.6 -11) scale(-1 1) rotate(${pa.toFixed(1)})`);
+$('roof').setAttribute('transform',`translate(330 130) rotate(204.8) rotate(${th.toFixed(1)})`);
+$('glow').setAttribute('opacity',S.lamp?0.28:0);
+$('sun').setAttribute('opacity',0.2+$('sunS').value/125);
+$('water').setAttribute('opacity',.7);
+const g=S.hp/100,sc=0.6+g*0.6;
+$('plant').setAttribute('transform',`translate(175 212) scale(${sc.toFixed(2)})`);
+const col=`rgb(${Math.round(150-110*g)},${Math.round(110+50*g)},${Math.round(50)})`;
+['l1','l2','l3'].forEach(i=>$(i).setAttribute('fill',col));
+$('hp').textContent=Math.round(S.hp)+" %";
+$('st').textContent=S.hp>66?"En pleine forme":S.hp>33?"Fatiguée":"En danger";
+$('vT').textContent=S.inT.toFixed(1)+" °C";
+$('vH').textContent=Math.round(S.hum)+" %";
+$('vL').textContent=Math.round(light())+" %";
+$('vS').textContent=Math.round(S.soil)+" %";
+$('vA').textContent=Math.round(S.angle)+"°";
+$('vR').innerHTML=S.lamp?'<span class="on">ON</span>':'OFF';
+$('oT').textContent=$('outT').value+" °C";$('oS').textContent=$('sunS').value+" %";
+$('tT').textContent=$('thT').value+" °C";$('tL').textContent=$('thL').value+" %";$('tV').textContent="×"+(+$('speed').value/4);
+if(open!==last.vent){last.vent=open;log(open?"Servo : toit ouvert (température élevée)":"Servo : toit fermé");}
+if(S.lamp!==last.lamp){last.lamp=S.lamp;log(S.lamp?"Relais : lampe allumée (manque de lumière)":"Relais : lampe éteinte");}
+const msg=S.soil<30?"Sol trop sec : arrosez la plante":"";
+if(msg&&msg!==last.msg)log(msg);last.msg=msg;
+lcd();
+}
+$('btn').onclick=()=>{S.page=(S.page+1)%3;lcd();};
+$('water-btn').onclick=()=>{S.soil=cl(S.soil+25,0,100);log("Arrosage : humidité du sol à "+Math.round(S.soil)+" %");};
+document.querySelectorAll('input[type=range]').forEach(i=>i.oninput=render);
+log("Simulation démarrée");
+$("blocks").innerHTML=blocks();
+$("blocks").onchange=e=>{const k=e.target.dataset.p,v=+e.target.value;if(!k)return;if(e.target.value!==""&&isFinite(v))P[k]=v;else e.target.value=P[k];};
+function setMode(m){MODE=m;R.ph=0;R.t=0;R.l0=R.l1="";
+$("mSim").classList.toggle("p",m==="sim");$("mProg").classList.toggle("p",m==="prog");
+$("progCard").hidden=m!=="prog";$("simSet").hidden=m==="prog";$("btn").disabled=m==="prog";
+$("hint").textContent=m==="sim"?"Hypothèse : le programme ouvre le toit (servo D4) si la température dépasse le seuil, et allume la lampe (relais D6) si la lumière naturelle est trop faible.":"Mode programmation : la serre exécute le programme en blocs ci-dessous. Modifie les valeurs entourées de jaune, puis agis sur l’environnement extérieur pour tester ton programme.";
+log(m==="sim"?"Mode simulation":"Mode programmation : le programme démarre");render();}
+$("mSim").onclick=()=>setMode("sim");$("mProg").onclick=()=>setMode("prog");setMode("sim");
+setInterval(tick,100);render();
+</script>
+</body>
+</html>
