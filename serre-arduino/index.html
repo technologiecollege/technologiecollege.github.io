@@ -152,9 +152,9 @@ const B=(c,x)=>`<div class="bk ${c}">${x}</div>`,I=x=>`<div class="in">${x}</div
 const SV=k=>B("d",`orienter le servo-moteur de la broche 4 à un angle de ${n(k)} °`);
 function blocks(){return B("h","Début : générer le code")+B("c","répéter indéfiniment")+I(
 B("v","mettre Luminosité à la valeur sur la broche Analogique A1")+
-B("v","mettre HumiditéAIR à lire le taux d’humidité DHT22 sur la broche D2 en %")+
+B("v","mettre HumiditéAIR à lire le taux d’humidité DHT22 sur la broche D3 en %")+
 B("v","mettre HumiditéSOL à la valeur sur la broche Analogique A0")+
-B("v","mettre Température à lire la température DHT22 sur la broche D2 en °C")+
+B("v","mettre Température à lire la température DHT22 sur la broche D3 en °C")+
 B("d",`Afficher le texte ${V("Température")} sur la ligne 0`)+
 B("d",`Afficher le texte ${V("Luminosité")} sur la ligne 1`)+
 B("c",`attendre ${n("w1")} secondes`)+
@@ -171,9 +171,9 @@ const CB=(top,inner,foot,mid,in2)=>`<div class="c3"><div class="bk ctl top">${to
 const SV2=k=>E("act",`orienter le servo-moteur de la broche ${F(4)} à un angle de ${n(k)} °`);
 function blocks(){return E("h","quand la carte démarre")+CB("répéter indéfiniment",
 E("sen",`mettre ${V("Luminosité")} à ${RP("la valeur sur la broche Analogique "+F(1))}`)+
-E("sen",`mettre ${V("HumiditéAIR")} à ${RP("lire le taux d’humidité "+F("DHT22")+" sur la broche "+F("D2")+" en %")}`)+
+E("sen",`mettre ${V("HumiditéAIR")} à ${RP("lire le taux d’humidité "+F("DHT22")+" sur la broche "+F("D3")+" en %")}`)+
 E("sen",`mettre ${V("HumiditéSOL")} à ${RP("la valeur sur la broche Analogique "+F(0))}`)+
-E("sen",`mettre ${V("Température")} à ${RP("lire la température "+F("DHT22")+" sur la broche "+F("D2")+" en °C")}`)+
+E("sen",`mettre ${V("Température")} à ${RP("lire la température "+F("DHT22")+" sur la broche "+F("D3")+" en °C")}`)+
 E("sen",`Afficher le texte ${V("Température")} sur la ligne ${F(0)}`)+
 E("sen",`Afficher le texte ${V("Luminosité")} sur la ligne ${F(1)}`)+
 E("ctl",`attendre ${n("w1")} secondes`)+
