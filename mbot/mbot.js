@@ -47,7 +47,7 @@ const ACTIVITE = (() => {
       }
     },
     suivre({m, essai, fini}, o) {
-      if (m.t % .3 < PAS) this.direct(m);
+      if (m.t % .3 < PAS || fini || m.panne) this.direct(m);
       if (!m.vu && m.distance < 20 && !m.mouvement && m.hist.some(h => h.mouvement)) { m.vu = true; o.fait(); }
       if (o.mission?.releve && !essai && !m.note && (fini && m.immobile || m.panne)) {
         m.note = true; let duree; parcourir(o.programme, b => { if (b.m) duree = b.s; });

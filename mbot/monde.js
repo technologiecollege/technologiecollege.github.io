@@ -7,14 +7,14 @@ const CORPS = {arriere: -6, avant: 11, demi: 6.5};
 const SUIVEUR = {x: 10, y: 1.2}, LIGNE = 4;
 const rad = a => a * Math.PI / 180;
 
-// piste : rectangle arrondi à suivre. arrivee : ligne noire en travers. zone : but à atteindre. reperes : croix au sol.
+// piste : rectangle arrondi à suivre. arrivee : ligne noire, sur la case du milieu seulement. zone : but à atteindre. reperes : croix au sol.
 const TERRAINS = {
   salle: {},
   piste: {piste: {x: 25, y: 18, l: 130, h: 64, r: 20}},
   table: {zone: {x: 74, y: 36, l: 16, h: 28, nom: 'Table'}, regle: {x: 22.5, y: 78, l: 60}},
   virage: {zone: {x: 91, y: 57, l: 18, h: 21, nom: 'Table'}},
   carre: {reperes: [[70, 28], [110, 28], [110, 68], [70, 68]]},
-  arrivee: {arrivee: 150}
+  arrivee: {arrivee: {x: 150, y: 40, h: 20}}
 };
 
 class Monde {
@@ -37,7 +37,7 @@ class Monde {
   point(px, py) { const c = Math.cos(rad(this.a)), s = Math.sin(rad(this.a)); return [this.x + px * c - py * s, this.y + px * s + py * c]; }
   noir([x, y]) {
     const T = TERRAINS[this.terrain];
-    if (T.arrivee && Math.abs(x - T.arrivee) < LIGNE / 2) return true;
+    if (T.arrivee && Math.abs(x - T.arrivee.x) < LIGNE / 2 && y > T.arrivee.y && y < T.arrivee.y + T.arrivee.h) return true;
     if (!T.piste) return false;
     const p = T.piste, qx = Math.abs(x - p.x - p.l / 2) - p.l / 2 + p.r, qy = Math.abs(y - p.y - p.h / 2) - p.h / 2 + p.r;
     return Math.abs(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - p.r) < LIGNE / 2;

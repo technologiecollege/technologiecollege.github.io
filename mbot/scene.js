@@ -43,7 +43,7 @@ const Scene = (() => {
     const T = TERRAINS[m.terrain], p = T.piste, z = T.zone, r = T.regle;
     return `${Array.from({length: 8}, (_, i) => `<path d="M${(i + 1) * 100} 0v500" class="carreau"/>`).join('')}${Array.from({length: 4}, (_, i) => `<path d="M0 ${(i + 1) * 100}h900" class="carreau"/>`).join('')}
       ${p ? `<rect x="${p.x * E}" y="${p.y * E}" width="${p.l * E}" height="${p.h * E}" rx="${p.r * E}" fill="none" stroke="#14183d" stroke-width="${LIGNE * E}"/>` : ''}
-      ${T.arrivee ? `<path d="M${T.arrivee * E} 0v500" stroke="#14183d" stroke-width="${LIGNE * E}"/><text x="${T.arrivee * E + 72}" y="40" class="sol">Arrivée</text>` : ''}
+      ${T.arrivee ? `<path d="M${T.arrivee.x * E} ${T.arrivee.y * E}v${T.arrivee.h * E}" stroke="#14183d" stroke-width="${LIGNE * E}"/><text x="${T.arrivee.x * E}" y="${T.arrivee.y * E - 14}" class="sol">Arrivée</text>` : ''}
       ${z ? `<rect x="${z.x * E}" y="${z.y * E}" width="${z.l * E}" height="${z.h * E}" rx="12" fill="#ffd13766" stroke="#c99700" stroke-width="4" stroke-dasharray="12 8"/><text x="${(z.x + z.l / 2) * E}" y="${z.y * E - 12}" class="sol">${z.nom}</text>` : ''}
       ${r ? `<path d="M${r.x * E} ${r.y * E}h${r.l * E}${Array.from({length: r.l / 10 + 1}, (_, i) => `M${(r.x + i * 10) * E} ${r.y * E - 9}v18`).join('')}" stroke="#4d5278" stroke-width="3"/>${Array.from({length: r.l / 10 + 1}, (_, i) => `<text x="${(r.x + i * 10) * E}" y="${r.y * E + 30}" class="sol petit">${i * 10}${i * 10 === r.l ? ' cm' : ''}</text>`).join('')}` : ''}
       ${(T.reperes || []).map(croix).join('')}${m.cartons.map(caisse).join('')}`;
