@@ -1,7 +1,9 @@
 // Le terrain et le robot, vus de dessus. 1 cm = 5 unités du dessin. Le sol est refait seulement quand le terrain ou les cartons changent.
 const Scene = (() => {
   // Les voyants du capteur de ligne : bleus quand il voit du blanc, éteints (gris clair) quand il voit du noir.
-  const BLEU = '#1e90ff', ETEINT = '#c9ced8';
+  const BLEU = '#0a2bff', ETEINT = '#c9ced8';
+  // Petits traits de lumière autour d'un voyant : angles en degrés, début et fin des traits depuis le centre du voyant.
+  const rayons = (x, y, angles, de, a, l) => { const d = angles.map(t => { const c = Math.cos(rad(t)), n = Math.sin(rad(t)); return `M${(x + de * c).toFixed(1)} ${(y + de * n).toFixed(1)}L${(x + a * c).toFixed(1)} ${(y + a * n).toFixed(1)}`; }).join(''); return `<path d="${d}" fill="none" stroke="#fff" stroke-width="${l * 1.9}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${BLEU}" stroke-width="${l}" stroke-linecap="round"/>`; };
   const E = 5, COULEURS = {rouge: '#ff3b2f', verte: '#2fd06b', bleue: '#3f8bff', eteinte: '#dfe3ee'};
   // Le robot sur le terrain, avant vers la droite, aux proportions du vrai mBot. Le bouton est à l'avant, côté gauche du robot (vers le haut ici).
   const vis = (x, y) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#8d95a3" stroke="#e6eaf0" stroke-width="1"/><path d="M${x - 1.2} ${y}h2.4M${x} ${y - 1.2}v2.4" stroke="#e6eaf0" stroke-width=".8"/>`;
@@ -14,7 +16,7 @@ const Scene = (() => {
     ${vis(-21, -13)}${vis(-21, 13)}${vis(11, -11)}${vis(21, -14)}${vis(11, 11)}${vis(21, 14)}
     <circle class="halo-led" fill="none" cx="14" cy="-5" r="11"/><circle class="halo-led" fill="none" cx="14" cy="5" r="11"/><rect class="led" fill="#2fd06b" x="11" y="-8" width="6" height="6" rx="1" stroke="#0c0e1a"/><rect class="led" fill="#2fd06b" x="11" y="2" width="6" height="6" rx="1" stroke="#0c0e1a"/>
     <circle class="bouton-robot" cx="16.5" cy="-13" r="2.8" fill="#14161c" stroke="#e6eaf0" stroke-width=".8"/>
-    ${[-1, 1].map(k => `<circle class="lueur" cx="${SUIVEUR.x * E}" cy="${k * SUIVEUR.y * E}" r="8" fill="${BLEU}" opacity=".45"/>`).join('')}${[-1, 1].map(k => `<circle class="voyant" cx="${SUIVEUR.x * E}" cy="${k * SUIVEUR.y * E}" r="4" stroke="#fff" stroke-width="1"/>`).join('')}`;
+    ${[-1, 1].map(k => `<g class="lueur">${rayons(SUIVEUR.x * E, k * SUIVEUR.y * E, [k * 5, k * 38, k * 71], 11, 22, 3.2)}</g>`).join('')}${[-1, 1].map(k => `<circle class="voyant" cx="${SUIVEUR.x * E}" cy="${k * SUIVEUR.y * E}" r="5.2" stroke="#fff" stroke-width="1.3"/>`).join('')}`;
   // Le schéma légendé : d'après l'image fournie par le professeur, avant vers le bas. Le côté gauche du robot est donc à droite du dessin.
   const croisee = (x, y) => `<circle cx="${x}" cy="${y}" r="24" fill="#8d95a3" stroke="#dfe4ea" stroke-width="7"/><path d="M${x - 11} ${y}h22M${x} ${y - 11}v22" stroke="#dfe4ea" stroke-width="5"/>`;
   const legende = (x, y, l, lignes, ...cibles) => `${cibles.map(([a, b, c, d]) => `<path d="M${a} ${b}L${c} ${d}" stroke="#fff" stroke-width="16"/><path d="M${a} ${b}L${c} ${d}" stroke="#e3120b" stroke-width="8" marker-end="url(#fleche)"/>`).join('')}<rect x="${x - l / 2}" y="${y - (lignes[1] ? 62 : 40)}" width="${l}" height="${lignes[1] ? 124 : 80}" rx="20" fill="#dcf0fd" stroke="#0b63b8" stroke-width="6"/><text x="${x}" y="${y + (lignes[1] ? -6 : 16)}" class="fort">${lignes[0]}</text>${lignes[1] ? `<text x="${x}" y="${y + 40}">${lignes[1]}</text>` : ''}`;
@@ -28,12 +30,12 @@ const Scene = (() => {
     <path d="M496 146h64v44h-64zM978 146h64v44h-64zM506 622v-36h128v36M902 622v-36h128v36" fill="none" stroke="#dfe4ea" stroke-width="9"/>
     ${[[507, 222], [1029, 222], [568, 500], [968, 500], [486, 588], [1050, 588]].map(v => croisee(...v)).join('')}<text x="769" y="330" class="marque">mBot</text>
     <rect x="668" y="470" width="58" height="58" rx="9" fill="#1b9bff" stroke="#0c0e1a" stroke-width="7"/><rect x="812" y="470" width="58" height="58" rx="9" fill="#2fdc62" stroke="#0c0e1a" stroke-width="7"/>
-    <circle cx="1009" cy="544" r="19" fill="#14161c" stroke="#dfe4ea" stroke-width="6"/>${[666, 870].map(x => `<circle cx="${x}" cy="808" r="30" fill="${BLEU}" opacity=".45"/><circle cx="${x}" cy="808" r="19" fill="${BLEU}" stroke="#fff" stroke-width="4"/>`).join('')}
+    <circle cx="1009" cy="544" r="19" fill="#14161c" stroke="#dfe4ea" stroke-width="6"/>${[666, 870].map(x => `${rayons(x, 808, x < 769 ? [94, 124, 154] : [86, 56, 26], 38, 66, 9)}<circle cx="${x}" cy="808" r="22" fill="${BLEU}" stroke="#fff" stroke-width="6"/>`).join('')}
     ${legende(769, 72, 380, ['2 LED', '(rouge, vert, bleu)'], [612, 134, 686, 462], [926, 134, 852, 462])}
     ${legende(1336, 130, 372, ['Bouton', 'lance le programme'], [1206, 192, 1022, 524])}
     ${legende(200, 130, 380, ['2 moteurs', 'un par roue'], [246, 192, 324, 262])}
     ${legende(220, 800, 428, ['Capteur à ultrasons', 'mesure la distance'], [434, 780, 572, 736])}
-    ${legende(769, 950, 740, ['Capteur de ligne', 'voyant bleu sur blanc, éteint sur noir'], [712, 888, 678, 840], [826, 888, 858, 840])}
+    ${legende(769, 950, 740, ['Capteur de ligne', 'voyant bleu sur blanc, éteint sur noir'], [722, 888, 690, 838], [816, 888, 846, 838])}
     <text x="1320" y="800" class="cote">Avant du robot</text><path d="M1320 826v66" stroke="#4d5278" stroke-width="8"/><path d="M1298 884l22 30 22-30z" fill="#4d5278"/>`;
   const croix = ([x, y], i) => `<path d="M${x * E - 12} ${y * E}h24M${x * E} ${y * E - 12}v24" stroke="#d9621f" stroke-width="5"/><text x="${x * E}" y="${y * E - 20}" class="sol">${i + 1}</text>`;
   const caisse = c => `<g transform="translate(${c.x * E} ${c.y * E})"><rect x="5" y="6" width="${c.l * E}" height="${c.h * E}" rx="4" fill="#0002"/><rect width="${c.l * E}" height="${c.h * E}" rx="4" fill="#d9a45f"/><path d="M0 ${c.h * E / 2 - 7}h${c.l * E}v14H0z" fill="#b98240"/><rect width="${c.l * E}" height="${c.h * E}" rx="4" fill="none" stroke="#8f6229" stroke-width="3"/></g>`;
