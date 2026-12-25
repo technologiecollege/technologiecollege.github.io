@@ -1,20 +1,8 @@
 // Affichage des programmes (blocs et Python) et construction à la souris, au doigt ou au clavier.
-const LISTES = {
-  moteur: [['ouvrir', 'ouvrir'], ['fermer', 'fermer'], ['arreter', 'arrêter']],
-  feu: [['clignoter', 'faire clignoter'], ['eteindre', 'éteindre']],
-  lampe: [['allumer', 'allumer'], ['eteindre', 'éteindre']],
-  alarme: [['allumer', 'faire sonner'], ['eteindre', 'arrêter']]
-};
-const NOMS = {moteur: 'moteur :', feu: 'feu :', lampe: 'lampe :', alarme: 'alarme :'};
-const GENRE = {moteur: 'action', feu: 'action', lampe: 'action', alarme: 'action', attendre: 'controle', jusqua: 'controle', si: 'controle', repeter: 'controle', repjusqua: 'controle', toujours: 'controle', chrono0: 'capteur', mettre: 'variable', changer: 'variable', appel: 'sousprog'};
-const MODELES = {
-  moteur: () => mot('ouvrir'), feu: () => feu('clignoter'), lampe: () => lampe('allumer'), alarme: () => alarme('allumer'),
-  attendre: () => att(5), jusqua: () => jus(C('')), si: () => ({t: 'si', c: C(''), b: []}), sisinon: () => ({t: 'si', c: C(''), b: [], e: []}),
-  repeter: () => ({t: 'repeter', n: 3, b: []}), repjusqua: () => ({t: 'repjusqua', c: C(''), b: []}), chrono0: () => ({t: 'chrono0'}),
-  mettre: () => ({t: 'mettre', v: 0}), changer: () => ({t: 'changer', v: 1}), Ouvrir: () => app('Ouvrir'), Fermer: () => app('Fermer')
-};
-const ETIQUETTES = {moteur: 'moteur', feu: 'feu', lampe: 'lampe', alarme: 'alarme', attendre: 'attendre … secondes', jusqua: 'attendre jusqu’à …', si: 'si … alors', sisinon: 'si … alors … sinon', repeter: 'répéter … fois', repjusqua: 'répéter jusqu’à …', chrono0: 'chronomètre à zéro', mettre: 'mettre erreurs à …', changer: 'ajouter … à erreurs', Ouvrir: 'Ouvrir', Fermer: 'Fermer'};
-const GENRE_PALETTE = k => GENRE[k === 'sisinon' ? 'si' : k] || 'sousprog';
+const variable = t => t.replaceAll('{V}', VARIABLE);
+const etiquette = k => variable(definition(k)?.nom || k);
+const genreDe = t => definition(t)?.genre || 'sousprog';
+const modele = k => definition(k)?.modele() || app(k);
 
 // ---------- Réglages ----------
 // data-r : bloc, puis chemin de la valeur dans le bloc (exemple : b12 c.l.0.s).
@@ -35,21 +23,18 @@ function condition(b, libre, capteurs) {
   }).join('')}${libre ? `${c.l.length < 3 ? `<button class="mini" data-plus="${b.id}" aria-label="Ajouter une condition" title="Ajouter une condition">+</button>` : ''}${c.l.length > 1 ? `<button class="mini" data-moins="${b.id}" aria-label="Enlever la dernière condition" title="Enlever la dernière condition">−</button>` : ''}` : ''}</span>`;
 }
 
+// Remplace {x} dans le texte d'un bloc. f(x) donne ce qui prend la place.
+const remplir = (t, f) => t.replace(/\{(\w+)\}/g, (_, k) => f(k));
 function ligne(b, libre, capteurs) {
-  const m = libre || b.m, L = LISTES[b.t];
-  if (L) return `${NOMS[b.t]} ${m ? choix(b, 'v', b.v, L, 'Ordre') : texteFixe(L.find(x => x[0] === b.v)[1])}`;
-  switch (b.t) {
-    case 'attendre': return `attendre ${m ? nombre(b, 's', b.s, 'Durée en secondes') : texteFixe(b.s)} secondes`;
-    case 'jusqua': return 'attendre jusqu’à ' + condition(b, libre, capteurs);
-    case 'si': return `si ${condition(b, libre, capteurs)} alors`;
-    case 'repeter': return `répéter ${m ? nombre(b, 'n', b.n, 'Nombre de fois') : texteFixe(b.n)} fois`;
-    case 'repjusqua': return 'répéter jusqu’à ' + condition(b, libre, capteurs);
-    case 'toujours': return 'répéter indéfiniment';
-    case 'chrono0': return 'remettre le chronomètre à zéro';
-    case 'mettre': return `mettre ${texteFixe('erreurs')} à ${m ? nombre(b, 'v', b.v, 'Valeur') : texteFixe(b.v)}`;
-    case 'changer': return `ajouter ${m ? nombre(b, 'v', b.v, 'Valeur') : texteFixe(b.v)} à ${texteFixe('erreurs')}`;
-    case 'appel': return b.nom;
-  }
+  if (b.t === 'appel') return b.nom;
+  const d = definition(b.t);
+  return remplir(d.texte, k => {
+    if (k === 'c') return condition(b, libre, capteurs);
+    if (k === 'V') return texteFixe(VARIABLE);
+    const c = d.champs[k];
+    if (libre || b.m === 1 || b.m?.includes?.(k)) return c.liste ? choix(b, k, b[k], c.liste, c.nom) : nombre(b, k, b[k], c.nom);
+    return texteFixe(c.liste ? c.liste.find(x => x[0] === b[k])[1] : b[k]);
+  });
 }
 
 // o : {capteurs, curseur, fige}. fige : programme seulement affiché, sans zone à remplir.
@@ -62,7 +47,7 @@ function htmlBloc(b, libre, o) {
   const outils = libre && !o.fige ? `<button class="mini sup" data-sup="${b.id}" aria-label="Supprimer ce bloc" title="Supprimer ce bloc">×</button>` : '';
   const poignee = libre && !o.fige ? '<span class="poignee" aria-hidden="true"></span>' : '';
   const tete = `<div class="ligne">${poignee}<span class="mots">${ligne(b, libre && !o.fige, o.capteurs)}</span>${outils}</div>`;
-  const cl = `bloc g-${GENRE[b.t]} ${libre && !o.fige ? 'libre' : ''}`;
+  const cl = `bloc g-${genreDe(b.t)} ${libre && !o.fige ? 'libre' : ''}`;
   if (!b.b) return `<div class="${cl}" data-bloc="${b.id}">${tete}</div>`;
   return `<div class="${cl} c" data-bloc="${b.id}">${tete}<div class="dedans">${htmlListe(b.b, b.id + ' b', libre, o)}</div>${b.e ? `<div class="ligne">sinon</div><div class="dedans">${htmlListe(b.e, b.id + ' e', libre, o)}</div>` : ''}<div class="pied"></div></div>`;
 }
@@ -73,6 +58,7 @@ function htmlProgramme(prog, o) {
 }
 
 // ---------- Python ----------
+const nomPy = n => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\W+/g, '_');
 function python(prog, capteurs, modifiable) {
   const s = t => `<i class="t">"${t}"</i>`, k = t => `<b class="k">${t}</b>`;
   const out = [], sortir = (n, t, id) => out.push(`<div class="py" ${id ? `data-bloc="${id}"` : ''} style="padding-left:${n * 2.4 + .6}em">${t}</div>`);
@@ -86,27 +72,26 @@ function python(prog, capteurs, modifiable) {
   const contraire = b => k('not') + ' ' + (b.c.l.length > 1 || 'o' in b.c.l[0] || b.c.l[0].n ? `(${cond(b)})` : cond(b));
   const liste = (l, n) => { const avant = out.length; for (const b of l) bloc(b, n); if (out.length === avant) sortir(n, k('pass')); };
   const bloc = (b, n) => {
-    const val = () => modifiable && b.m ? choix(b, 'v', b.v, LISTES[b.t].map(([x]) => [x, `"${x}"`]), 'Ordre') : s(b.v);
     switch (b.t) {
       case 'trou': b.b.forEach(x => bloc(x, n)); break;
-      case 'moteur': case 'feu': case 'lampe': case 'alarme': sortir(n, `${b.t}(${val()})`, b.id); break;
-      case 'attendre': sortir(n, `attendre(${b.s})`, b.id); break;
       case 'jusqua': sortir(n, `${k('while')} ${contraire(b)}:`, b.id); sortir(n + 1, k('pass')); break;
       case 'toujours': sortir(n, `${k('while')} ${k('True')}:`, b.id); liste(b.b, n + 1); break;
-      case 'repeter': sortir(n, `${k('for')} i ${k('in')} range(${b.n}):`, b.id); liste(b.b, n + 1); break;
+      case 'repeter': sortir(n, `${k('for')} i ${k('in')} range(${modifiable && b.m ? nombre(b, 'n', b.n, 'Nombre de fois') : b.n}):`, b.id); liste(b.b, n + 1); break;
       case 'repjusqua': sortir(n, `${k('while')} ${contraire(b)}:`, b.id); liste(b.b, n + 1); break;
       case 'si': sortir(n, `${k('if')} ${cond(b)}:`, b.id); liste(b.b, n + 1); if (b.e) { sortir(n, k('else') + ':'); liste(b.e, n + 1); } break;
-      case 'chrono0': sortir(n, 'chronometre_a_zero()', b.id); break;
-      case 'mettre': sortir(n, `erreurs = ${b.v}`, b.id); break;
-      case 'changer': sortir(n, `erreurs = erreurs + ${b.v}`, b.id); break;
-      case 'appel': sortir(n, b.nom.toLowerCase() + '()', b.id); break;
+      case 'appel': sortir(n, nomPy(b.nom) + '()', b.id); break;
+      default: { const d = definition(b.t); sortir(n, remplir(d.py, q => {
+        if (q === 'V') return VARIABLE;
+        const c = d.champs[q], m = modifiable && b.m;
+        return c.liste ? m ? choix(b, q, b[q], c.liste.map(([x]) => [x, `"${x}"`]), c.nom) : s(b[q]) : m ? nombre(b, q, b[q], c.nom) : b[q];
+      }), b.id); }
     }
   };
   let compte = false; const modifient = {};
-  parcourir(prog, b => { if (b.t === 'mettre' || b.t === 'changer' || b.c?.l.some(x => x.s === 'erreurs')) compte = true; });
+  parcourir(prog, b => { if (b.t === 'mettre' || b.t === 'changer' || b.c?.l.some(x => x.s === VARIABLE)) compte = true; });
   for (const [n, l] of Object.entries(prog.defs || {})) parcourir({main: l}, b => { if (b.t === 'mettre' || b.t === 'changer') modifient[n] = 1; });
-  if (compte) { sortir(0, 'erreurs = 0'); sortir(0, '&nbsp;'); }
-  for (const [n, l] of Object.entries(prog.defs || {})) { sortir(0, `${k('def')} ${n.toLowerCase()}():`); if (modifient[n]) sortir(1, k('global') + ' erreurs'); liste(l, 1); sortir(0, '&nbsp;'); }
+  if (compte) { sortir(0, VARIABLE + ' = 0'); sortir(0, '&nbsp;'); }
+  for (const [n, l] of Object.entries(prog.defs || {})) { sortir(0, `${k('def')} ${nomPy(n)}():`); if (modifient[n]) sortir(1, k('global') + ' ' + VARIABLE); liste(l, 1); sortir(0, '&nbsp;'); }
   liste(prog.main, 0);
   return `<div class="python scroll" translate="no">${out.join('')}</div>`;
 }
@@ -122,9 +107,9 @@ function regler(prog, r, v) {
     const avant = CAPTEURS[o.s]?.nombre, d = CAPTEURS[v]?.nombre;
     o.s = v;
     // Un nombre se compare, un signal est vrai ou faux.
-    if (d === undefined) { delete o.o; delete o.v; } else if (avant !== d) { o.o = v === 'lumiere' ? '<' : v === 'chrono' ? '>' : '='; o.v = d; }
+    if (d === undefined) { delete o.o; delete o.v; } else if (avant !== d) { o.o = CAPTEURS[v].signe || '='; o.v = d; }
   }
-  else if (['v', 's', 'n'].includes(fin) && !LISTES[b.t]) o[fin] = v === '' ? '' : Math.max(0, +v || 0);
+  else if (fin === 'v' && k.length || !k.length && !definition(b.t).champs[fin].liste) o[fin] = v === '' ? '' : Math.max(0, +v || 0);
   else o[fin] = v;
 }
 function premierVide(prog) {
