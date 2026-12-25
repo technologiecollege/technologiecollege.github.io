@@ -50,7 +50,7 @@ const PARCOURS = {
   '5e': {verbe: 'Lire et régler', texte: 'Le programme est fourni. Tu l’observes, tu l’expliques avec des phrases, puis tu changes ses réglages.',
     reperes: ['Identifier les données utilisées et produites par le programme associé à une fonctionnalité.', 'Comprendre et traduire en un algorithme en langage naturel un programme existant.', 'Modifier les paramètres d’un programme et évaluer ses effets.', 'Analyser un programme simple fourni, tester s’il répond au besoin, puis le modifier.'],
     missions: [
-      {nom: 'Observer', repere: 0, texte: 'Ce robot avance et s’arrête devant un obstacle, comme une voiture à freinage automatique. Le bloc en cours d’exécution est entouré en jaune.', commandes: ['bouton', 'carton'], depart: CARREFOUR, prog: feuStop(),
+      {nom: 'Observer', repere: 0, texte: 'Ce robot avance et s’arrête devant un obstacle, comme une voiture à freinage automatique. Son capteur envoie des ultrasons : plus le signal revient vite, plus l’obstacle est proche. Le bloc en cours d’exécution est entouré en jaune.', commandes: ['bouton', 'carton'], depart: {...CARREFOUR, ondes: true}, prog: feuStop(),
        cycle: ['Pour commencer, appuie sur le bouton du robot et regarde ce qu’il fait devant le carton. Retire ensuite le carton.', 'Tu as vu le robot s’arrêter devant un obstacle.'], parties: ['schema', 'cycle', 'prog', 'tri'],
        tri: {consigne: 'Pour chaque information, dis si le programme la reçoit (elle vient d’un capteur ou d’un bouton) ou s’il l’envoie (c’est un ordre).', cases: ['Reçue', 'Envoyée'],
          items: [['L’appui sur le bouton', 0], ['La distance jusqu’à l’obstacle', 0], ['L’ordre donné aux moteurs : avancer ou s’arrêter', 1], ['La couleur des LED', 1]]},

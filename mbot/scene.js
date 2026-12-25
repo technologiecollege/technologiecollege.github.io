@@ -51,6 +51,22 @@ const Scene = (() => {
   // Les noms suivent le robot. Point visé sur le robot, puis décalage de l'étiquette.
   const NOMS = [['Capteur à ultrasons', 10, 0, 110, -62], ['LED', 2.8, 1, -30, 96], ['Bouton', 3.3, -2.6, -60, -96], ['Capteur de ligne (dessous)', 9.8, 1, 130, 74], ['Roue et moteur', 0, 5.5, -150, 62]];
   let $ = {}, vu = '', avec = false;
+  // Les ultrasons, très ralentis : un signal part du capteur (bleu), touche l'obstacle, puis revient (orange). Le suivant part ensuite.
+  // Dessinés dans le repère du robot, si le terrain de départ le demande (ondes: true).
+  const SON = 70, onde = {t: 0, s: 0};
+  const ondes = m => {
+    if (m.t < onde.t || !m.t) onde.s = 0; else onde.s += (m.t - onde.t) * SON;
+    onde.t = m.t; const d = m.distance; if (!m.t || d > 300) return '';
+    if (onde.s > 2 * d) onde.s = 0;
+    const va = onde.s < d, r = va ? onde.s : 2 * d - onde.s; let c = '';
+    for (const e of [0, 3, 6]) {
+      const q = va ? r - e : r + e; if (q < 1 || q > d) continue;
+      const x = CORPS.avant + q * Math.cos(rad(12)), h = 1.5 + q * Math.sin(rad(12)), creux = (va ? 1 : -1) * (1 + h * .35);
+      c += `M${(x * E).toFixed(1)} ${(-h * E).toFixed(1)}Q${((x + creux) * E).toFixed(1)} 0 ${(x * E).toFixed(1)} ${(h * E).toFixed(1)}`;
+    }
+    return `<path d="${c}" class="onde ${va ? 'envoyee' : 'recue'}"/>`;
+  };
+  const LEGENDE = '<path d="M30 452q12 14 0 28M42 452q12 14 0 28" class="onde envoyee"/><text x="66" y="473">Signal envoyé</text><path d="M262 452q-12 14 0 28M274 452q-12 14 0 28" class="onde recue"/><text x="290" y="473">Signal reçu</text>';
   const etiquette = ([t, px, py, dx, dy], m) => {
     const [a, b] = m.point(px, py).map(v => v * E), L = t.length * 9.4 + 24, x = Math.min(895 - L / 2, Math.max(5 + L / 2, m.x * E + dx)), y = Math.min(476, Math.max(24, m.y * E + dy));
     return `<path d="M${x} ${y}L${a} ${b}" stroke="#14183d" stroke-width="3"/><circle cx="${a}" cy="${b}" r="4" fill="#14183d"/><rect x="${x - L / 2}" y="${y - 17}" width="${L}" height="32" rx="8" fill="#14183d"/><text x="${x}" y="${y + 6}" fill="#fff" font-size="17" font-weight="600" text-anchor="middle">${t}</text>`;
@@ -58,7 +74,7 @@ const Scene = (() => {
   return {
     portrait,
     monter(svg) {
-      svg.innerHTML = `<rect width="900" height="500" fill="#eef0f7"/><g id="sol"></g><path id="trace" fill="none" stroke="#d9621f" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><path id="cone" fill="#3f8bff"/><g id="robot">${robot()}</g><g id="bip"><path d="M0-16v32M10-24v48M20-32v64" stroke="#d9621f" stroke-width="5" stroke-linecap="round" fill="none"/></g><rect x="4" y="4" width="892" height="492" rx="8" fill="none" stroke="#7c5a3a" stroke-width="8"/><g id="noms"></g><g id="choc"><path d="M250 26h400v52H250z" fill="#b32408"/><text x="450" y="61" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">CHOC !</text></g>`;
+      svg.innerHTML = `<rect width="900" height="500" fill="#eef0f7"/><g id="sol"></g><path id="trace" fill="none" stroke="#d9621f" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><path id="cone" fill="#3f8bff"/><g id="ondes"></g><g id="robot">${robot()}</g><g id="legende" class="legende">${LEGENDE}</g><g id="bip"><path d="M0-16v32M10-24v48M20-32v64" stroke="#d9621f" stroke-width="5" stroke-linecap="round" fill="none"/></g><rect x="4" y="4" width="892" height="492" rx="8" fill="none" stroke="#7c5a3a" stroke-width="8"/><g id="noms"></g><g id="choc"><path d="M250 26h400v52H250z" fill="#b32408"/><text x="450" y="61" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">CHOC !</text></g>`;
       $ = Object.fromEntries([...svg.querySelectorAll('[id]')].map(e => [e.id, e])); $.leds = [...svg.querySelectorAll('.led')]; $.halos = [...svg.querySelectorAll('.halo-led')]; $.voyants = [...svg.querySelectorAll('.voyant')]; $.lueurs = [...svg.querySelectorAll('.lueur')]; $.poussoir = svg.querySelector('.bouton-robot'); vu = '';
     },
     noms(v, m) { avec = v; if (m) this.peindre(m); },
@@ -71,6 +87,7 @@ const Scene = (() => {
       const [x, y] = m.point(CORPS.avant, 0), d = Math.min(m.distance, 60), bord = e => `${(x + d * Math.cos(rad(m.a + e))) * E} ${(y + d * Math.sin(rad(m.a + e))) * E}`;
       $.cone.setAttribute('d', `M${x * E} ${y * E}L${bord(-12)}A${d * E} ${d * E} 0 0 1 ${bord(12)}z`); $.cone.style.opacity = m.distance < 60 ? .3 : .12;
       [m.lg, m.ld].forEach((noir, i) => { $.voyants[i].setAttribute('fill', noir ? ETEINT : BLEU); $.lueurs[i].style.display = noir ? 'none' : ''; });
+      $.legende.style.display = m.ondes ? '' : 'none'; $.ondes.innerHTML = m.ondes ? ondes(m) : ''; if (m.ondes) $.ondes.setAttribute('transform', $.robot.getAttribute('transform'));
       const h = m.hist; let t = h.length ? `M${h[0].x * E} ${h[0].y * E}` : ''; for (let i = 8; i < h.length; i += 8) t += `L${(h[i].x * E).toFixed(0)} ${(h[i].y * E).toFixed(0)}`; $.trace.setAttribute('d', t);
       $.bip.style.display = m.t < m.bipFin ? '' : 'none'; $.bip.setAttribute('transform', `translate(${m.x * E + 40} ${Math.max(40, m.y * E - 60)})`);
       $.choc.style.display = m.panne ? '' : 'none'; $.noms.innerHTML = avec ? NOMS.map(n => etiquette(n, m)).join('') : '';
