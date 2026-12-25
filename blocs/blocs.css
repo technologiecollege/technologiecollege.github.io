@@ -16,7 +16,7 @@
 .graphe svg{display:block;width:100%;height:auto}
 .graphe text{font:500 13px Lexend,Verdana,sans-serif;fill:var(--ink)}.graphe .temps{font-size:11px;fill:var(--doux)}.graphe .sur{fill:#fff;font-weight:600}
 .graphe .base{stroke:var(--fil)}.graphe .grille{stroke:var(--fil);stroke-dasharray:2 4}
-.graphe .oui{fill:#c99700}.graphe .marche{fill:#d9621f}.graphe .ouvre{fill:#1f7a4d}.graphe .ferme{fill:#2f5fc4}
+.graphe rect{fill:#8a6100}.graphe .oui{fill:#c99700}.graphe .marche{fill:#d9621f}.graphe .ouvre{fill:#1f7a4d}.graphe .ferme{fill:#2f5fc4}
 .graphe .panne{stroke:var(--non);stroke-width:3}.graphe .panne-t{fill:var(--non);font-weight:700}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}summary::before{content:"";border:solid transparent;border-width:6px 0 6px 9px;border-left-color:currentColor;margin-right:10px}details[open]>summary::before{transform:rotate(90deg)}
 

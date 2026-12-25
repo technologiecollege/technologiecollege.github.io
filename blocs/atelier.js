@@ -3,7 +3,8 @@
 //   cle, version : nom et version de la progression gardée ; accroche : phrase sous le titre ; demo : programme de l'accueil ;
 //   depart(mission, monde) : état de départ ; lignes(mission) : lignes du graphique ; commandes(mission, monde) : boutons (HTML) ;
 //   geste(donnees, outils) : clic sur un bouton ; reglage(champ, monde) : curseur ; direct(monde) : valeurs affichées en direct ;
-//   suivre(partie, outils) : après chaque pas de temps.
+//   suivre(partie, outils) : après chaque pas de temps ; presse(donnees, outils) et relache(monde) : bouton tenu ;
+//   schema() : dessin légendé, pour la partie « schema » ; noms : false pour cacher les noms au départ.
 {
 const $ = i => document.getElementById(i);
 const copie = x => JSON.parse(JSON.stringify(x));
@@ -26,7 +27,7 @@ const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(S)); } c
 
 let niveau = '', im = -1, bilan = false;
 let X = null, R = null; // mission et résultats en cours
-let curseur = null, resultats = null, fauxTri = {}, fauxPlaces = [], message = '', voirPython = false, noms = true;
+let curseur = null, resultats = null, fauxTri = {}, fauxPlaces = [], message = '', voirPython = false, noms = ACTIVITE.noms !== false;
 
 // ---------- La simulation ----------
 let partie = null, marche = false, vitesse = 1, dernier = 0, reste = 0;
@@ -63,6 +64,8 @@ function image(t) {
     while (reste >= PAS && marche) {
       reste -= PAS;
       const suite = partie.pas(); ACTIVITE.suivre?.(partie, outils);
+      // Un programme sans boucle se termine : la machine doit aussi être à l'arrêt.
+      if (partie.fini && partie.m.immobile) { marche = false; boutonsMarche(); etat('Programme terminé.'); graphe(); }
       if (!suite) { marche = false; boutonsMarche(); if (partie.m.panne) etat(partie.m.panne, true); else etat('Essai terminé.'); graphe(); }
     }
     Scene.peindre(partie.m); surligner(partie.m.bloc);
@@ -74,7 +77,7 @@ function image(t) {
 const outils = {
   // Un geste lance le programme s'il ne tourne pas.
   agir(f) { if (marche || lancer()) f(partie.m); },
-  dire: etat, commandes: () => commandes(),
+  dire: etat, commandes: () => commandes(), remettre: () => remettre(), monde: () => partie.m,
   redessiner() { if (!marche) Scene.peindre(partie.m); },
   get mission() { return X; }, get programme() { return R?.prog; },
   fait() { if (X && !R.cycle) { R.cycle = true; garder(); if (X.parties.includes('cycle')) { fini(); travail(); } } },
@@ -90,19 +93,22 @@ $('simu').addEventListener('click', e => {
   const d = b.dataset;
   if ('marche' in d) { if (marche) { remettre(); etat('Programme arrêté.'); } else lancer(); }
   else if ('zero' in d) { remettre(); etat(''); }
-  else if ('noms' in d) { noms = !noms; Scene.noms(noms); boutonsMarche(); }
+  else if ('noms' in d) { noms = !noms; Scene.noms(noms, partie.m); boutonsMarche(); }
   else if (d.vitesse) { vitesse = +d.vitesse; boutonsMarche(); }
   else ACTIVITE.geste(d, outils);
 });
-$('commandes').addEventListener('input', e => { ACTIVITE.reglage?.(e.target, partie.m); outils.redessiner(); });
+$('commandes').addEventListener('input', e => { ACTIVITE.reglage?.(e.target, partie.m, outils); outils.redessiner(); });
+$('commandes').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && !e.button) ACTIVITE.presse?.(b.dataset, outils); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => ACTIVITE.relache?.(partie.m));
 $('donnees').addEventListener('toggle', graphe);
 
 // ---------- Les parties d'une mission ----------
 const PARTIES = {
+  schema: () => `<section>${ACTIVITE.schema()}</section>`,
   cycle: () => `<section><p class="${R.cycle ? 'dit ok' : 'consigne'}">${X.cycle[R.cycle ? 1 : 0]}</p></section>`,
   incident: () => `<section><div class="graphe">${chronogramme(simuler(X.prog, X.incident), X.incident.lignes, X.incident.fin)}</div><div><button class="lien" data-incident>Revoir l’incident en simulation</button></div></section>`,
   algo: () => `<section><h3>L’algorithme</h3><ol class="algo">${X.algo.map(([n, t]) => `<li style="padding-left:${n * 1.6}em">${t}</li>`).join('')}</ol></section>`,
-  mesures: () => `<section><table><tr><th>Moment</th><th>Luminosité mesurée</th></tr>${X.mesures.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table></section>`,
+  mesures: () => `<section><table><tr>${X.mesures.titres.map(t => `<th>${t}</th>`).join('')}</tr>${X.mesures.lignes.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table></section>`,
   modele: () => `<section><h3>Le programme en blocs</h3>${htmlProgramme(MODELE, {capteurs: X.capteurs, fige: true})}</section>`,
   texte: () => `<section><h3>Le même programme en Python, à compléter</h3>${python(R.prog, X.capteurs, true)}</section>`,
   releve: () => `<section><h3>Tes mesures</h3>${R.releve.length ? `<table><tr>${X.releve.colonnes.map(c => `<th>${c}</th>`).join('')}</tr>${R.releve.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>` : `<p>${X.releve.vide}</p>`}</section>`,
@@ -173,7 +179,7 @@ $('travail').addEventListener('click', e => {
   else if ('python' in d) { voirPython = !voirPython; travail(); }
   else if ('tester' in d) tester();
   else if ('solution' in d) { modifier(() => { R.prog = numeroter(copie(X.solution)); R.aide = true; }); tester(); }
-  else if (d.rejouer) { if (lancer(X.essais[d.rejouer])) montrer(); }
+  else if (d.rejouer) { if (lancer(essaiDe(X.essais[d.rejouer]))) montrer(); }
   else if ('incident' in d) { if (lancer({...X.incident, nom: 'l’incident'})) montrer(); }
   else if (d.tri) { const [i, j] = d.tri.split(' ').map(Number); R.tri[i] = j; delete fauxTri[i]; garder(); travail(); }
   else if ('verifTri' in d) { R.essais++; fauxTri = {}; X.tri.items.forEach(([, bon], i) => { if (R.tri[i] !== bon) fauxTri[i] = 1; }); R.triOk = !Object.keys(fauxTri).length; fini(); garder(); travail(); }
@@ -197,12 +203,13 @@ $('travail').addEventListener('click', e => {
   else if ('refaire' in d) { S.n[niveau][im] = neuf(X); garder(); ouvrirMission(); }
 });
 $('travail').addEventListener('change', e => { const r = e.target.dataset.r; if (r) modifier(() => regler(R.prog, r, e.target.value)); });
+const essaiDe = e => ({...e, depart: e.depart || X.depart});
 function montrer() { if ($('simu').getBoundingClientRect().top < 0) $('simu').scrollIntoView({block: 'start'}); }
 function tester() {
   message = '';
   if (incomplet(R.prog)) { message = 'Complète d’abord les cases « ? » du programme.'; resultats = null; return travail(); }
   if (!R.testsOk && !R.fini) R.essais++;
-  resultats = X.essais.map(e => { const m = simuler(R.prog, e); return m.panne || e.ok(m); });
+  resultats = X.essais.map(e => { const m = simuler(R.prog, essaiDe(e)); return m.panne || e.ok(m); });
   R.testsOk = resultats.every(r => !r); fini(); garder(); travail();
 }
 
@@ -292,7 +299,7 @@ $('plein').addEventListener('click', () => { const v = $('vue-atelier'); if (doc
 document.addEventListener('fullscreenchange', () => { $('plein').textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; });
 addEventListener('hashchange', () => { aller(); scrollTo(0, 0); });
 $('reperes').innerHTML = Object.entries(PARCOURS).map(([k, p]) => `<div><h3>${k}</h3><ul>${p.reperes.map(r => `<li>${r}</li>`).join('')}</ul></div>`).join('');
-Scene.monter($('scene-sim'));
+Scene.monter($('scene-sim')); Scene.noms(noms);
 aller();
 requestAnimationFrame(t => { dernier = t; image(t); });
 }
