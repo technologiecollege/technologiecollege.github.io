@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le feu tricolore</title>
+<meta name="claude:search" content="Simulation de technologie pour le collège, en français : un feu tricolore à trois LED commandé par une carte Arduino, à programmer avec des blocs. L’élève choisit son niveau, 5e, 4e ou 3e : lire et régler un programme, le compléter, ou le concevoir avec des sous-programmes et du Python. Piétons, voitures, bouton d’appel, mode nuit, radar, et des essais automatiques qui vérifient le programme.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../blocs/blocs.css">
+<link rel="stylesheet" href="feu.css">
+</head>
+<body>
+<a class="saut" href="#contenu" id="saut">Aller au contenu</a>
+<header class="haut bande">
+  <a class="marque" href="../#accueil">Techno cycle 4</a>
+  <nav aria-label="Rubriques">
+    <a href="../#s-entrainer">S’entraîner</a>
+    <a href="../#simuler">Simuler</a>
+    <a href="../#escape-games">Escape games</a>
+  </nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="bande sim" id="vue-atelier">
+  <div class="sim-titre">
+    <div><h1>Le feu tricolore</h1><p id="sous-titre"></p></div>
+    <div class="rang"><a id="changer" class="bouton contour" href="#niveaux">Changer de niveau</a><button id="plein" class="bouton contour">Plein écran</button></div>
+  </div>
+  <nav id="missions" class="scroll" aria-label="Missions"></nav>
+  <div id="jeu-atelier">
+    <div id="simu">
+      <div class="plan"><svg id="scene-sim" viewBox="0 0 900 500" role="img" aria-label="Le module à trois LED et la rue vue de dessus, avec les voitures et les piétons"></svg></div>
+      <div id="marche" class="rang"></div>
+      <div id="commandes"></div>
+      <p id="etat" role="status"></p>
+      <details id="donnees"><summary>Graphique des données</summary><div id="graphe" class="graphe"></div></details>
+    </div>
+    <div id="travail"></div>
+  </div>
+  <div id="bilan" hidden></div>
+</section>
+<section class="bande programme">
+  <h2>Ce que l’activité travaille</h2>
+  <p>Programme de technologie du cycle 4, « Comprendre et modifier un programme associé à une fonctionnalité d’un objet ou d’un système technique » et « Concevoir, écrire, tester et mettre au point un programme » :</p>
+  <div id="reperes"></div>
+</section>
+</main>
+<footer class="bande"><p>Simulation simplifiée : une vraie rue a aussi des feux pour les piétons, et les voitures n’y roulent pas toutes pareil. Sur le vrai module, la LED du milieu est jaune (Y, « yellow » en anglais). Les noms des blocs peuvent différer de ceux de ton logiciel. Arduino est une marque déposée ; ce site est indépendant.</p><p>Aucun compte et aucune donnée personnelle. La progression reste dans l’onglet ouvert et s’efface quand on le ferme.</p></footer>
+<script src="../blocs/moteur.js"></script>
+<script src="monde.js"></script>
+<script src="contenu.js"></script>
+<script src="scene.js"></script>
+<script src="feu.js"></script>
+<script src="../blocs/blocs.js"></script>
+<script src="../blocs/graphique.js"></script>
+<script src="../blocs/atelier.js"></script>
+</body>
+</html>

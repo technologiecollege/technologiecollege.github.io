@@ -1,0 +1,7 @@
+/* Propre au feu tricolore. Le reste vient de ../style.css et de ../blocs/blocs.css. */
+.plan .broche{font-size:14px;font-weight:700;fill:#fff;text-anchor:middle}.plan .carte{font-size:19px;font-weight:700;fill:#fff;text-anchor:middle}
+.plan .lieu{font-size:26px;font-weight:700;fill:#14183d;text-anchor:middle}.plan .nom{font-size:17px;font-weight:600;fill:#fff;text-anchor:middle}.plan .alerte{font-size:26px;font-weight:700;fill:#fff;text-anchor:middle}
+.halo{opacity:0}.direct{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0;flex-basis:100%}.direct div{display:flex;gap:8px}.direct dt{color:var(--doux)}.direct dd{margin:0;font-weight:700;min-width:3.6em}
+.valeur{font-weight:600}
+.schema{display:block;width:100%;height:auto;background:#f7f9fc;border-radius:14px}.schema text{font-family:Lexend,Verdana,sans-serif;font-size:17px;fill:#14183d;text-anchor:middle}.schema .fort{font-size:20px;font-weight:700}.schema .broche{font-size:14px;font-weight:700;fill:#fff}
+.graphe .rouge{fill:#c4261b}.graphe .orange{fill:#a86400}.graphe .vert{fill:#1f7a4d}
