@@ -22,6 +22,7 @@ Adresse du site : https://technologiecollege.github.io
 - La simulation « Le robot mBot » est dans `mbot/`, avec les mêmes fichiers. Les terrains sont dans `monde.js`. Liens directs : `mbot/#5e`, `mbot/#4e-3`, `mbot/#3e-5`.
 - La simulation « Le feu tricolore » est dans `feu-tricolore/`, avec les mêmes fichiers. La rue, les voitures et les piétons sont dans `monde.js`. Liens directs : `feu-tricolore/#5e`, `feu-tricolore/#4e-3`, `feu-tricolore/#3e-5`.
 - La simulation « Le code binaire » est dans `binaire/` et reprend `style.css`. `contenu.js` contient le clavier AZERTY, les noms des commandes ASCII, les images de départ et les dix défis (tirés au hasard), `binaire.js` l'octet à allumer, les pages sur les touches du clavier et sur les images, la correction et le bilan. Liens directs : `binaire/#octet`, `binaire/#clavier`, `binaire/#images`, `binaire/#defi-1` à `binaire/#defi-10`.
+- La simulation « Octets et débits » est dans `octets/` et reprend `style.css`. `contenu.js` contient les unités, les tailles de fichiers, les débits et portées des liaisons (`LIENS`) et les dix défis (tirés au hasard), `octets.js` les conversions, la course, la portée, la correction et le bilan. Liens directs : `octets/#unites`, `octets/#vitesse`, `octets/#portee`, `octets/#defi-1` à `octets/#defi-10`.
 - Dans « Le portail automatisé », « Le robot mBot » et « Le feu tricolore », les niveaux restent visibles, car l'élève choisit le sien.
 
 ## Ajouter une activité

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Octets et débits</title>
+<meta name="claude:search" content="Application interactive sur la taille des fichiers et la vitesse de transmission des données pour la technologie au collège, en français. L’élève convertit des octets, ko, Mo, Go et To, lance une course entre fibre, Ethernet, Wi-Fi et Bluetooth, puis compare leur portée sur une échelle de distance. Dix défis corrigés avec aide et un bilan. Grands plans bleus et barres colorées.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="octets.css">
+</head>
+<body>
+<a class="saut" href="#contenu" id="saut">Aller au contenu</a>
+<header class="haut bande">
+  <a class="marque" href="../#accueil">Techno cycle 4</a>
+  <nav aria-label="Rubriques">
+    <a href="../#s-entrainer">S’entraîner</a>
+    <a href="../#simuler">Simuler</a>
+    <a href="../#escape-games">Escape games</a>
+  </nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="bande sim" id="vue-octets">
+  <div class="sim-titre">
+    <div><h1>Octets et débits</h1><p>Simulation et 10 défis, environ 45 minutes</p></div>
+    <button id="plein" class="bouton contour">Plein écran</button>
+  </div>
+  <nav id="missions" class="scroll" aria-label="Parties"></nav>
+
+  <div id="unites" class="vue">
+    <div><h2>Combien pèse un fichier ?</h2>
+    <p class="intro">Un <strong>octet</strong> est un groupe de 8 bits, c’est-à-dire de huit « 0 » et « 1 », par exemple 01000001. C’est la place que prend une lettre dans un texte. Un fichier en contient souvent des milliers ou des millions, alors on utilise des unités plus grandes. Chaque marche vaut 1 000 fois la précédente.</p></div>
+    <form id="convertir"><label for="valeur">Taille à convertir <input id="valeur" type="text" inputmode="decimal" maxlength="9" value="4,5" autocomplete="off"></label>
+      <label for="unite">Unité <select id="unite"></select></label></form>
+    <div class="plan"><ol id="escalier"></ol></div>
+    <p id="regle" class="fort" role="status"></p>
+    <section>
+      <h2>Quelques fichiers de tous les jours</h2>
+      <p class="intro">Ces tailles sont des ordres de grandeur : elles changent avec la qualité et la durée. Choisis un support pour voir combien de fichiers il peut contenir.</p>
+      <div id="supports" class="rang" role="group" aria-label="Support de stockage"></div>
+      <ul id="fichiers"></ul>
+    </section>
+    <section>
+      <h2>Fichier ou dossier ?</h2>
+      <div id="fichier-dossier"></div>
+    </section>
+    <section class="cote">
+      <div><h2>Bit ou octet ? Attention au piège</h2>
+        <p>Un bit est un seul « 0 » ou « 1 ». Un octet en regroupe 8. La taille d’un fichier se donne en <strong>octets</strong> (o), la vitesse d’une connexion en <strong>bits par seconde</strong> (bit/s, parfois écrit b/s).</p>
+        <p>1 Mo = 8 Mbit. En anglais, octet se dit « byte » et s’écrit avec un B majuscule : 1 MB = 1 Mo, mais 1 Mb = 1 mégabit.</p></div>
+      <div><h2>Pourquoi ma clé de 32 Go en affiche moins ?</h2>
+        <p>Le fabricant compte par 1 000. Windows compte par 1 024, un nombre plus pratique en binaire (2<sup>10</sup>), mais il écrit quand même « Go ». Ta clé de 32 Go s’affiche alors 29,8 Go.</p>
+        <p>Il ne manque rien. Dans cette activité, on compte toujours par 1 000.</p></div>
+    </section>
+    <button class="bouton grand" data-vue="vitesse">Voir à quelle vitesse les données circulent</button>
+  </div>
+
+  <div id="vitesse" class="vue" hidden>
+    <div><h2>La course des données</h2>
+    <p class="intro">Le <strong>débit</strong>, c’est la quantité de données transmise chaque seconde. Plus il est grand, plus le fichier arrive vite. Choisis un fichier et lance la course.</p></div>
+    <div class="rang" id="colis" role="group" aria-label="Fichier à envoyer"></div>
+    <div class="plan"><div id="course"></div><p id="tempo"></p></div>
+    <div class="rang"><button class="bouton" id="partir">Lancer la course</button><p id="arrivee" role="status"></p></div>
+    <section>
+      <h2>Le calcul, étape par étape</h2>
+      <p class="intro">Le fichier est en octets et le débit en bits par seconde : il faut d’abord les mettre dans la même unité.</p>
+      <div class="rang" id="choix-lien" role="group" aria-label="Liaison"></div>
+      <ol id="calcul"></ol>
+    </section>
+    <section class="cote">
+      <div><h2>Le maillon le plus lent décide</h2>
+        <p>Chez toi, les données passent par plusieurs liaisons : la fibre jusqu’à la box, puis un câble Ethernet ou le Wi-Fi jusqu’à ton appareil.</p>
+        <p>Si la fibre apporte 2 000 Mbit/s mais que le Wi-Fi n’en passe que 400, ton appareil reçoit 400 Mbit/s au maximum.</p></div>
+      <div><h2>Le débit affiché n’est pas toujours atteint</h2>
+        <p>Les murs, la distance et le nombre d’appareils connectés font baisser le débit du Wi-Fi. Le site qui envoie le fichier a aussi ses limites.</p>
+        <p>Les valeurs utilisées ici sont arrondies pour comparer. Un test de débit donne la vraie valeur chez toi.</p></div>
+    </section>
+    <button class="bouton grand" data-vue="portee">Voir jusqu’où va chaque liaison</button>
+  </div>
+
+  <div id="portee" class="vue" hidden>
+    <div><h2>Jusqu’où va chaque liaison ?</h2>
+    <p class="intro">La <strong>portée</strong>, c’est la distance maximale à laquelle deux appareils peuvent communiquer. Éloigne l’appareil et regarde quelles liaisons tiennent.</p></div>
+    <div class="plan">
+      <div id="echelle"><div id="graduations" aria-hidden="true"></div><div id="barres"></div><div id="curseur" aria-hidden="true"></div></div>
+      <label for="distance" id="t-distance"></label>
+      <input type="range" id="distance" min="0" max="100" step="0.1" value="24">
+      <p class="note">Sur cette échelle, chaque trait représente une distance 10 fois plus grande que le précédent.</p>
+    </div>
+    <div class="rang"><span class="rang" id="lieux" role="group" aria-label="Situations"></span><button class="bouton contour" id="mur" aria-pressed="false">Ajouter un mur en béton</button></div>
+    <p id="verdict" class="fort" role="status"></p>
+    <section>
+      <h2>Le comparatif</h2>
+      <div id="comparatif"></div>
+    </section>
+    <section class="cote">
+      <div><h2>Avec ou sans fil ?</h2>
+        <p>Une liaison <strong>filaire</strong> (fibre, Ethernet) guide le signal dans un câble. Elle est rapide, régulière et peu sensible aux obstacles, mais il faut poser le câble.</p>
+        <p>Une liaison <strong>sans fil</strong> (Wi-Fi, Bluetooth) envoie des ondes radio dans l’air. On peut bouger, mais les ondes faiblissent avec la distance et les murs.</p></div>
+      <div><h2>Pourquoi garder le Bluetooth, s’il est si lent ?</h2>
+        <p>Parce qu’il consomme très peu d’énergie : une petite batterie suffit pour des écouteurs, une montre ou une manette.</p>
+        <p>La musique n’a pas besoin d’un grand débit : moins de 1 Mbit/s suffit pour l’écouter. Le meilleur choix dépend du besoin, pas seulement de la vitesse.</p></div>
+    </section>
+    <button class="bouton grand" data-vue="defi">Passer aux défis</button>
+  </div>
+
+  <div id="defi" class="vue" hidden></div>
+  <div id="bilan" hidden></div>
+</section>
+<section class="bande programme">
+  <h2>Ce que l’activité travaille</h2>
+  <p>Programme de technologie du cycle 4, « Système d’information et stockage des données » et « La circulation de l’information dans un réseau informatique » :</p>
+  <ul>
+    <li>L’unité de quantité d’information : bit, octet et leurs multiples.</li>
+    <li>L’ordre de grandeur de la taille d’un fichier image, d’un fichier son, d’une vidéo.</li>
+    <li>Le rôle des liaisons, filaires ou non filaires.</li>
+    <li>Le débit et les ordres de grandeur associés.</li>
+  </ul>
+</section>
+</main>
+<footer class="bande"><p>Débits et portées arrondis pour comparer (repères de 2026) : ils changent selon le matériel, l’abonnement et les obstacles.</p><p>Aucun compte et aucune donnée personnelle. La progression s’efface quand on ferme l’onglet.</p></footer>
+<script src="contenu.js"></script>
+<script src="octets.js"></script>
+</body>
+</html>
