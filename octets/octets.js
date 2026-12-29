@@ -9,9 +9,9 @@ const icone = k => `<svg class="ic" style="--c:${LIENS[k].couleur}" viewBox="0 0
 
 // ---------- État, gardé dans l'onglet ----------
 const CLE = 'techno-octets', N = TITRES.length;
-const debut = () => ({v: 1, vue: 'unites', i: 0, d: tirer().map(q => ({q, essais: 0, fini: false, solution: false, faux: [], saisie: '', ouvert: false}))});
+const debut = () => ({v: 2, vue: 'unites', i: 0, d: tirer().map(q => ({q, essais: 0, fini: false, solution: false, faux: [], saisie: '', ouvert: false}))});
 let S = debut();
-try { const x = JSON.parse(sessionStorage.getItem(CLE)); if (x && x.v === 1 && x.d.length === N) S = x; } catch {}
+try { const x = JSON.parse(sessionStorage.getItem(CLE)); if (x && x.v === 2 && x.d.length === N) S = x; } catch {}
 const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(S)); } catch {} };
 
 // ---------- Les unités ----------
@@ -29,8 +29,10 @@ function convertir() {
 }
 function fichiers() {
   $('supports').innerHTML = SUPPORTS.map(([n], i) => `<button class="puce" data-support="${i}" aria-pressed="${i === support}">${n}</button>`).join('');
-  $('fichiers').innerHTML = FICHIERS.map(([n, t, mot]) => { const c = Math.floor(SUPPORTS[support][1] / t); return `<li><strong>${n}</strong><span class="taille">${tailleTexte(t)}</span><span class="combien">${c ? `environ <b>${nb(+c.toPrecision(2))}</b> ${c > 1 ? mot : mot.replace(/[sx]$/, '')}` : 'ne tient pas dessus'}</span></li>`; }).join('');
+  $('fichiers').innerHTML = FICHIERS.map(([n, t, mot, type]) => { const c = Math.floor(SUPPORTS[support][1] / t); return `<li>${icFichier(type)}<strong>${n}</strong><span class="taille">${tailleTexte(t)}</span><span class="combien">${c ? `environ <b>${nb(+c.toPrecision(2))}</b> ${c > 1 ? mot : mot.replace(/[sx]$/, '')}` : 'ne tient pas dessus'}</span></li>`; }).join('');
 }
+
+$('fichier-dossier').innerHTML = `<div><span class="paire">${icFichier('texte')}${icFichier('image')}${icFichier('musique')}${icFichier('video')}</span><p>Un <strong>fichier</strong> contient des données : un texte, une image, une musique, une vidéo. La fin de son nom, l’<strong>extension</strong>, indique son type : .odt, .jpg, .mp3, .mp4.</p></div><div><span class="paire">${icDossier}</span><p>Un <strong>dossier</strong> sert à ranger des fichiers, et d’autres dossiers. Il n’a pas de contenu à lui : sa taille est la somme des tailles des fichiers qu’il contient.</p></div>`;
 
 // ---------- La vitesse ----------
 let colis = 2, lien = 'wifi', course = null;
@@ -103,11 +105,52 @@ const memo = {
 };
 function defi() {
   const r = S.d[S.i], q = r.q, reste = S.d.findIndex(x => !x.fini);
-  const choix = q.t === 'qcm' ? `<div class="choix">${q.choix.map(c => `<button data-choix="${c}" class="${r.fini && c === q.bon ? 'juste' : r.faux.includes(c) ? 'faux' : ''}" ${r.fini || r.faux.includes(c) ? 'disabled' : ''}>${c}</button>`).join('')}</div>` : '';
+  const choix = q.t === 'qcm' ? `<div class="choix ${q.fichiers ? 'avec-fichiers' : ''}">${q.choix.map(c => `<button data-choix="${c}" class="${r.fini && c === q.bon ? 'juste' : r.faux.includes(c) ? 'faux' : ''}" ${r.fini || r.faux.includes(c) ? 'disabled' : ''}>${q.fichiers ? `${icFichier(q.fichiers[c][1])}<span>${q.fichiers[c][0]}</span><small>${TYPES_FICHIER[q.fichiers[c][1]][0]}</small>` : ''}${c}</button>`).join('')}</div>` : '';
   $('defi').innerHTML = `<div class="enonce"><h2>Défi ${S.i + 1} : ${TITRES[S.i][0].toLowerCase() + TITRES[S.i].slice(1)}</h2><p>${q.q}</p></div>${choix}` + (r.fini
     ? `<div class="reussi" tabindex="-1"><h3>${r.solution ? 'Voici la réponse' : r.essais === 1 ? 'Juste du premier coup !' : `Juste en ${r.essais} essais`}</h3><p>${q.bravo}</p><button class="bouton" ${reste < 0 ? 'data-vue="bilan"' : `data-defi="${reste}"`}>${reste < 0 ? 'Voir le bilan' : 'Défi suivant'}</button></div>`
-    : `<p id="message" role="status">${message}</p><form id="repondre">${q.t === 'nombre' ? `<label for="rep">Ta réponse<span><input id="rep" type="text" inputmode="decimal" maxlength="12" autocomplete="off"> ${q.u}</span></label><button class="bouton">Vérifier</button>` : ''}<button type="button" class="bouton contour" data-aide aria-expanded="${r.ouvert}">${r.ouvert ? 'Fermer l’aide' : 'Aide'}</button>${r.essais >= 3 ? '<button type="button" class="bouton contour" data-reponse>Voir la réponse</button>' : ''}</form>${r.ouvert ? `<div class="aide"><p>${q.conseil}</p>${memo[q.aide]()}</div>` : ''}`);
+    : `<p id="message" role="status">${message}</p><form id="repondre">${q.t === 'nombre' ? `<label for="rep">Ta réponse<span><input id="rep" type="text" inputmode="decimal" maxlength="12" autocomplete="off"> ${q.u}</span></label><button class="bouton">Vérifier</button>` : ''}<button type="button" class="bouton contour" data-aide aria-expanded="${r.ouvert}">${r.ouvert ? 'Fermer l’aide' : 'Aide'}</button>${r.essais >= 3 ? '<button type="button" class="bouton contour" data-reponse>Voir la réponse</button>' : ''}</form>${r.ouvert ? `<div class="aide"><p>${q.conseil}</p>${memo[q.aide]()}</div>` : ''}${q.calc ? '<div id="calculatrice" role="group" aria-label="Calculatrice"></div>' : ''}`);
+  calculatrice();
   if ($('rep')) $('rep').value = r.saisie;
+}
+// ---------- La calculatrice des défis ----------
+// ope : l'opération en cours, une suite de nombres et de signes. res : le résultat affiché, ou null.
+let ope = [], res = null;
+const SIGNES = ['÷', '×', '−', '+'];
+function calculer(l) {
+  l = l.map(x => SIGNES.includes(x) ? x : +x.replace(',', '.'));
+  if (SIGNES.includes(l.at(-1))) l.pop();
+  for (const [a, b] of [['×', '÷'], ['+', '−']]) for (let i = 1; i < l.length;) {
+    if (l[i] !== a && l[i] !== b) { i += 2; continue; }
+    const [x, s, y] = l.slice(i - 1, i + 2);
+    l.splice(i - 1, 3, s === '×' ? x * y : s === '÷' ? x / y : s === '+' ? x + y : x - y);
+  }
+  return +l[0].toPrecision(12);
+}
+const lisible = x => SIGNES.includes(x) ? ` ${x} ` : x.endsWith(',') || x.includes(',') ? nb(+x.split(',')[0]) + ',' + x.split(',')[1] : nb(+x);
+function calculatrice() {
+  const z = $('calculatrice');
+  if (!z) return;
+  if (!z.children.length) z.innerHTML = `<h3>Calculatrice</h3><p id="ecran" role="status"><span></span><b></b></p><div id="pave">${['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', ',', '=', '+'].map(t => `<button type="button" data-calc="${t}" class="${SIGNES.includes(t) ? 'signe' : t === '=' ? 'egal' : ''}" ${{'÷': 'aria-label="divisé par"', '×': 'aria-label="multiplié par"', '−': 'aria-label="moins"', '+': 'aria-label="plus"', '=': 'aria-label="égal"', ',': 'aria-label="virgule"'}[t] || ''}>${t}</button>`).join('')}<button type="button" data-calc="retour">Corriger</button><button type="button" data-calc="C">Effacer</button></div><button type="button" class="lien" data-calc="copier">Mettre ce résultat dans ma réponse</button>`;
+  $('ecran').children[0].textContent = ope.map(lisible).join('') + (res === null ? '' : ' =');
+  $('ecran').children[1].textContent = res === null ? (ope.length ? '' : '0') : Number.isFinite(res) ? nb(res, 6) : 'Division par 0 impossible';
+  z.querySelector('[data-calc=copier]').disabled = !Number.isFinite(res) || res === null || S.d[S.i].fini;
+}
+function taper(t) {
+  const fin = ope.at(-1), signe = SIGNES.includes(fin);
+  if (t === 'copier') { S.d[S.i].saisie = nb(res, 6); garder(); $('rep').value = S.d[S.i].saisie; $('rep').focus(); return; }
+  if (t === 'C') { ope = []; res = null; }
+  else if (t === 'retour') { if (res !== null) res = null; else if (fin?.length > 1) ope[ope.length - 1] = fin.slice(0, -1); else ope.pop(); }
+  else if (t === '=') { if (ope.length) res = calculer(ope); }
+  else if (SIGNES.includes(t)) {
+    // Après un résultat, on continue le calcul à partir de ce résultat.
+    if (res !== null) { if (!Number.isFinite(res) || res < 0) return; ope = [String(res).replace('.', ',')]; res = null; }
+    if (signe && ope.length) ope[ope.length - 1] = t; else if (ope.length) ope.push(t);
+  } else {
+    if (res !== null) { ope = []; res = null; }
+    if (!ope.length || SIGNES.includes(ope.at(-1))) ope.push(t === ',' ? '0,' : t);
+    else if (ope.at(-1).length < 12 && !(t === ',' && ope.at(-1).includes(','))) ope[ope.length - 1] = ope.at(-1) === '0' && t !== ',' ? t : ope.at(-1) + t;
+  }
+  calculatrice();
 }
 const pareil = (a, b) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b));
 // '' : juste. null : réponse illisible, qui ne compte pas. Sinon, l'explication.
@@ -146,7 +189,7 @@ function missions() {
     : S.d.map((r, i) => b(`data-defi="${i}"`, `Défi ${i + 1}${r.fini ? ' ✓' : ''}`, S.vue === 'defi' && S.i === i, `aria-label="Défi ${i + 1} : ${TITRES[i]}${r.fini ? ', terminé' : ''}"`)).join('')).join('');
 }
 function aller(vue, i = S.i, haut = true) {
-  S.vue = vue; S.i = i; message = ''; confirmer = false;
+  S.vue = vue; S.i = i; message = ''; ope = []; res = null; confirmer = false;
   garder(); missions();
   for (const v in VUES) $(v).hidden = v !== vue;
   ({unites: () => { convertir(); fichiers(); }, vitesse, portee, defi, bilan})[vue]();
@@ -172,6 +215,7 @@ $('vue-octets').addEventListener('click', e => {
   else if (d.lieu) { $('distance').value = place(+d.lieu); portee(); }
   else if (b.id === 'mur') { mur = !mur; portee(); }
   else if (b.id === 'partir') partir();
+  else if (d.calc) taper(d.calc);
   else if ('aide' in d) { r.ouvert = !r.ouvert; garder(); defi(); $('defi').querySelector('[data-aide]').focus({preventScroll: true}); }
   else if (d.choix) { r.saisie = d.choix; verifier(); }
   else if ('reponse' in d) { r.fini = r.solution = true; garder(); missions(); defi(); finir(); }
@@ -181,6 +225,12 @@ $('vue-octets').addEventListener('click', e => {
     if (d.defi) aller('defi', +d.defi, !menu); else if (d.vue === 'defi') { const i = S.d.findIndex(x => !x.fini); aller('defi', i < 0 ? 0 : i); } else aller(d.vue, S.i, !menu);
     $('missions').querySelector('[aria-current]').focus({preventScroll: true});
   }
+});
+// Au clavier, la calculatrice ne réagit que si l'élève est dedans.
+$('defi').addEventListener('keydown', e => {
+  if (!e.target.closest('#calculatrice') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = {'*': '×', '/': '÷', '-': '−', '.': ',', Backspace: 'retour'}[e.key] || (/^[0-9+,=]$/.test(e.key) ? e.key : null);
+  if (t) { e.preventDefault(); taper(t); }
 });
 $('convertir').addEventListener('input', convertir);
 $('convertir').addEventListener('submit', e => e.preventDefault());

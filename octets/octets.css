@@ -24,7 +24,10 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--bleu)}
 #escalier .ici{background:var(--jaune);color:var(--nuit)}#escalier .ici small{color:var(--nuit)}
 #supports,#choix-lien{margin-top:16px}
 #fichiers{list-style:none;padding:0;margin-top:14px}
-#fichiers li{display:grid;grid-template-columns:minmax(0,1.3fr) 110px minmax(0,1.4fr);gap:4px 20px;align-items:baseline;padding:11px 0;border-top:1px solid var(--fil)}
+#fichiers .fic{width:30px;height:38px}
+#fichiers li{display:grid;grid-template-columns:30px minmax(0,1.3fr) 110px minmax(0,1.4fr);gap:4px 20px;align-items:center;padding:9px 0;border-top:1px solid var(--fil)}
+.fic{display:block;flex:none}.paire{display:flex;gap:10px;margin-bottom:12px}.paire .fic{height:64px;width:auto}
+#fichier-dossier{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px 56px;margin-top:18px}
 .taille{font-weight:600}.combien b{font-size:22px}
 
 #course{display:grid;gap:16px}
@@ -67,6 +70,18 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--bleu)}
 .choix button{min-height:84px;padding:8px;border:2px solid var(--trait);border-radius:14px;background:none;font-size:21px;font-weight:700;line-height:1.2}
 .choix button:hover{background:var(--champ)}.choix button.faux{border-color:var(--non);color:var(--non);opacity:.6}
 .choix button.juste{border-color:var(--ok);background:var(--jaune);color:var(--nuit)}
+.avec-fichiers button{display:grid;justify-items:center;gap:3px;padding:16px 8px}.avec-fichiers .fic{width:56px;height:70px;margin-bottom:6px}
+.avec-fichiers span{font-size:16px;font-weight:600;overflow-wrap:anywhere}.avec-fichiers small{font-size:14px;font-weight:400;margin-bottom:6px}
+#calculatrice{width:min(100%,330px);background:var(--champ);border-radius:16px;padding:16px;display:grid;gap:10px}
+#calculatrice h3{font-size:17px}
+#ecran{background:var(--nuit);color:#fff;border-radius:10px;padding:8px 12px;text-align:right;min-height:74px;display:grid;align-content:space-between;line-height:1.25;overflow-wrap:anywhere}
+#ecran b{font-size:26px;color:var(--jaune);min-height:1.25em}
+#pave{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#pave button{min-height:48px;border:1px solid var(--trait);border-radius:10px;background:var(--bg);font-size:20px;font-weight:600}
+#pave .signe{background:var(--ink);color:var(--bg)}#pave .egal{background:var(--bleu);color:#fff}
+#pave [data-calc=retour],#pave [data-calc=C]{grid-column:span 2;font-size:16px}
+#pave button:hover{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#calculatrice .lien{text-align:left;padding:4px}#calculatrice .lien:disabled{opacity:.5;cursor:default}
 #message{color:var(--non);font-weight:600}#message:empty{display:none}
 .reussi:focus{outline:0}
 .aide{display:grid;gap:14px;background:var(--champ);border-radius:14px;padding:18px}
@@ -78,4 +93,4 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--bleu)}
 #calcul{grid-template-columns:minmax(0,1fr)}#calcul li+li::before{left:calc(50% - 12px);top:-22px;width:24px;height:18px;clip-path:polygon(0 0,100% 0,50% 100%)}
 .choix{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:560px){.plan{margin-inline:-8px}#fichiers li{grid-template-columns:minmax(0,1fr) auto}.combien{grid-column:1/-1}#graduations span{font-size:13px;padding-left:3px}#graduations span:last-child{font-size:0}.barre>span{gap:5px;font-size:15px;padding-right:4px}.barre .ic{width:20px;height:20px}.barre em{font-size:13px;padding:1px 7px}#echelle{margin-inline:4px 10px}#distance{width:calc(100% + 2px);margin:0 2px 0 -4px}#comparatif{gap:26px 18px}#comparatif .gros{font-size:20px}#comparatif h3{font-size:17px}}
+@media(max-width:560px){.plan{margin-inline:-8px}#fichiers li{grid-template-columns:30px minmax(0,1fr) auto;column-gap:12px}.combien{grid-column:2/-1}#graduations span{font-size:13px;padding-left:3px}#graduations span:last-child{font-size:0}.barre>span{gap:5px;font-size:15px;padding-right:4px}.barre .ic{width:20px;height:20px}.barre em{font-size:13px;padding:1px 7px}#echelle{margin-inline:4px 10px}#distance{width:calc(100% + 2px);margin:0 2px 0 -4px}#comparatif{gap:26px 18px}#comparatif .gros{font-size:20px}#comparatif h3{font-size:17px}}

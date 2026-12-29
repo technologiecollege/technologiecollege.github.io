@@ -28,7 +28,7 @@
 
   <div id="unites" class="vue">
     <div><h2>Combien pèse un fichier ?</h2>
-    <p class="intro">Un <strong>octet</strong> est un groupe de 8 bits. C’est la place que prend une lettre dans un texte. Un fichier en contient souvent des milliers ou des millions, alors on utilise des unités plus grandes. Chaque marche vaut 1 000 fois la précédente.</p></div>
+    <p class="intro">Un <strong>octet</strong> est un groupe de 8 bits, c’est-à-dire de huit « 0 » et « 1 », par exemple 01000001. C’est la place que prend une lettre dans un texte. Un fichier en contient souvent des milliers ou des millions, alors on utilise des unités plus grandes. Chaque marche vaut 1 000 fois la précédente.</p></div>
     <form id="convertir"><label for="valeur">Taille à convertir <input id="valeur" type="text" inputmode="decimal" maxlength="9" value="4,5" autocomplete="off"></label>
       <label for="unite">Unité <select id="unite"></select></label></form>
     <div class="plan"><ol id="escalier"></ol></div>
@@ -39,9 +39,13 @@
       <div id="supports" class="rang" role="group" aria-label="Support de stockage"></div>
       <ul id="fichiers"></ul>
     </section>
+    <section>
+      <h2>Fichier ou dossier ?</h2>
+      <div id="fichier-dossier"></div>
+    </section>
     <section class="cote">
       <div><h2>Bit ou octet ? Attention au piège</h2>
-        <p>Un octet vaut 8 bits. La taille d’un fichier se donne en <strong>octets</strong> (o), la vitesse d’une connexion en <strong>bits par seconde</strong> (bit/s, parfois écrit b/s).</p>
+        <p>Un bit est un seul « 0 » ou « 1 ». Un octet en regroupe 8. La taille d’un fichier se donne en <strong>octets</strong> (o), la vitesse d’une connexion en <strong>bits par seconde</strong> (bit/s, parfois écrit b/s).</p>
         <p>1 Mo = 8 Mbit. En anglais, octet se dit « byte » et s’écrit avec un B majuscule : 1 MB = 1 Mo, mais 1 Mb = 1 mégabit.</p></div>
       <div><h2>Pourquoi ma clé de 32 Go en affiche moins ?</h2>
         <p>Le fabricant compte par 1 000. Windows compte par 1 024, un nombre plus pratique en binaire (2<sup>10</sup>), mais il écrit quand même « Go ». Ta clé de 32 Go s’affiche alors 29,8 Go.</p>
