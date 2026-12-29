@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le code binaire</title>
+<meta name="claude:search" content="Application interactive sur le code binaire pour la technologie au collège, en français. L’élève allume les huit bits d’un octet et lit le nombre, le caractère et la luminosité obtenus, puis appuie sur les touches d’un clavier AZERTY dessiné pour suivre leur codage : numéro de la touche, caractère, code ASCII, binaire. Une page montre comment une image est codée, pixel par pixel. Dix défis corrigés et un bilan. Ampoules jaunes sur un grand plan bleu.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="binaire.css">
+</head>
+<body>
+<a class="saut" href="#contenu" id="saut">Aller au contenu</a>
+<header class="haut bande">
+  <a class="marque" href="../#accueil">Techno cycle 4</a>
+  <nav aria-label="Rubriques">
+    <a href="../#s-entrainer">S’entraîner</a>
+    <a href="../#simuler">Simuler</a>
+    <a href="../#escape-games">Escape games</a>
+  </nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="bande sim" id="vue-binaire">
+  <div class="sim-titre">
+    <div><h1>Le code binaire</h1><p>Simulation et 10 défis, environ 45 minutes</p></div>
+    <button id="plein" class="bouton contour">Plein écran</button>
+  </div>
+  <nav id="missions" class="scroll" aria-label="Parties"></nav>
+
+  <div id="octet" class="vue">
+    <p class="intro">Dans un ordinateur, tout est écrit avec deux signaux : le courant passe (1) ou ne passe pas (0). Chacun de ces 0 et de ces 1 s’appelle un <strong>bit</strong>, contraction de l’anglais « <strong>BI</strong>nary digi<strong>T</strong> », qui veut dire « chiffre binaire ». Allume et éteins les huit bits, et regarde ce que l’ordinateur peut en faire.</p>
+    <div class="plan">
+      <div id="bits" class="bits" role="group" aria-label="Les huit bits de l’octet"></div>
+      <p id="somme" role="status"></p>
+    </div>
+    <div class="rang" id="commandes">
+      <button class="bouton contour" data-regler="moins">Enlever 1</button>
+      <button class="bouton contour" data-regler="plus">Ajouter 1</button>
+      <button class="bouton" data-regler="compter" id="compter">Compter tout seul</button>
+      <button class="bouton contour" data-regler="zero">Tout éteindre</button>
+      <button class="bouton contour" data-regler="un">Tout allumer</button>
+    </div>
+    <section>
+      <h2>Un même octet, trois lectures possibles</h2>
+      <p class="intro">L’octet ne dit pas ce qu’il représente. C’est le logiciel qui choisit comment le lire.</p>
+      <div id="lectures">
+        <div><h3>Une calculatrice lit un nombre</h3><b id="l-nombre"></b></div>
+        <div><h3>Une messagerie lit un caractère</h3><b id="l-car"></b><p id="l-car-note"></p></div>
+        <div><h3>Un écran lit une luminosité</h3><div id="l-gris"></div><p id="l-gris-note"></p></div>
+      </div>
+    </section>
+    <section class="cote">
+      <div>
+        <h2>Les mots à connaître</h2>
+        <p>Un <strong>bit</strong> est un 0 ou un 1. C’est la plus petite information possible. Son nom vient de l’anglais <strong>BI</strong>nary digi<strong>T</strong>, « chiffre binaire ».</p>
+        <p>Un <strong>octet</strong> est un groupe de 8 bits. Il peut prendre 256 valeurs différentes, de 0 à 255.</p>
+        <p>Chaque bit a un <strong>poids</strong>. En partant de la droite, le poids double à chaque bit : 1, 2, 4, 8, 16, 32, 64, 128.</p>
+        <p>1 kilooctet (ko) = 1 000 octets, 1 mégaoctet (Mo) = 1 000 ko, 1 gigaoctet (Go) = 1 000 Mo.</p>
+      </div>
+      <div>
+        <h2>Un bit de plus, deux fois plus de valeurs</h2>
+        <label for="n-bits" id="t-bits"></label>
+        <input type="range" id="n-bits" min="1" max="8" value="3">
+        <p id="combien" role="status"></p>
+        <div id="combinaisons" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Comment écrire un nombre en binaire ?</h2>
+      <p class="intro">On part du plus grand poids. Si le poids rentre dans le nombre, on écrit 1 et on l’enlève. Sinon, on écrit 0. Puis on passe au poids suivant avec ce qui reste.</p>
+      <label class="saisie-nombre" for="nombre">Nombre de 0 à 255 <input id="nombre" type="text" inputmode="numeric" maxlength="3" value="77" autocomplete="off"></label>
+      <ol id="methode"></ol>
+      <p id="methode-fin" role="status"></p>
+    </section>
+    <button class="bouton grand" data-vue="clavier">Voir le code des touches du clavier</button>
+  </div>
+
+  <div id="clavier" class="vue" hidden>
+    <div><h2 id="t-clavier" tabindex="-1">Que se passe-t-il quand tu appuies sur une touche ?</h2>
+    <p class="intro">Appuie sur une touche de ton clavier, ou clique sur celles du dessin. Suis le chemin, de la touche jusqu’à l’écran.</p></div>
+    <div class="plan"><div class="scroll" id="defile"><div id="touches" role="group" aria-label="Clavier AZERTY"></div></div><p id="note" role="status"></p></div>
+    <ol id="chemin"></ol>
+    <section>
+      <h2>Le code ASCII : un numéro pour chaque caractère</h2>
+      <p class="intro">Un ordinateur ne sait garder que des nombres. En 1963, des ingénieurs américains ont donc publié une liste commune, le <strong>code ASCII</strong> (on dit « aski »). Elle donne un numéro à 128 caractères, de 0 à 127. Comme tout le monde suit la même liste, un texte écrit sur un appareil se lit sur un autre.</p>
+      <div id="ascii" role="group" aria-label="Table ASCII, de 0 à 127. Flèches pour se déplacer."></div>
+      <ul id="legende"><li class="cmd">0 à 31, et 127 : des commandes, sans dessin à l’écran</li><li class="chi">48 à 57 : les chiffres</li><li class="maj">65 à 90 : les majuscules</li><li class="min">97 à 122 : les minuscules</li></ul>
+      <p class="intro">Attention : le caractère « 5 » porte le numéro 53. Le chiffre que tu tapes et le nombre 5 ne s’écrivent pas de la même façon en binaire.</p>
+    </section>
+    <section class="cote">
+      <div>
+        <h2>Majuscule ou minuscule : un seul bit change</h2>
+        <p>Entre une majuscule et sa minuscule, il y a toujours 32 d’écart. Il suffit de changer le bit de poids 32.</p>
+        <div id="casse"></div>
+      </div>
+      <div>
+        <h2>Et les accents ?</h2>
+        <p>L’ASCII a été créé pour l’anglais : pas de é, de ç ni de €. Il n’utilise que 7 bits. L’<strong>ASCII étendu</strong> se sert du 8<sup>e</sup> bit pour ajouter 128 caractères, dont nos lettres accentuées.</p>
+        <p>Il en existe plusieurs versions selon les pays. Aujourd’hui, la plupart des textes utilisent plutôt <strong>UTF-8</strong> : les 128 caractères ASCII gardent leur octet, les autres en prennent deux, trois ou quatre.</p>
+        <div id="accents" class="rang" role="group" aria-label="Choisir un caractère"></div>
+        <dl id="accent-detail"></dl>
+      </div>
+    </section>
+    <section>
+      <h2>Écris un mot, l’ordinateur le code</h2>
+      <p class="intro">Voici les octets enregistrés dans un fichier texte en UTF-8. Essaie une majuscule, une espace, un accent.</p>
+      <label class="saisie-mot" for="mot">Ton mot <input id="mot" type="text" maxlength="16" value="Vélo" autocomplete="off" spellcheck="false"></label>
+      <ul id="mot-code"></ul>
+      <p id="mot-total" role="status"></p>
+    </section>
+    <button class="bouton grand" data-vue="images">Voir comment une image est codée</button>
+  </div>
+
+  <div id="images" class="vue" hidden>
+    <div><h2>Une image, c’est une grille de petits carrés</h2>
+    <p class="intro">Chaque petit carré s’appelle un <strong>pixel</strong>. Pour une image en noir et blanc, un seul bit par pixel suffit : ici, 1 veut dire « allumé » et 0 « éteint ». Dessine en cliquant sur les pixels, et regarde les bits changer.</p></div>
+    <div class="plan" id="dessin">
+      <div id="grille" role="group" aria-label="Image de 8 pixels sur 8. Flèches pour se déplacer, Espace pour allumer ou éteindre."></div>
+      <div id="lignes"></div>
+    </div>
+    <div class="rang" id="modeles">
+      <button class="bouton contour" data-modele="coeur">Cœur</button>
+      <button class="bouton contour" data-modele="sourire">Sourire</button>
+      <button class="bouton contour" data-modele="note">Note de musique</button>
+      <button class="bouton contour" data-modele="inverser">Inverser</button>
+      <button class="bouton contour" data-modele="effacer">Tout éteindre</button>
+    </div>
+    <p class="intro">8 lignes de 8 pixels font 64 bits, donc 8 octets. L’ordinateur garde les lignes l’une après l’autre, avec la largeur et la hauteur de l’image pour pouvoir la reconstruire.</p>
+    <section>
+      <h2>Et pour la couleur ?</h2>
+      <p class="intro">Un pixel d’écran contient trois petites lumières : une rouge, une verte et une bleue. On code la force de chaque lumière avec un octet, de 0 (éteinte) à 255 (au maximum). Un pixel en couleur prend donc 3 octets, soit 24 bits.</p>
+      <div id="couleur">
+        <div id="curseurs"></div>
+        <div id="pixel"><div id="lumieres" aria-hidden="true"><i></i><i></i><i></i></div><div id="melange"></div><p id="melange-note" role="status"></p></div>
+      </div>
+      <div class="rang" id="teintes" role="group" aria-label="Couleurs à essayer"></div>
+      <p class="intro">Cela fait 256 × 256 × 256 mélanges, soit plus de 16 millions de couleurs.</p>
+    </section>
+    <section>
+      <h2>Plus de détails, plus d’octets</h2>
+      <p class="intro">Change le nombre de pixels, puis le nombre de bits par pixel. Cherche à partir de quand l’image te paraît belle, et combien elle pèse.</p>
+      <div id="photo">
+        <canvas id="toile" role="img" aria-label="Ballon de basket posé sur un terrain, devant un coucher de soleil"></canvas>
+        <div>
+          <label for="definition" id="t-definition"></label><input type="range" id="definition" min="0" max="4" value="2">
+          <fieldset id="profondeur"><legend>Bits par pixel</legend></fieldset>
+          <p id="poids-image" role="status"></p>
+        </div>
+      </div>
+      <p class="intro">Une photo de téléphone de 12 millions de pixels prendrait 36 Mo à raison de 3 octets par pixel. Pour l’alléger, le téléphone la <strong>compresse</strong> : le format JPEG enlève des détails que l’œil voit peu, et le fichier ne pèse plus que quelques mégaoctets.</p>
+    </section>
+    <button class="bouton grand" data-vue="defi">Passer aux défis</button>
+  </div>
+
+  <div id="defi" class="vue" hidden></div>
+  <div id="bilan" hidden></div>
+</section>
+<section class="bande programme">
+  <h2>Ce que l’activité travaille</h2>
+  <p>Programme de technologie du cycle 4, « Structuration et traitement des données » et « Système d’information et stockage des données » :</p>
+  <ul>
+    <li>Le bit : élément minimum d’information, représentation par les symboles 0 et 1.</li>
+    <li>La représentation des mots (code ASCII étendu) et des nombres entiers naturels.</li>
+    <li>L’unité de quantité d’information : bit, octet et leurs multiples.</li>
+    <li>La mise en forme des données : texte, image, nombre.</li>
+    <li>L’ordre de grandeur de la taille d’un fichier image.</li>
+  </ul>
+</section>
+</main>
+<footer class="bande"><p>Clavier dessiné : AZERTY français pour PC. Les numéros de touche sont ceux des claviers USB.</p><p>Aucun compte et aucune donnée personnelle. Ce que tu tapes reste dans la page. La progression s’efface quand on ferme l’onglet.</p></footer>
+<script src="contenu.js"></script>
+<script src="binaire.js"></script>
+</body>
+</html>

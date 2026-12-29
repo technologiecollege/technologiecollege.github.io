@@ -21,7 +21,8 @@ Adresse du site : https://technologiecollege.github.io
 - La simulation « Le portail automatisé » est dans `portail/` : `contenu.js` contient les textes, les programmes et les essais des trois niveaux, `monde.js` le portail simulé et ses blocs, `scene.js` le dessin, `portail.js` les commandes. Un lien direct par niveau et par mission : `portail/#5e`, `portail/#4e-3`, `portail/#3e-5`.
 - La simulation « Le robot mBot » est dans `mbot/`, avec les mêmes fichiers. Les terrains sont dans `monde.js`. Liens directs : `mbot/#5e`, `mbot/#4e-3`, `mbot/#3e-5`.
 - La simulation « Le feu tricolore » est dans `feu-tricolore/`, avec les mêmes fichiers. La rue, les voitures et les piétons sont dans `monde.js`. Liens directs : `feu-tricolore/#5e`, `feu-tricolore/#4e-3`, `feu-tricolore/#3e-5`.
-- Dans ces trois activités, les niveaux restent visibles, car l'élève choisit le sien.
+- La simulation « Le code binaire » est dans `binaire/` et reprend `style.css`. `contenu.js` contient le clavier AZERTY, les noms des commandes ASCII, les images de départ et les dix défis (tirés au hasard), `binaire.js` l'octet à allumer, les pages sur les touches du clavier et sur les images, la correction et le bilan. Liens directs : `binaire/#octet`, `binaire/#clavier`, `binaire/#images`, `binaire/#defi-1` à `binaire/#defi-10`.
+- Dans « Le portail automatisé », « Le robot mBot » et « Le feu tricolore », les niveaux restent visibles, car l'élève choisit le sien.
 
 ## Ajouter une activité
 
