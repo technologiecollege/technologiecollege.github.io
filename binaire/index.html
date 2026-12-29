@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Le code binaire</title>
-<meta name="claude:search" content="Application interactive sur le code binaire pour la technologie au collège, en français. L’élève allume les huit bits d’un octet et lit le nombre, le caractère et la luminosité obtenus, puis appuie sur les touches d’un clavier AZERTY dessiné pour suivre leur codage : numéro de la touche, caractère, code ASCII, binaire. Dix défis corrigés et un bilan. Ampoules jaunes sur un grand plan bleu.">
+<meta name="claude:search" content="Application interactive sur le code binaire pour la technologie au collège, en français. L’élève allume les huit bits d’un octet et lit le nombre, le caractère et la luminosité obtenus, puis appuie sur les touches d’un clavier AZERTY dessiné pour suivre leur codage : numéro de la touche, caractère, code ASCII, binaire. Une page montre comment une image est codée, pixel par pixel. Dix défis corrigés et un bilan. Ampoules jaunes sur un grand plan bleu.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="binaire.css">
@@ -21,13 +21,13 @@
 <main id="contenu" tabindex="-1">
 <section class="bande sim" id="vue-binaire">
   <div class="sim-titre">
-    <div><h1>Le code binaire</h1><p>Simulation et 10 défis, environ 30 minutes</p></div>
+    <div><h1>Le code binaire</h1><p>Simulation et 10 défis, environ 45 minutes</p></div>
     <button id="plein" class="bouton contour">Plein écran</button>
   </div>
   <nav id="missions" class="scroll" aria-label="Parties"></nav>
 
   <div id="octet" class="vue">
-    <p class="intro">Dans un ordinateur, tout est écrit avec deux signaux : le courant passe (1) ou ne passe pas (0). Allume et éteins les huit bits, et regarde ce que l’ordinateur peut en faire.</p>
+    <p class="intro">Dans un ordinateur, tout est écrit avec deux signaux : le courant passe (1) ou ne passe pas (0). Chacun de ces 0 et de ces 1 s’appelle un <strong>bit</strong>, contraction de l’anglais « <strong>BI</strong>nary digi<strong>T</strong> », qui veut dire « chiffre binaire ». Allume et éteins les huit bits, et regarde ce que l’ordinateur peut en faire.</p>
     <div class="plan">
       <div id="bits" class="bits" role="group" aria-label="Les huit bits de l’octet"></div>
       <p id="somme" role="status"></p>
@@ -51,7 +51,7 @@
     <section class="cote">
       <div>
         <h2>Les mots à connaître</h2>
-        <p>Un <strong>bit</strong> est la plus petite information possible : il vaut 0 ou 1.</p>
+        <p>Un <strong>bit</strong> est un 0 ou un 1. C’est la plus petite information possible. Son nom vient de l’anglais <strong>BI</strong>nary digi<strong>T</strong>, « chiffre binaire ».</p>
         <p>Un <strong>octet</strong> est un groupe de 8 bits. Il peut prendre 256 valeurs différentes, de 0 à 255.</p>
         <p>Chaque bit a un <strong>poids</strong>. En partant de la droite, le poids double à chaque bit : 1, 2, 4, 8, 16, 32, 64, 128.</p>
         <p>1 kilooctet (ko) = 1 000 octets, 1 mégaoctet (Mo) = 1 000 ko, 1 gigaoctet (Go) = 1 000 Mo.</p>
@@ -107,6 +107,47 @@
       <ul id="mot-code"></ul>
       <p id="mot-total" role="status"></p>
     </section>
+    <button class="bouton grand" data-vue="images">Voir comment une image est codée</button>
+  </div>
+
+  <div id="images" class="vue" hidden>
+    <div><h2>Une image, c’est une grille de petits carrés</h2>
+    <p class="intro">Chaque petit carré s’appelle un <strong>pixel</strong>. Pour une image en noir et blanc, un seul bit par pixel suffit : ici, 1 veut dire « allumé » et 0 « éteint ». Dessine en cliquant sur les pixels, et regarde les bits changer.</p></div>
+    <div class="plan" id="dessin">
+      <div id="grille" role="group" aria-label="Image de 8 pixels sur 8. Flèches pour se déplacer, Espace pour allumer ou éteindre."></div>
+      <div id="lignes"></div>
+    </div>
+    <div class="rang" id="modeles">
+      <button class="bouton contour" data-modele="coeur">Cœur</button>
+      <button class="bouton contour" data-modele="sourire">Sourire</button>
+      <button class="bouton contour" data-modele="note">Note de musique</button>
+      <button class="bouton contour" data-modele="inverser">Inverser</button>
+      <button class="bouton contour" data-modele="effacer">Tout éteindre</button>
+    </div>
+    <p class="intro">8 lignes de 8 pixels font 64 bits, donc 8 octets. L’ordinateur garde les lignes l’une après l’autre, avec la largeur et la hauteur de l’image pour pouvoir la reconstruire.</p>
+    <section>
+      <h2>Et pour la couleur ?</h2>
+      <p class="intro">Un pixel d’écran contient trois petites lumières : une rouge, une verte et une bleue. On code la force de chaque lumière avec un octet, de 0 (éteinte) à 255 (au maximum). Un pixel en couleur prend donc 3 octets, soit 24 bits.</p>
+      <div id="couleur">
+        <div id="curseurs"></div>
+        <div id="pixel"><div id="lumieres" aria-hidden="true"><i></i><i></i><i></i></div><div id="melange"></div><p id="melange-note" role="status"></p></div>
+      </div>
+      <div class="rang" id="teintes" role="group" aria-label="Couleurs à essayer"></div>
+      <p class="intro">Cela fait 256 × 256 × 256 mélanges, soit plus de 16 millions de couleurs.</p>
+    </section>
+    <section>
+      <h2>Plus de détails, plus d’octets</h2>
+      <p class="intro">Change le nombre de pixels, puis le nombre de bits par pixel. Cherche à partir de quand l’image te paraît belle, et combien elle pèse.</p>
+      <div id="photo">
+        <canvas id="toile" role="img" aria-label="Ballon de basket posé sur un terrain, devant un coucher de soleil"></canvas>
+        <div>
+          <label for="definition" id="t-definition"></label><input type="range" id="definition" min="0" max="4" value="2">
+          <fieldset id="profondeur"><legend>Bits par pixel</legend></fieldset>
+          <p id="poids-image" role="status"></p>
+        </div>
+      </div>
+      <p class="intro">Une photo de téléphone de 12 millions de pixels prendrait 36 Mo à raison de 3 octets par pixel. Pour l’alléger, le téléphone la <strong>compresse</strong> : le format JPEG enlève des détails que l’œil voit peu, et le fichier ne pèse plus que quelques mégaoctets.</p>
+    </section>
     <button class="bouton grand" data-vue="defi">Passer aux défis</button>
   </div>
 
@@ -120,6 +161,8 @@
     <li>Le bit : élément minimum d’information, représentation par les symboles 0 et 1.</li>
     <li>La représentation des mots (code ASCII étendu) et des nombres entiers naturels.</li>
     <li>L’unité de quantité d’information : bit, octet et leurs multiples.</li>
+    <li>La mise en forme des données : texte, image, nombre.</li>
+    <li>L’ordre de grandeur de la taille d’un fichier image.</li>
   </ul>
 </section>
 </main>
