@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réparer un robot mBot</title>
+<meta name="claude:search" content="Atelier de réparation virtuel pour la technologie au collège, en français. L’élève écoute un camarade, essaie un robot mBot en panne, formule une hypothèse, fait un test croisé avec un deuxième robot, une deuxième télécommande ou un capteur de rechange, pose un diagnostic, répare et obtient un bilan. Quatre pannes (pile bouton, programme à réinitialiser dans mBlock, suiveur de ligne, capteur à ultrasons) et une panne mystère. Établi en bois, outils à gauche, tableau de test croisé et télécommande à droite.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../telecommande/telecommande.css">
+<link rel="stylesheet" href="reparer-mbot.css">
+</head>
+<body>
+<a class="saut" href="#contenu" id="saut">Aller au contenu</a>
+<header class="haut bande">
+  <a class="marque" href="../#accueil">Techno cycle 4</a>
+  <nav aria-label="Rubriques">
+    <a href="../#s-entrainer">S’entraîner</a>
+    <a href="../#simuler">Simuler</a>
+    <a href="../#escape-games">Escape games</a>
+  </nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="bande sim" id="vue-atelier">
+  <div class="sim-titre">
+    <div><h1>Réparer un robot mBot</h1><p>Simulation, 4 pannes, environ 45 minutes</p></div>
+    <button id="plein" class="bouton contour">Plein écran</button>
+  </div>
+  <p class="intro">Un robot mBot ne marche plus comme avant. Compare-le avec un robot qui fonctionne : le test croisé te dira d’où vient la panne.</p>
+  <div id="pannes" role="group" aria-label="Choix de la panne"></div>
+  <ol id="etapes" aria-label="Étapes de la réparation"></ol>
+  <div id="poste">
+    <div id="etabli">
+      <div id="outils-atelier" role="group" aria-label="Outils"></div>
+      <div id="zone">
+        <svg id="plan-atelier" role="group" aria-label="Établi de réparation"></svg>
+        <div id="hud"></div>
+        <div id="mm"></div>
+      </div>
+      <div id="sondes" hidden></div>
+    </div>
+    <aside>
+      <section class="carte"><h2>Le camarade</h2><div id="client"></div></section>
+      <section id="guide" aria-live="polite"></section>
+      <section class="carte"><h2>Carnet de réparation</h2><div id="carnet" role="log"></div></section>
+    </aside>
+  </div>
+  <dialog id="fenetre"><button id="fermer" class="fermer" aria-label="Fermer">×</button><div id="fenetre-contenu"></div></dialog>
+</section>
+<section class="bande programme">
+  <h2>Ce que l’activité travaille</h2>
+  <p>Programme de technologie du cycle 4, « Identifier un dysfonctionnement d’un objet technique et y remédier » :</p>
+  <ul>
+    <li>Formuler des hypothèses expliquant le dysfonctionnement d’un objet technique.</li>
+    <li>Suivre un protocole pour vérifier l’origine d’un dysfonctionnement.</li>
+    <li>Repérer une pièce défectueuse en la comparant à une pièce qui fonctionne.</li>
+    <li>Remplacer une pièce ou réinstaller un programme, puis tester la réparation.</li>
+  </ul>
+</section>
+</main>
+<footer class="bande"><p>Prix indicatifs. Dessins et écran de mBlock 3 simplifiés : les menus changent selon la version du logiciel.</p><p>Aucun compte et aucune donnée personnelle. La progression s’efface quand on ferme l’onglet.</p></footer>
+<script src="../telecommande/dessins.js"></script>
+<script src="contenu.js"></script>
+<script src="dessins-mbot.js"></script>
+<script src="atelier.js"></script>
+</body>
+</html>

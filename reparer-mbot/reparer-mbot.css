@@ -1,0 +1,24 @@
+/* Complète ../telecommande/telecommande.css, partagé avec « Réparer une télécommande ». */
+#mm svg{filter:none}#mm text{fill:#14183d}#mm{top:3%}
+#mm .blanc{fill:#fff}#mm .touche{cursor:pointer}#mm .touche:focus{outline:0}
+#mm .touche circle{fill:#ffd137;stroke:#fff;stroke-width:2}#mm .touche:hover circle,#mm .touche:focus-visible circle{fill:#fff;stroke:#ff6b4a;stroke-width:4}
+#mm .touche.choisie circle{stroke:#ff6b4a;stroke-width:4}
+#plan-atelier .choix:hover .cadre,#plan-atelier .choix:focus-visible .cadre{stroke:#ffd137;stroke-width:5}
+#sondes button{min-height:44px;padding:6px 14px;border:2px solid #8a90c0;border-radius:10px;background:#3a4066;color:#fff;font-weight:600;font-size:15px}#sondes button:hover{background:#4a5180}
+.cartes.six{grid-template-columns:repeat(6,minmax(0,1fr))}.cartes.trois{grid-template-columns:repeat(3,minmax(0,1fr))}
+#fenetre.pc{width:min(960px,96vw)}
+#mblock{border:2px solid #14183d;border-radius:10px;overflow:hidden;background:#fff;color:#14183d;font-size:15px}
+#mblock .titre{background:#0a7fc2;color:#fff;padding:7px 14px;font-weight:600;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+#mblock .barre{display:flex;flex-wrap:wrap;background:#e8ebf2;border-bottom:1px solid #b9bfcc}
+#mblock .barre button{border:0;background:none;min-height:44px;padding:6px 14px}#mblock .barre button:hover,#mblock .barre [aria-expanded=true]{background:#0a7fc2;color:#fff}
+#mblock .corps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:376px;position:relative}
+#mblock .scene{background:#f4f6fa;border-right:1px solid #b9bfcc;display:grid;place-items:center;padding:12px}#mblock .scene svg{width:min(210px,80%)}
+#mblock .blocs{padding:16px;display:grid;gap:5px;align-content:start;justify-items:start}#mblock .blocs span{background:#0a94a8;color:#fff;border-radius:6px;padding:7px 12px;font-weight:500}#mblock .blocs span:first-child{background:#a5630c}
+#mblock .menu{position:absolute;left:0;top:0;z-index:1;width:min(370px,100%);background:#fff;border:1px solid #7d8798;box-shadow:0 8px 20px #0004;display:grid}
+#mblock .menu button{border:0;background:none;text-align:left;min-height:44px;padding:8px 16px}#mblock .menu button:hover,#mblock .menu button:focus-visible{background:#d8ecf9}
+#mblock .menu .sous{padding-left:42px;background:#eef3f8}#mblock .menu .vide{padding:10px 42px;color:#4d5278;background:#eef3f8}
+#mblock progress{width:100%;height:18px;accent-color:#0a7fc2}#mblock .etat{border-top:1px solid #b9bfcc;padding:10px 14px;background:#e8ebf2;min-height:48px}
+#mblock :focus-visible{outline-color:#14183d;outline-offset:-3px}
+.branchements{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:900px){#mm{width:min(300px,92%)}}
+@media(max-width:620px){.cartes.six,.cartes.trois{grid-template-columns:repeat(2,minmax(0,1fr))}#mblock .corps{grid-template-columns:minmax(0,1fr)}#mblock .scene{border:0}#mblock .barre button{padding:6px 9px}}
