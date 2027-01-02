@@ -45,6 +45,22 @@ const Atelier = (() => {
       <path d="M${x + 3} ${y + 34}v20" stroke="#6c4ae0" stroke-width="7"/>${suite(21, k => `<circle cx="${x + 24 + Math.floor(k / 3) * 18}" cy="${y + 22 + (k % 3) * 22}" r="7" fill="${k < 3 ? '#ffd137' : '#dfe3ee'}"/>`)}<text x="${x + 186}" y="${y + 36}" fill="#fff" font-size="15" font-weight="600">Télécom.</text><text x="${x + 186}" y="${y + 54}" fill="#fff" font-size="15" font-weight="600">n° ${i + 1}</text></g>
       ${e.tiroir ? `<g class="piece" ${e.outil === 'loupe' && !i ? 'data-piece="pile"' : ''}><path d="M${x + 228} ${y + 20}h54q14 0 14 14v20q0 14-14 14h-54z" fill="#4a5070" stroke="#0a0b12" stroke-width="2"/><circle cx="${x + 262}" cy="${y + 44}" r="25" fill="url(#metal)" stroke="${N}" stroke-width="2"/><text x="${x + 262}" y="${y + 41}" font-size="12" font-weight="700" fill="${N}">CR2025</text><text x="${x + 262}" y="${y + 57}" font-size="13" font-weight="700" fill="${N}">3 V +</text></g>` : ''}`;
   };
+  // Le signal infrarouge, de la télécommande i vers le robot r, à l'instant t (0 à 1). etat : 'recu', 'doute' (le robot ne réagit pas et on ne sait pas encore pourquoi) ou 'aucun' (pile vide, une fois la cause connue).
+  const signal = (i, r, t, etat) => {
+    const a = [36 + i * 320, 440], b = [PISTES[r][0] + 78, PISTES[r][1] + 150], c = etat === 'recu' ? '#6c4ae0' : etat === 'doute' ? '#a5630c' : '#b32408';
+    const [texte, l] = {recu: ['Signal infrarouge', 168], doute: ['Signal envoyé ?', 156], aucun: ['Aucun signal', 130]}[etat];
+    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, d = Math.hypot(b[0] - a[0], b[1] - a[1]) * t;
+    const arc = (x, h) => x < 6 ? '' : `M${x} ${-h}q${h * .7} ${h} 0 ${h * 2}`;
+    const ondes = etat === 'aucun' ? '<path d="M-9-9l18 18m0-18l-18 18"/>' : `<path d="${arc(d - 30, 9)}${arc(d - 15, 14)}${arc(d, 19)}" ${etat === 'doute' ? 'stroke-dasharray="7 6"' : ''}/>`;
+    const trait = s => `<g transform="translate(${a}) rotate(${angle})" fill="none" stroke="${s}" stroke-linecap="round" stroke-width="${s === '#fff' ? 11 : 6}">${etat === 'aucun' ? '' : `<path d="M0 0H${d}" stroke-width="${s === '#fff' ? 7 : 3}" stroke-dasharray="2 9"/>`}${ondes}</g>`;
+    return `${trait('#fff')}${trait(c)}<rect x="${342 - l / 2}" y="388" width="${l}" height="30" rx="15" fill="${c}" stroke="#fff" stroke-width="2"/><text x="342" y="409" fill="#fff" font-size="16" font-weight="600">${texte}</text>`;
+  };
+  // Dans mBlock : l'ordinateur, le câble USB et le robot 1. t : 0 débranché, 1 branché.
+  const CABLE = t => { // La fiche avance vers la prise, à l'arrière du robot.
+    const x = -86 + 50 * t, y = 44 - 44 * t;
+    return `<path d="M-128 40C-128 62 ${x - 46} ${y + 30} ${x - 15} ${y}" fill="none" stroke="#14183d" stroke-width="6" stroke-linecap="round"/><path d="M-128 40C-128 62 ${x - 46} ${y + 30} ${x - 15} ${y}" fill="none" stroke="#2b7de0" stroke-width="3.5" stroke-linecap="round"/><rect x="${x - 17}" y="${y - 6}" width="14" height="12" rx="2" fill="#2b7de0" stroke="#14183d" stroke-width="1.5"/><rect x="${x - 3}" y="${y - 4}" width="9" height="8" fill="#dfe3ee" stroke="#14183d" stroke-width="1.5"/>`;
+  };
+  const branchement = (t, r) => `<svg viewBox="-170 -56 250 124" role="img" aria-label="${t ? 'Le câble USB relie l’ordinateur au robot 1' : 'Le câble USB n’est pas branché sur le robot 1'}"><rect x="-160" y="-22" width="64" height="44" rx="4" fill="#26282d"/><path d="M-155-17h54v34h-54z" fill="#fff"/><path d="M-155-17h54v9h-54z" fill="#0a7fc2"/><path d="M-166 24h76l6 14h-88z" fill="#8b92a3" stroke="#14183d" stroke-width="1.5"/><g>${robot(r)}</g><rect x="-36" y="-7" width="10" height="14" rx="1.5" fill="#8b92a3" stroke="#14183d" stroke-width="1.5"/><g id="cable">${CABLE(t)}</g><text x="-31" y="-46" text-anchor="middle" font-size="10" font-weight="600" fill="#14183d">Prise USB</text><path d="M-31-42v31" stroke="#14183d" stroke-width="1.2" stroke-dasharray="3 3"/></svg>`;
   // L'étagère : l'ordinateur et la boîte de capteurs de rechange.
   const scene = e => `${Dessins.DEFS}<rect width="900" height="580" fill="#d5d9e2"/>${suite(37, i => suite(6, j => `<circle cx="${14 + i * 24}" cy="${16 + j * 24}" r="2" fill="#a9b0c0"/>`))}
     <g stroke="#7d8798" stroke-width="6" stroke-linecap="round"><path d="M60 24v52M100 24v44"/></g><rect x="51" y="74" width="18" height="46" rx="6" fill="#d8372a"/><rect x="92" y="66" width="16" height="42" rx="6" fill="#ffd137"/>
@@ -53,7 +69,7 @@ const Atelier = (() => {
     <g class="choix" data-outil="pc" role="button" tabindex="0" aria-label="Ordinateur avec mBlock"><rect class="cadre" x="170" y="10" width="208" height="132" rx="9" fill="#26282d" stroke="#0a0b12" stroke-width="2"/><rect x="179" y="19" width="190" height="112" fill="#fff"/><rect x="179" y="19" width="190" height="20" fill="#0a7fc2"/><text x="274" y="34" font-size="14" font-weight="700" fill="#fff">mBlock</text><rect x="187" y="47" width="76" height="76" fill="#e8ebf2"/><g transform="translate(222 85) scale(.62)">${robot({})}</g><rect x="274" y="50" width="62" height="13" rx="4" fill="#a5630c"/><rect x="274" y="66" width="82" height="13" rx="4" fill="#0a94a8"/><rect x="274" y="82" width="70" height="13" rx="4" fill="#0a94a8"/><path d="M152 142h244l14 16H138z" fill="#8b92a3" stroke="#0a0b12" stroke-width="2"/></g>
     ${e.capteurs ? `<path d="M440 66h210v90H440z" fill="#d9a45f" stroke="#8f6229" stroke-width="3"/><path d="M440 66l14-16h182l14 16z" fill="#b98240" stroke="#8f6229" stroke-width="2"/><text x="545" y="145" font-size="15" font-weight="700" fill="${N}">Capteurs de rechange</text><g transform="translate(462 64) scale(.6)">${FICHES.ligne()}</g><g transform="translate(550 64) scale(.6)">${FICHES.son()}</g>`
       : `<path d="M470 76h160v80H470z" fill="#d9a45f" stroke="#8f6229" stroke-width="3"/><path d="M470 76l12-14h136l12 14z" fill="#b98240" stroke="#8f6229" stroke-width="2"/><text x="550" y="112" font-size="16" font-weight="700" fill="${N}">Pièces</text><text x="550" y="132" font-size="16" font-weight="700" fill="${N}">de rechange</text>`}
-    ${piste(0, e)}${piste(1, e)}${mini(0, e)}${mini(1, e)}`;
+    ${piste(0, e)}${piste(1, e)}${mini(0, e)}${mini(1, e)}<g id="signal" pointer-events="none"></g>`;
 
   // Le panneau de droite : le tableau du test croisé, et les touches de la télécommande choisie.
   function panneau(e) {
@@ -90,5 +106,5 @@ const Atelier = (() => {
     pc: '<rect x="5" y="5" width="22" height="16" rx="2" fill="#5fb0f0" stroke="currentColor" stroke-width="2"/><path d="M1 26h30" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'
   };
   const outil = n => OUTILS[n] ? `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none">${OUTILS[n]}</svg>` : Dessins.outil(n);
-  return {scene, pose, panneau, fiche, outil, robot};
+  return {scene, signal, branchement, cable: CABLE, pose, panneau, fiche, outil, robot};
 })();

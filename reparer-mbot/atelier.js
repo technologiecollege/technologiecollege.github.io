@@ -20,7 +20,7 @@ function nouvelle(i, mystere = false) {
     pile: [0, 1], monte: {ligne: ['c1', 'c2'], son: ['c1', 'c2']}, resultat: [null, null], anime: false,
     essaye: false, hyp: null, concl: false, vu: new Set(), preuve: false, diag: false, repare: false, teste: false,
     err: {concl: 0, manip: 0, diag: 0, piece: 0}, deja: new Set(), cout: 0, notes: [],
-    pc: {usb: false, lie: false, menu: null, sous: null, etat: 'Aucun robot connecté.', charge: null}};
+    pc: {usb: false, lie: false, pose: false, menu: null, sous: null, etat: 'Aucun robot connecté.', charge: null}};
   noter('info', 'Nouvelle réparation : un robot mBot.');
   tout();
 }
@@ -128,7 +128,9 @@ function essayer(touche) {
   S.touche = touche; if (S.capteurs && TOUCHES[touche].croix) S.croix = TOUCHES[touche].croix;
   S.outil = 'main'; S.resultat = [null, null]; S.anime = true;
   const res = reaction(r, t, touche); tout();
-  const duree = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : res === 'rien' ? 500 : 1500, debut = performance.now(), g = $('robot-' + r);
+  const calme = matchMedia('(prefers-reduced-motion:reduce)').matches, envoi = 900, duree = calme || res === 'rien' ? 0 : 1500, debut = performance.now(), g = $('robot-' + r);
+  // Avant la conclusion, un robot qui ne réagit pas laisse un doute : le signal est-il parti ? Ensuite, on montre ce qui se passe vraiment.
+  const etat = res !== 'rien' ? 'recu' : !S.concl ? 'doute' : bonneTele(t) ? 'recu' : 'aucun';
   if (matchMedia('(max-width:900px)').matches) $('plan-atelier').scrollIntoView({block: 'nearest'}); // Sur un téléphone, les touches sont sous l'établi.
   const fin = () => {
     S.anime = false; S.resultat[r] = res;
@@ -147,8 +149,9 @@ function essayer(touche) {
   };
   const image = h => {
     if (moi !== S) return;
-    const k = duree ? Math.min(1, (h - debut) / duree) : 1;
-    g.setAttribute('transform', Atelier.pose(r, touche, Math.max(0, k), res));
+    const e = Math.max(0, h - debut), k = e < envoi ? 0 : duree ? Math.min(1, (e - envoi) / duree) : 1;
+    $('signal').innerHTML = e < envoi + 350 ? Atelier.signal(t, r, calme ? 1 : Math.min(1, e / (envoi * .75)), etat) : '';
+    g.setAttribute('transform', Atelier.pose(r, touche, k, res));
     if (k < 1) requestAnimationFrame(image); else fin();
   };
   requestAnimationFrame(image);
@@ -267,25 +270,39 @@ function ordinateur() {
   S.deja.add('choix-reset'); mblock(); return 'ouvert';
 }
 function mblock(focus) {
-  const o = S.pc, menu = o.menu && MENUS[o.menu], fini = o.charge === 100;
+  const o = S.pc, menu = o.menu && MENUS[o.menu], fini = o.charge === 100, occupe = o.charge !== null || o.pose;
   const sous = (e, i) => o.sous !== i ? '' : e[2] === 'ports' ? o.usb ? '<button class="sous" data-pc="lier">COM4</button>' : '<p class="vide">(aucun port trouvé)</p>' : e[2].map(([n, a]) => `<button class="sous" data-pc="${a}">${n}</button>`).join('');
   ouvrir(`<h2>L’ordinateur</h2><p>${S.mystere ? 'Remets le programme d’origine dans le robot 1.' : 'Branche le robot 1, connecte-le dans mBlock, puis trouve le menu qui <b>réinitialise</b> son programme.'}</p>
-    <div class="branchements"><button class="bouton contour" data-pc="usb" ${o.charge !== null ? 'disabled' : ''}>${o.usb ? 'Débrancher le câble USB' : 'Brancher le câble USB'}</button><span>${o.usb ? 'Le robot 1 est allumé et branché à l’ordinateur.' : 'Le robot 1 est allumé, mais il n’est pas branché.'}</span></div>
+    <div class="branchements"><button class="bouton contour" data-pc="usb" ${occupe ? 'disabled' : ''}>${o.usb ? 'Débrancher le câble USB' : 'Brancher le câble USB'}</button><span>${o.usb && !o.pose ? 'Le robot 1 est allumé et branché à l’ordinateur.' : 'Le robot 1 est allumé, mais il n’est pas branché.'}</span></div>
     <div id="mblock"><div class="titre"><span>mBlock</span><span>${o.lie ? 'Port série connecté (COM4)' : 'Non connecté'}</span></div>
-    <div class="barre">${Object.keys(MENUS).map(m => `<button data-pc="menu" data-menu="${m}" aria-expanded="${o.menu === m}" ${o.charge !== null ? 'disabled' : ''}>${m}</button>`).join('')}</div>
-    <div class="corps"><div class="scene"><svg viewBox="-48 -44 120 88" aria-hidden="true">${Atelier.robot({marche: o.usb, ligne: true, son: true, blanc: true, led: fini ? '#1b9bff' : null})}</svg></div><div class="blocs" aria-hidden="true"><span>mBot : générer le code</span><span>avancer à la vitesse 100</span><span>attendre 1 seconde</span><span>arrêter les moteurs</span></div>
+    <div class="barre">${Object.keys(MENUS).map(m => `<button data-pc="menu" data-menu="${m}" aria-expanded="${o.menu === m}" ${occupe ? 'disabled' : ''}>${m}</button>`).join('')}</div>
+    <div class="corps"><div class="scene">${Atelier.branchement(o.usb && !o.pose ? 1 : 0, {marche: true, ligne: true, son: true, blanc: true, led: fini ? '#1b9bff' : null})}</div><div class="blocs" aria-hidden="true"><span>mBot : générer le code</span><span>avancer à la vitesse 100</span><span>attendre 1 seconde</span><span>arrêter les moteurs</span></div>
     ${menu ? `<div class="menu">${menu.map((e, i) => `<button data-pc="${e[2] ? 'sous' : e[1] || 'rien'}" data-rang="${i}" ${e[2] ? `aria-expanded="${o.sous === i}"` : ''}>${e[0]}${e[2] ? ' ▸' : ''}</button>${sous(e, i)}`).join('')}</div>` : ''}</div>
-    <div class="etat" role="status">${o.etat}${o.charge !== null && !fini ? `<progress id="charge" max="100" value="${o.charge}" aria-label="Téléversement"></progress>` : ''}</div></div>
+    ${o.charge !== null ? `<div class="charge"><div class="jauge" role="progressbar" aria-label="Téléversement du programme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.charge}"><i id="jauge" style="width:${o.charge}%"></i></div><b id="pourcent">${o.charge} %</b></div>` : ''}<div class="etat" role="status">${o.etat}</div></div>
     ${fini ? '<button class="bouton" data-pc="fin">Débrancher le robot et fermer mBlock</button>' : ''}`, 'pc');
   if (focus) $('fenetre-contenu').querySelector(focus)?.focus();
 }
 function surPc(a, d) {
   const o = S.pc, e = o.menu && MENUS[o.menu];
   const dire = (t, faute) => { o.etat = t; o.menu = o.sous = null; if (faute) { erreur(faute, 'mBlock : ' + t); } mblock(); };
-  if (o.charge !== null && a !== 'fin') return;
+  if (o.pose || (o.charge !== null && a !== 'fin')) return;
   if (a === 'menu') { o.menu = o.menu === d.menu ? null : d.menu; o.sous = null; return mblock(`[data-menu="${d.menu}"]`); }
   if (a === 'sous') { o.sous = o.sous === +d.rang ? null : +d.rang; return mblock(`[data-rang="${d.rang}"]`); }
-  if (a === 'usb') { o.usb = !o.usb; o.lie = false; noter('info', o.usb ? 'Tu branches le robot 1 à l’ordinateur avec le câble USB.' : 'Tu débranches le câble USB.'); dire(o.usb ? 'Un appareil est branché en USB. Il faut maintenant le connecter dans mBlock.' : 'Aucun robot connecté.'); return mblock('[data-pc=usb]'); }
+  if (a === 'usb') {
+    o.lie = false; o.menu = o.sous = null;
+    if (o.usb) { o.usb = false; noter('info', 'Tu débranches le câble USB.'); dire('Aucun robot connecté.'); return mblock('[data-pc=usb]'); }
+    // Le câble avance jusqu'à la prise du robot, puis mBlock voit l'appareil.
+    o.usb = o.pose = true; dire('Tu branches le câble USB sur le robot 1…');
+    const moi = S, debut = performance.now(), duree = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1100, image = h => {
+      if (moi !== S) return;
+      const k = duree ? Math.min(1, Math.max(0, h - debut) / duree) : 1, ouverte = $('fenetre').open && $('cable');
+      if (ouverte) $('cable').innerHTML = Atelier.cable(k * k * (3 - 2 * k));
+      if (k < 1) return requestAnimationFrame(image);
+      o.pose = false; o.etat = 'Un appareil est branché en USB. Il faut maintenant le connecter dans mBlock.'; noter('info', 'Tu branches le robot 1 à l’ordinateur avec le câble USB.');
+      if (ouverte) mblock('[data-pc=usb]');
+    };
+    return requestAnimationFrame(image);
+  }
   if (a === 'lier') { o.lie = true; noter('ok', 'mBlock : le robot 1 est connecté sur le port COM4.'); return dire('Robot connecté sur le port COM4.'); }
   if (a === 'bluetooth') return dire('Aucun robot trouvé en Bluetooth. Ce robot se branche avec le câble USB.');
   if (a === 'reseau') return dire('Aucun robot trouvé sans fil. Ce robot se branche avec le câble USB.');
@@ -297,12 +314,12 @@ function surPc(a, d) {
     o.menu = o.sous = null; o.charge = 0; o.etat = 'Téléversement du programme par défaut… Ne débranche pas le robot.'; mblock();
     const moi = S, tic = () => {
       if (moi !== S) return;
-      o.charge = Math.min(100, o.charge + 5);
-      if (o.charge < 100) { if ($('charge')) $('charge').value = o.charge; return setTimeout(tic, 90); }
+      o.charge++;
+      if (o.charge < 100) { if ($('jauge')) { $('jauge').style.width = o.charge + '%'; $('jauge').parentElement.setAttribute('aria-valuenow', o.charge); $('pourcent').textContent = o.charge + ' %'; } return setTimeout(tic, 50); }
       o.etat = 'Téléversement terminé : le programme par défaut du mBot est installé.'; noter('ok', 'mBlock : le programme par défaut est installé dans le robot 1.');
       if ($('fenetre').open && $('mblock')) mblock('[data-pc=fin]');
     };
-    return setTimeout(tic, 90);
+    return setTimeout(tic, 500);
   }
   if (a === 'fin') { reparer(0, 'Réparation faite : le robot 1 est réinitialisé (gratuit).'); fermer(); tout(); }
 }
