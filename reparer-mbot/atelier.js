@@ -20,7 +20,7 @@ function nouvelle(i, mystere = false) {
     pile: [0, 1], monte: {ligne: ['c1', 'c2'], son: ['c1', 'c2']}, resultat: [null, null], anime: false,
     essaye: false, hyp: null, concl: false, vu: new Set(), preuve: false, diag: false, repare: false, teste: false,
     err: {concl: 0, manip: 0, diag: 0, piece: 0}, deja: new Set(), cout: 0, notes: [],
-    pc: {usb: false, lie: false, pose: false, menu: null, sous: null, etat: 'Aucun robot connecté.', charge: null}};
+    pc: {usb: false, lie: false, pose: false, aide: false, menu: null, sous: null, etat: 'Aucun robot connecté.', charge: null}};
   noter('info', 'Nouvelle réparation : un robot mBot.');
   tout();
 }
@@ -267,24 +267,30 @@ const VALIDER = {
 function ordinateur() {
   if (!S.diag || S.repare) { noter('info', S.repare ? 'La réparation est faite : tu n’as plus besoin de l’ordinateur.' : 'L’ordinateur sert à changer le programme d’un robot. Trouve d’abord la panne.'); return; }
   if (S.p.piece !== 'programme') { noter('info', 'Le programme du robot est bon : l’ordinateur ne servira pas ici.'); return; }
-  S.deja.add('choix-reset'); mblock(); return 'ouvert';
+  S.deja.add('choix-reset'); mblock(); $('fenetre').scrollTop = 0; return 'ouvert';
 }
 function mblock(focus) {
-  const o = S.pc, menu = o.menu && MENUS[o.menu], fini = o.charge === 100, occupe = o.charge !== null || o.pose;
+  const hauteur = $('mblock') ? $('fenetre').scrollTop : 0, o = S.pc, menu = o.menu && MENUS[o.menu], fini = o.charge === 100, occupe = o.charge !== null || o.pose;
+  const faits = [o.usb && !o.pose, o.lie, o.charge !== null, false], ici = faits.indexOf(false);
+  const aide = `<ol id="aide-pc">${AIDE.map(([n, t], i) => `<li class="${faits[i] ? 'fait' : i === ici ? 'ici' : ''}" ${i === ici ? 'aria-current="step"' : ''}><i>${faits[i] ? '✓' : i + 1}</i><div><b>${n}</b><p>${t}</p></div></li>`).join('')}</ol>`;
   const sous = (e, i) => o.sous !== i ? '' : e[2] === 'ports' ? o.usb ? '<button class="sous" data-pc="lier">COM4</button>' : '<p class="vide">(aucun port trouvé)</p>' : e[2].map(([n, a]) => `<button class="sous" data-pc="${a}">${n}</button>`).join('');
   ouvrir(`<h2>L’ordinateur</h2><p>${S.mystere ? 'Remets le programme d’origine dans le robot 1.' : 'Branche le robot 1, connecte-le dans mBlock, puis trouve le menu qui <b>réinitialise</b> son programme.'}</p>
-    <div class="branchements"><button class="bouton contour" data-pc="usb" ${occupe ? 'disabled' : ''}>${o.usb ? 'Débrancher le câble USB' : 'Brancher le câble USB'}</button><span>${o.usb && !o.pose ? 'Le robot 1 est allumé et branché à l’ordinateur.' : 'Le robot 1 est allumé, mais il n’est pas branché.'}</span></div>
+    <div class="branchements">${fini ? '<button class="bouton" data-pc="fin">Débrancher le robot et fermer mBlock</button>' : `<button class="bouton contour" data-pc="usb" ${occupe ? 'disabled' : ''}>${o.usb ? 'Débrancher le câble USB' : 'Brancher le câble USB'}</button>`}<span>${o.usb && !o.pose ? 'Le robot 1 est allumé et branché à l’ordinateur.' : 'Le robot 1 est allumé, mais il n’est pas branché.'}</span>${S.mystere ? '' : `<button class="bouton contour aide" data-pc="aide" aria-expanded="${o.aide}">${o.aide ? 'Fermer l’aide' : 'Aide : réinitialiser le robot'}</button>`}</div>${o.aide ? aide : ''}
     <div id="mblock"><div class="titre"><span>mBlock</span><span>${o.lie ? 'Port série connecté (COM4)' : 'Non connecté'}</span></div>
     <div class="barre">${Object.keys(MENUS).map(m => `<button data-pc="menu" data-menu="${m}" aria-expanded="${o.menu === m}" ${occupe ? 'disabled' : ''}>${m}</button>`).join('')}</div>
-    <div class="corps"><div class="scene">${Atelier.branchement(o.usb && !o.pose ? 1 : 0, {marche: true, ligne: true, son: true, blanc: true, led: fini ? '#1b9bff' : null})}</div><div class="blocs" aria-hidden="true"><span>mBot : générer le code</span><span>avancer à la vitesse 100</span><span>attendre 1 seconde</span><span>arrêter les moteurs</span></div>
-    ${menu ? `<div class="menu">${menu.map((e, i) => `<button data-pc="${e[2] ? 'sous' : e[1] || 'rien'}" data-rang="${i}" ${e[2] ? `aria-expanded="${o.sous === i}"` : ''}>${e[0]}${e[2] ? ' ▸' : ''}</button>${sous(e, i)}`).join('')}</div>` : ''}</div>
-    ${o.charge !== null ? `<div class="charge"><div class="jauge" role="progressbar" aria-label="Téléversement du programme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.charge}"><i id="jauge" style="width:${o.charge}%"></i></div><b id="pourcent">${o.charge} %</b></div>` : ''}<div class="etat" role="status">${o.etat}</div></div>
-    ${fini ? '<button class="bouton" data-pc="fin">Débrancher le robot et fermer mBlock</button>' : ''}`, 'pc');
+    ${o.charge !== null ? `<div class="charge"><div class="jauge" role="progressbar" aria-label="Téléversement du programme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.charge}"><i id="jauge" style="width:${o.charge}%"></i></div><b id="pourcent">${o.charge} %</b></div>` : ''}<div class="etat" role="status">${o.etat}</div>
+    <div class="corps ${o.sous === null ? '' : 'haut-menu'}"><div class="scene">${Atelier.branchement(o.usb && !o.pose ? 1 : 0, {marche: true, ligne: true, son: true, blanc: true, led: fini ? '#1b9bff' : null})}</div><div class="blocs" aria-hidden="true"><span>mBot : générer le code</span><span>avancer à la vitesse 100</span><span>attendre 1 seconde</span><span>arrêter les moteurs</span></div>
+    ${menu ? `<div class="menu">${menu.map((e, i) => S.mystere && e[1] === 'aide' ? '' : `<button data-pc="${e[2] ? 'sous' : e[1] || 'rien'}" data-rang="${i}" ${e[2] ? `aria-expanded="${o.sous === i}"` : ''}>${e[0]}${e[2] ? ' ▸' : ''}</button>${sous(e, i)}`).join('')}</div>` : ''}</div>
+    </div>`, 'pc');
+  $('fenetre').scrollTop = hauteur; // La fenêtre garde sa position quand elle est refaite.
   if (focus) $('fenetre-contenu').querySelector(focus)?.focus();
+  if (menu) [...$('mblock').querySelectorAll('.menu > *')].pop().scrollIntoView({block: 'nearest'});
+  if (o.charge !== null) $('mblock').querySelector('.etat').scrollIntoView({block: 'nearest'});
 }
 function surPc(a, d) {
   const o = S.pc, e = o.menu && MENUS[o.menu];
   const dire = (t, faute) => { o.etat = t; o.menu = o.sous = null; if (faute) { erreur(faute, 'mBlock : ' + t); } mblock(); };
+  if (a === 'aide' && !o.pose) { o.aide = !o.aide; o.menu = o.sous = null; return mblock('button.aide'); }
   if (o.pose || (o.charge !== null && a !== 'fin')) return;
   if (a === 'menu') { o.menu = o.menu === d.menu ? null : d.menu; o.sous = null; return mblock(`[data-menu="${d.menu}"]`); }
   if (a === 'sous') { o.sous = o.sous === +d.rang ? null : +d.rang; return mblock(`[data-rang="${d.rang}"]`); }
