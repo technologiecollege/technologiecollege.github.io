@@ -73,5 +73,12 @@ const MENUS = {
     ['Réinitialiser le programme par défaut', null, [['mBot', 'reset'], ['mBot Ranger', 'mauvais'], ['Starter', 'mauvais']]]
   ],
   'Choix de la carte': [['mBot ✓'], ['mBot Ranger'], ['Arduino Uno']],
-  Aide: [['À propos']]
+  Aide: [['Réinitialiser un robot', 'aide'], ['À propos']]
 };
+// L'aide de l'ordinateur, étape par étape (masquée dans la panne mystère).
+const AIDE = [
+  ['Brancher', 'Clique sur <b>Brancher le câble USB</b> pour relier le robot 1 à l’ordinateur.'],
+  ['Connecter', 'Ouvre le menu <b>Connecter</b>, puis <b>par port série (COM)</b>, et choisis <b>COM4</b>.'],
+  ['Réinitialiser', 'Ouvre de nouveau <b>Connecter</b>, puis <b>Réinitialiser le programme par défaut</b>, et choisis <b>mBot</b>.'],
+  ['Attendre', 'Laisse la barre aller jusqu’à <b>100 %</b>, sans débrancher. Ensuite, débranche le robot.']
+];
